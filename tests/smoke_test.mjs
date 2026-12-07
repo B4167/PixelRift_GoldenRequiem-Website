@@ -3,6 +3,9 @@
 // Usage:  node tests/smoke_test.mjs [index.html] [artifacts-dir] [port]
 // Defaults: index.html in project root, tests/artifacts/smoke, port 9333.
 // A fresh temporary browser profile is used, so real game saves are never touched.
+// PowerShell: $env:RIFT_AUDIO_SIGNAL='1'; node tests/smoke_test.mjs index.local.html
+// Opt-in PCM capture measures actual tab output, including native file audio.
+// Public fallback is intentionally silent; private originals must produce nonzero PCM.
 import { writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve, dirname } from 'node:path';
@@ -36,6 +39,7 @@ if (!chromePath) { console.error('Chrome/Edge not found. Set CHROME_PATH.'); pro
 
 const child = spawn(chromePath, [
   '--headless=new',
+  ...(process.env.RIFT_AUDIO_SIGNAL ? ['--auto-accept-this-tab-capture', '--enable-usermedia-screen-capturing'] : []),
   '--remote-debugging-port=' + port,
   '--user-data-dir=' + profileDir,
   '--no-first-run',
@@ -123,7 +127,7 @@ await send('Log.enable');
 await send('Network.enable');
 
 async function evalJs(expr) {
-  const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
+  const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true, userGesture: true });
   if (r.exceptionDetails) {
     const d = r.exceptionDetails;
     throw new Error('eval failed: ' + (d.exception && d.exception.description ? d.exception.description : d.text));
@@ -150,6 +154,10 @@ const report = { url, steps: {}, consoleErrors, consoleWarnings, exceptions, fai
 await send('Page.navigate', { url });
 await waitFor('document.readyState === "complete"', 30000, 'document load');
 report.steps.documentLoaded = true;
+if (process.env.RIFT_AUDIO_SIGNAL) {
+  report.capture = await send('Runtime.evaluate', {userGesture: true, awaitPromise: true, returnByValue: true, expression: "(async()=>{ try { window.__capture = await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,preferCurrentTab:true}); return __capture.getTracks().map(t=>({kind:t.kind,label:t.label})); } catch(e) { return String(e); } })()"});
+  console.log('AUDIO CAPTURE', JSON.stringify(report.capture));
+}
 
 // 1. Loading screen reaches the enabled entry button.
 await waitFor('!!(window.RiftMedia && document.getElementById("bootStart") && !document.getElementById("bootStart").disabled)', 60000, 'boot complete');
@@ -198,8 +206,47 @@ if (report.steps.hasStarterButton) {
 
 report.storage = await evalJs('(() => { try { const k = Object.keys(localStorage); return { keys: k, size: k.reduce((a, key) => a + (localStorage.getItem(key) || "").length, 0) }; } catch (e) { return { error: String(e) }; } })()');
 
+// Optional real tab-output PCM regression check (not media element readyState).
+if (process.env.RIFT_AUDIO_SIGNAL) {
+  report.audioSignal = await evalJs(`(async () => {
+    if (!window.__capture || !__capture.getAudioTracks().length) throw Error('No captured tab audio');
+    const ctx = new AudioContext(); await ctx.resume();
+    const input = ctx.createMediaStreamSource(__capture), meter = ctx.createAnalyser();
+    meter.fftSize = 2048; input.connect(meter);
+    const zero = ctx.createGain(); zero.gain.value = 0; meter.connect(zero); zero.connect(ctx.destination);
+    async function sample(ms=1000) {
+      const data=new Float32Array(meter.fftSize);let peak=0,sum=0,count=0;
+      const end=performance.now()+ms;
+      while(performance.now()<end){meter.getFloatTimeDomainData(data);for(const x of data){peak=Math.max(peak,Math.abs(x));sum+=x*x;count++;}await new Promise(r=>setTimeout(r,15));}
+      return {peak,rms:Math.sqrt(sum/count)};
+    }
+    S.settings.sound=true;S.settings.music=true;S.settings.volume=.55;S.settings.musicVolume=.22;
+    RiftMedia.music.volume=.22;RiftMedia.music.currentTime=8;await RiftMedia.music.play();
+    page='settings';render();
+    const music=await sample(1500);
+    const musicControl=document.getElementById('musicVolume');musicControl.value=0;musicControl.dispatchEvent(new Event('input'));
+    await new Promise(r=>setTimeout(r,400));const musicZero=await sample(400);
+    musicControl.value=22;musicControl.dispatchEvent(new Event('input'));const musicRestored=await sample();
+    document.getElementById('musicOn').click();await new Promise(r=>setTimeout(r,400));
+    const silence=await sample(300);
+    RiftMedia.sound('click',{gain:1,loop:true});const ui=await sample();
+    page='settings';render();document.querySelector('[data-action="setting:sound"]').click();await new Promise(r=>setTimeout(r,600));
+    const muted=await sample(400);S.settings.sound=true;
+    RiftMedia.sound('punch1',{gain:1,loop:true});const battle=await sample();
+    const volumeControl=document.getElementById('mediaVolume');volumeControl.value=0;volumeControl.dispatchEvent(new Event('input'));await new Promise(r=>setTimeout(r,400));const volumeZero=await sample(400);
+    volumeControl.value=55;volumeControl.dispatchEvent(new Event('input'));const volumeRestored=await sample();
+    document.querySelector('[data-action="setting:sound"]').click();
+    const nonSilent = !GOLDEN_MEDIA.music.includes('silence.wav') && !GOLDEN_MEDIA.music.startsWith('data:audio/wav') && !GOLDEN_MEDIA.music.startsWith('data:audio/x-wav');
+    const ok=nonSilent ? music.peak>0.0001&&musicRestored.peak>0.0001&&musicZero.peak<0.0001&&ui.peak>0.0001&&battle.peak>0.0001&&volumeRestored.peak>0.0001&&muted.peak<0.0001&&volumeZero.peak<0.0001 : music.peak<0.0001&&ui.peak<0.0001&&battle.peak<0.0001;
+    __capture.getTracks().forEach(t=>t.stop());await ctx.close();
+    return {music,musicZero,musicRestored,silence,ui,battle,muted,volumeZero,volumeRestored,nonSilent,ok};
+  })()`);
+  console.log('PCM SIGNAL', JSON.stringify(report.audioSignal));
+}
+
 // 6. Final verdict.
 report.pass = {
+  audioSignal: !process.env.RIFT_AUDIO_SIGNAL || report.audioSignal.ok,
   documentLoaded: report.steps.documentLoaded === true,
   bootComplete: report.steps.bootComplete === true,
   mediaLoaded: !!(report.media && report.media.images > 0 && report.media.sounds > 0 && report.media.failed.length === 0),
