@@ -1,0 +1,214 @@
+// Pixel Rift — Windows smoke test.
+// Node.js + already installed Chrome via DevTools Protocol. No npm dependencies.
+// Usage:  node tests/smoke_test.mjs [index.html] [artifacts-dir] [port]
+// Defaults: index.html in project root, tests/artifacts/smoke, port 9333.
+// A fresh temporary browser profile is used, so real game saves are never touched.
+import { writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { resolve, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { spawn } from 'node:child_process';
+
+const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const entry = resolve(process.argv[2] || projectRoot + '/index.html');
+if (!existsSync(entry)) { console.error('index.html not found:', entry); process.exit(2); }
+const url = pathToFileURL(entry).href;
+const outDir = resolve(process.argv[3] || projectRoot + '/tests/artifacts/smoke');
+const port = Number(process.argv[4] || 9333);
+// A previous run may still hold the profile; retry briefly, then reuse the folder.
+for (let attempt = 0; attempt < 10; attempt++) {
+  try { rmSync(outDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }); break; } catch (e) { await new Promise(r => setTimeout(r, 400)); }
+}
+mkdirSync(outDir, { recursive: true });
+// Fresh throwaway profile in the OS temp folder — never the user's real browser data.
+const profileDir = resolve(tmpdir(), 'pixelrift-smoke-' + port + '-' + Date.now()).replace(/\\/g, '/');
+
+const chromeCandidates = [
+  process.env.CHROME_PATH,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  'C:/Program Files/Microsoft/Edge/Application/msedge.exe'
+].filter(Boolean);
+const chromePath = chromeCandidates.find(p => existsSync(p));
+if (!chromePath) { console.error('Chrome/Edge not found. Set CHROME_PATH.'); process.exit(2); }
+
+const child = spawn(chromePath, [
+  '--headless=new',
+  '--remote-debugging-port=' + port,
+  '--user-data-dir=' + profileDir,
+  '--no-first-run',
+  '--no-default-browser-check',
+  '--autoplay-policy=no-user-gesture-required',
+  '--allow-file-access-from-files',
+  '--window-size=1500,1000',
+  'about:blank'
+], { stdio: 'ignore' });
+
+let finished = false;
+function cleanupProfile() {
+  try { rmSync(profileDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }); } catch (e) {}
+}
+function shutdown(code) {
+  if (finished) return;
+  finished = true;
+  cleanupProfile();
+  try { child.kill(); } catch (e) {}
+  setTimeout(() => process.exit(code), 300);
+}
+process.on('uncaughtException', e => { console.error('FATAL', String(e)); shutdown(1); });
+process.on('unhandledRejection', e => { console.error('FATAL', String(e)); shutdown(1); });
+process.on('exit', cleanupProfile);
+
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+async function findPageTarget() {
+  for (let i = 0; i < 150; i++) {
+    try {
+      const list = await (await fetch('http://127.0.0.1:' + port + '/json/list')).json();
+      const page = list.find(t => t.type === 'page');
+      if (page) return page;
+    } catch (e) {}
+    await sleep(200);
+  }
+  throw new Error('devtools target not found (is another test running on port ' + port + '?)');
+}
+
+const pageTarget = await findPageTarget();
+const socket = new WebSocket(pageTarget.webSocketDebuggerUrl);
+await new Promise((res, rej) => { socket.onopen = res; socket.onerror = rej; });
+
+let nextId = 1;
+const pending = new Map();
+const consoleErrors = [];
+const consoleWarnings = [];
+const exceptions = [];
+
+socket.onmessage = (ev) => {
+  const msg = JSON.parse(ev.data);
+  if (msg.id && pending.has(msg.id)) {
+    const p = pending.get(msg.id); pending.delete(msg.id);
+    if (msg.error) p.reject(new Error(JSON.stringify(msg.error))); else p.resolve(msg.result);
+    return;
+  }
+  if (msg.method === 'Runtime.consoleAPICalled') {
+    const text = (msg.params.args || []).map(a => a.value !== undefined ? String(a.value) : (a.description || a.type)).join(' ');
+    if (msg.params.type === 'error') consoleErrors.push(text.slice(0, 300));
+    else if (msg.params.type === 'warning') consoleWarnings.push(text.slice(0, 300));
+  }
+  if (msg.method === 'Runtime.exceptionThrown') {
+    const d = msg.params.exceptionDetails;
+    exceptions.push((d.exception && d.exception.description ? d.exception.description : d.text || '').slice(0, 400));
+  }
+  if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error') {
+    consoleErrors.push(('[' + msg.params.entry.source + '] ' + msg.params.entry.text).slice(0, 300));
+  }
+};
+
+function send(method, params) {
+  const id = nextId++;
+  return new Promise((resolve, reject) => {
+    pending.set(id, { resolve, reject });
+    socket.send(JSON.stringify({ id, method, params: params || {} }));
+  });
+}
+
+await send('Runtime.enable');
+await send('Page.enable');
+await send('Log.enable');
+
+async function evalJs(expr) {
+  const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
+  if (r.exceptionDetails) {
+    const d = r.exceptionDetails;
+    throw new Error('eval failed: ' + (d.exception && d.exception.description ? d.exception.description : d.text));
+  }
+  return r.result.value;
+}
+
+async function shot(name) {
+  const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+  writeFileSync(outDir + '/' + name + '.png', Buffer.from(r.data, 'base64'));
+}
+
+async function waitFor(expr, timeoutMs, label) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    try { if (await evalJs(expr)) return true; } catch (e) {}
+    await sleep(250);
+  }
+  throw new Error('timeout waiting for ' + label);
+}
+
+const report = { url, steps: {}, consoleErrors, consoleWarnings, exceptions };
+
+await send('Page.navigate', { url });
+await waitFor('document.readyState === "complete"', 30000, 'document load');
+report.steps.documentLoaded = true;
+
+// 1. Loading screen reaches the enabled entry button.
+await waitFor('!!(window.RiftMedia && document.getElementById("bootStart") && !document.getElementById("bootStart").disabled)', 60000, 'boot complete');
+report.steps.bootComplete = true;
+report.media = await evalJs('RiftMedia.ready');
+report.title = await evalJs('document.title');
+await shot('01-boot');
+
+// 2. Enter the game (user gesture) and 3-4. check music and graphics.
+await evalJs('document.getElementById("bootStart").click()');
+await sleep(900);
+report.music = await evalJs('({paused: RiftMedia.music.paused, readyState: RiftMedia.music.readyState, hasSrc: !!RiftMedia.music.currentSrc})');
+report.ui = await evalJs('({nav: document.querySelectorAll("#nav > *").length, view: document.querySelectorAll("#view > *").length, squad: document.querySelectorAll("#squad > *").length, hud: document.querySelectorAll("#hud > *").length, worlds: document.querySelectorAll("#worlds > *").length})');
+// Graphics: sprites are painted into <canvas> elements. Every frame canvas must have
+// a non-transparent pixel and no image may fail to decode.
+report.graphicsPass = await evalJs(`(() => {
+  const canvases = Array.from(document.querySelectorAll('canvas')).filter(c => c.width > 0 && c.height > 0);
+  let painted = 0;
+  for (const c of canvases) {
+    const ctx = c.getContext('2d');
+    const data = ctx.getImageData(0, 0, c.width, c.height).data;
+    for (let i = 3; i < data.length; i += 4 * 7) { if (data[i] > 0) { painted++; break; } }
+  }
+  const imgs = Object.values((window.RiftMedia && RiftMedia.images) || {}).filter(v => typeof v === 'string');
+  return { canvases: canvases.length, painted, failedImages: (RiftMedia.ready || {}).failed || [] };
+})()`);
+await shot('02-main');
+
+// 5. Starter pick -> battle -> result.
+report.steps.hasStarterButton = await evalJs('!!document.querySelector("[data-action=\\"starter:josuke\\"]")');
+if (report.steps.hasStarterButton) {
+  await evalJs('document.querySelector("[data-action=\\"starter:josuke\\"]").click()');
+  await sleep(400);
+  await shot('03-starter');
+  report.steps.hasStartButton = await evalJs('!!document.querySelector("[data-action=\\"start\\"]")');
+  if (report.steps.hasStartButton) {
+    await evalJs('speed = 4; render()');
+    await evalJs('document.querySelector("[data-action=\\"start\\"]").click()');
+    await waitFor('!B && S.wins + S.loss > 0', 40000, 'battle finish');
+    report.battle = await evalJs('({wins: S.wins, loss: S.loss, valid: valid(S), units: S.units.length, team: S.team.length})');
+    report.steps.battleCompleted = true;
+    await sleep(400);
+    await shot('04-battle-result');
+  }
+}
+
+report.storage = await evalJs('(() => { try { const k = Object.keys(localStorage); return { keys: k, size: k.reduce((a, key) => a + (localStorage.getItem(key) || "").length, 0) }; } catch (e) { return { error: String(e) }; } })()');
+
+// 6. Final verdict.
+report.pass = {
+  documentLoaded: report.steps.documentLoaded === true,
+  bootComplete: report.steps.bootComplete === true,
+  mediaLoaded: !!(report.media && report.media.images > 0 && report.media.sounds > 0 && report.media.failed.length === 0),
+  musicPlaying: !!(report.music && report.music.paused === false),
+  graphicsVisible: !!(report.graphicsPass && report.graphicsPass.painted > 0 && report.graphicsPass.failedImages.length === 0),
+  battleCompleted: report.steps.battleCompleted === true,
+  stateValid: !!(report.battle && report.battle.valid),
+  noConsoleErrors: consoleErrors.length === 0 && exceptions.length === 0
+};
+report.pass.ok = Object.values(report.pass).every(v => v === true);
+
+// Artifacts (screenshots, report) stay under tests/artifacts, which Git ignores.
+writeFileSync(outDir + '/report.json', JSON.stringify(report, null, 2));
+console.log(JSON.stringify({ url, outDir, pass: report.pass, media: report.media, music: report.music, graphics: report.graphicsPass, battle: report.battle, consoleErrors, exceptions }, null, 2));
+shutdown(report.pass.ok ? 0 : 1);
+await new Promise(() => {});

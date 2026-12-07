@@ -65,10 +65,13 @@ JoJo, 18 стендов, автобой, коллекция, слияния, р�
 Не использовать реальные сохранения пользователя — только временный профиль браузера.
 
 ```
-python tools/bundle.py      # сборка одного HTML, проверка целостности путей
+node tests/smoke_test.mjs   # загрузка, вход, медиа, музыка, бой, консоль (Node + Chrome)
+python tools/bundle.py      # альтернатива: сборка одного HTML
 ```
 
-`tests/golden_test.py` требует Playwright и Linux-Chromium — на Windows не запускается как есть.
+`tests/smoke_test.mjs` использует временный профиль в `%TEMP%` и не трогает сохранения.
+Артефакты пишутся в `tests/artifacts/` (Git их игнорирует).
+`tests/golden_test.py` — архивная Linux/Playwright-версия, на Windows не запускается.
 
 ## 7. Художественные приоритеты
 
@@ -97,6 +100,8 @@ Kenney, Freesound и аналоги. Не скачивать и не генер�
 | `docs/PROJECT_CONTEXT.md` | концепция игры, связь с Godot-проектом |
 | `docs/ARCHITECTURE.md` | фактическая структура, назначение файлов, зависимости |
 | `docs/ROADMAP.md` | дальнейшие этапы |
+| `docs/DECISIONS.md` | утверждённые решения и политика Git |
+| `docs/NEXT_STAGE_PLAN.md` | план выноса Base64 и адаптации инструментов |
 | `docs/README_v1.3_original.txt` | README версии 1.3 |
 | `docs/RELEASE_NOTES_v1.3.md` | список изменений 1.3 |
 | `docs/BUILD_INFO_v1.3.json` | машинная сводка версии 1.3 |

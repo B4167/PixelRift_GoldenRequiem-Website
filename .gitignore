@@ -56,6 +56,7 @@ desktop.ini
 # Скриншоты и артефакты тестирования.
 test_*.png
 /tests/screenshots/
+/tests/artifacts/
 # TEST_REPORT.json пишется tests/golden_test.py в корень; архивный отчёт лежит в docs/.
 /TEST_REPORT.json
 

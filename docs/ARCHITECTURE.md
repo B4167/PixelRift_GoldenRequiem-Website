@@ -63,7 +63,8 @@ CSS: `styles/style.css` → `styles/resonance.css` → `styles/golden.css` (по
 | `tools/bundle.py` | собирает `PixelRift_GoldenRequiem.html` из `index.html`, встраивая CSS и JS | работает, пути относительные; на Windows проверено |
 | `tools/build_assets.py` | пересобирает `assets/` и `manifest.json` из исходных архивов | жёстко привязан к `/mnt/data` и старой структуре, **перезаписывает ресурсы** — не запускать |
 | `tools/build_golden.py` | пересобирает `assets/golden/` из `/mnt/data` | то же, не запускать |
-| `tests/golden_test.py` | e2e-прогон в Playwright | требует Playwright и `/usr/bin/chromium` (Linux), на Windows не запускается как есть; пишет `test_*.png` и `TEST_REPORT.json` в корень |
+| `tests/smoke_test.mjs` | актуальный смоук-тест: Node.js + установленный Chrome через DevTools, без npm | изолированный профиль в `%TEMP%`, артефакты в `tests/artifacts/`; код возврата 0 при успехе |
+| `tests/golden_test.py` | архивный e2e-прогон в Playwright | требует Playwright и `/usr/bin/chromium` (Linux), на Windows не запускается как есть; пишет `test_*.png` и `TEST_REPORT.json` в корень |
 
 `tools/` и `tests/` оставлены как есть: они документируют происхождение ресурсов и логику
 проверок. Адаптация под Windows — отдельная задача.
