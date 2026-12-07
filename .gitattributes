@@ -1,0 +1,14 @@
+# Храним исходники как есть (LF), без преобразования переводов строк.
+* text=auto eol=lf
+
+# Двоичные ресурсы — без нормализации.
+*.png binary
+*.webp binary
+*.gif binary
+*.jpg binary
+*.jpeg binary
+*.mp3 binary
+*.ogg binary
+*.wav binary
+*.ttf binary
+*.woff2 binary

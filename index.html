@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixel Rift — Golden Requiem</title>
+  <meta name="theme-color" content="#110f1f">
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="resonance.css"><link rel="stylesheet" href="golden.css">
+</head>
+<body>
+  <div id="boot" class="boot-screen" aria-live="polite">
+    <div class="boot-backdrop"></div>
+    <div class="boot-card">
+      <div class="boot-logo">
+        <span class="boot-eyebrow">GOLDEN REQUIEM / MORIOH EDITION</span>
+        <h1>PIXEL <span>RIFT</span></h1>
+        <p>Golden Requiem · коллекция, автобой, слияния, рейды</p>
+      </div>
+      <div class="boot-progress">
+        <i id="bootBar"></i>
+      </div>
+      <div class="boot-status" id="bootStatus">Подготовка арены Морио...</div>
+      <div class="boot-tips" id="bootTip">Совет: у активной команды и избранных юнитов защита от автослияния.</div>
+      <button id="bootStart" class="primary hidden" disabled>Войти в игру</button>
+    </div>
+  </div>
+
+  <div class="page-decor decor-a"></div>
+  <div class="page-decor decor-b"></div>
+
+  <header>
+    <div class="brand">
+      <b>PIXEL<span> RIFT</span></b>
+      <small>CLASSIC AUTO BATTLER · GOLDEN REQUIEM</small>
+    </div>
+    <div id="hud"></div>
+  </header>
+
+  <main>
+    <aside>
+      <div class="eyebrow">РАЗЛОМЫ / МИРЫ</div>
+      <div id="worlds"></div>
+      <div class="eyebrow">МЕНЮ</div>
+      <nav id="nav"></nav>
+      <p class="muted">Одиночная игра · офлайн<br>v1.3 / Golden Requiem</p>
+    </aside>
+
+    <section class="main">
+      <div id="view"></div>
+    </section>
+
+    <aside class="right">
+      <div class="eyebrow">ТВОЙ ОТРЯД</div>
+      <div id="squad"></div>
+      <div class="eyebrow">ПОЛЕВОЙ ЖУРНАЛ</div>
+      <div id="log" aria-live="polite"></div>
+    </aside>
+  </main>
+
+  <dialog id="modal"></dialog>
+  <div id="toast" role="status"></div>
+
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+  <script src="assets.js"></script>
+  <script src="stands.js"></script>
+  <script src="asset-pack.js"></script>
+  <script src="golden-media.js"></script>
+  <script src="canon.js"></script>
+  <script src="golden-art.js"></script>
+  <script src="resonance.js"></script>
+</body>
+</html>

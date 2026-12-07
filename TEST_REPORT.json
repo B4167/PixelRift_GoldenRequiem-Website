@@ -1,0 +1,127 @@
+{
+  "media": {
+    "images": 46,
+    "sounds": 42,
+    "failed": []
+  },
+  "music": {
+    "paused": false,
+    "ready": 4
+  },
+  "starter": {
+    "wins": 1,
+    "loss": 0,
+    "valid": true
+  },
+  "starter_okuyasu": true,
+  "starter_koichi": true,
+  "starter_jotaro": true,
+  "codex": 21,
+  "trainingNoRewards": true,
+  "mechanics": [
+    {
+      "id": "josuke",
+      "ok": true
+    },
+    {
+      "id": "okuyasu",
+      "ok": true
+    },
+    {
+      "id": "koichi",
+      "ok": true
+    },
+    {
+      "id": "jotaro",
+      "ok": true
+    },
+    {
+      "id": "rohan",
+      "ok": true
+    },
+    {
+      "id": "kira",
+      "ok": true
+    },
+    {
+      "id": "joseph",
+      "ok": true
+    },
+    {
+      "id": "yukako",
+      "ok": true
+    },
+    {
+      "id": "shigechi",
+      "ok": true
+    },
+    {
+      "id": "mik",
+      "ok": true
+    },
+    {
+      "id": "reimi",
+      "ok": true
+    },
+    {
+      "id": "dio",
+      "ok": true
+    },
+    {
+      "id": "giorno",
+      "ok": true
+    },
+    {
+      "id": "ger",
+      "ok": true
+    },
+    {
+      "id": "pucci",
+      "ok": true
+    },
+    {
+      "id": "cmoon",
+      "ok": true
+    },
+    {
+      "id": "mih",
+      "ok": true
+    },
+    {
+      "id": "heaven",
+      "ok": true
+    },
+    {
+      "id": "valentine",
+      "ok": true
+    },
+    {
+      "id": "kars",
+      "ok": true
+    },
+    {
+      "id": "diavolo",
+      "ok": true
+    }
+  ],
+  "specific": {
+    "ger": true,
+    "epitaph": true,
+    "rewind": true,
+    "train": true,
+    "time": true,
+    "accel": true,
+    "noSelfHeal": true
+  },
+  "fusion": {
+    "n": 5,
+    "f": 5,
+    "valid": true
+  },
+  "bestTeam": true,
+  "realBattle": true,
+  "musicControls": true,
+  "legacyImport": true,
+  "mobileOverflow": false,
+  "pageErrors": []
+}

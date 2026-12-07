@@ -1,0 +1,12 @@
+{
+  "version": "1.3",
+  "name": "Golden Requiem",
+  "fighters": 41,
+  "jojoProfiles": 21,
+  "stands": 18,
+  "vfx": 33,
+  "sfx": 42,
+  "userImages": 9,
+  "saveSchema": 2,
+  "externalRuntimeDependencies": 0
+}
