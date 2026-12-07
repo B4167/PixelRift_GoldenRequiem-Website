@@ -6342,6 +6342,16 @@ const RIFT_ASSETS = {
       "source": "User supplied Jump Super Stars sheet",
       "author": "Rightsholders; rip credited to Harsh29",
       "license": "UNVERIFIED — local only"
+    },
+    "background.front": {
+      "group": "extra",
+      "key": "background.front",
+      "mime": "image/webp",
+      "source": "Original artwork generated for the project with OpenAI ImageGen",
+      "author": "Pixel Anime Auto Battler contributors",
+      "license": "CC0-1.0",
+      "file": "assets/backgrounds/background-front.webp",
+      "sha256": "63e77f2640d7ae427d94c9d62a56168e2cb31f6ed0fbf64ba932db5fc4d42a5d"
     }
   }
 };
