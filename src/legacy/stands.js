@@ -12,7 +12,7 @@ const oldFighter=fighter;
 fighter=function(u){let h=oldFighter(u);let d=ULT[u.id],s=STANDS[u.id];h=h.replace('<div class="tag">',`${s?`<div class="stand-ghost" title="${s[0]}">${standArt(u.id)}</div>`:''}<div class="tag">`);if(d)h=h.replace('<div class="statusline">',`<div class="ult-meter" title="${d[0]}"><i style="width:${100*(u.charge||0)/d[1]}%"></i><span>ULT ${u.charge||0}/${d[1]}</span></div><div class="statusline">`);return h;};
 const oldRefresh=refreshBattle;refreshBattle=function(){oldRefresh();if(!B||page!=='battle')return;for(const u of [...B.a,...B.b]){const e=document.querySelector(`[data-fighter="${u.uid}"]`),d=ULT[u.id];if(!e||!d)continue;const m=e.querySelector('.ult-meter');if(m){m.querySelector('i').style.width=100*(u.charge||0)/d[1]+'%';m.querySelector('span').textContent=`ULT ${u.charge||0}/${d[1]}`;}}};
 const originalArt=art;const dioSheet=new Image();let dioReady=false;
-dioSheet.onload=()=>{dioReady=true;paint()};dioSheet.src=DIO_SHEET;
+dioSheet.onload=()=>{dioReady=true;paint()};if(DIO_SHEET)dioSheet.src=DIO_SHEET;
 art=function(c,canvas){if(c.id!=='dio'||!dioReady){originalArt(c,canvas);return;}drawDio(canvas,0);};
 function drawDio(canvas,frame){let ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(dioSheet,(frame%8)*72,Math.floor(frame/8)*76,72,76,-2,0,44,50);}
 setInterval(()=>{if(!dioReady||document.hidden||S?.settings.quiet)return;document.querySelectorAll('canvas[data-art="dio"]').forEach(c=>{let f=c.closest('.fighter');let n=Math.floor(performance.now()/115);drawDio(c,f?.classList.contains('attack')?7+n%5:n%7);});},110);

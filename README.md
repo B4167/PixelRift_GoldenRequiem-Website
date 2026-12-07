@@ -66,6 +66,8 @@ CREDITS.md              происхождение и права на матер
 Materials_for_agent/    локальная библиотека материалов, в Git не входит
 ```
 
+Добавление и замена ресурсов: [docs/ASSETS.md](docs/ASSETS.md).
+
 Подробности: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md), [docs/ROADMAP.md](docs/ROADMAP.md).
 

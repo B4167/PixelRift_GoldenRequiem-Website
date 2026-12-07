@@ -102,6 +102,7 @@ Kenney, Freesound и аналоги. Не скачивать и не генер�
 | `docs/ROADMAP.md` | дальнейшие этапы |
 | `docs/DECISIONS.md` | утверждённые решения и политика Git |
 | `docs/NEXT_STAGE_PLAN.md` | план выноса Base64 и адаптации инструментов |
+| `docs/ASSETS.md` | добавление, проверка и локальное подключение ресурсов |
 | `docs/README_v1.3_original.txt` | README версии 1.3 |
 | `docs/RELEASE_NOTES_v1.3.md` | список изменений 1.3 |
 | `docs/BUILD_INFO_v1.3.json` | машинная сводка версии 1.3 |

@@ -51,10 +51,7 @@ CSS: `styles/style.css` → `styles/resonance.css` → `styles/golden.css` (по
 `audio/` (30 mp3), `environment/` (3 фона), `golden/` (пользовательские изображения и GIF),
 `manifest.json` (карта ресурсов).
 
-Во время игры файлы из `assets/` **не читаются**: всё нужное встроено в Base64 внутри
-`asset-pack.js`, `golden-media.js` и `assets.js`. Папка `assets/` — источник для
-пересборки через `tools/`. Поэтому перемещение `assets/` требует правки инструментов
-и `assets/manifest.json`, а не только HTML.
+Во время обычной игры ресурсы читаются из `assets/` через `assets/manifest.js` и `assets/loader.js`; большие Base64-объекты больше не обязательны. `asset-pack.js`, `golden-media.js` и `assets.js` сохраняют прежние глобальные имена как совместимые обёртки. `assets/private/` подключается только через игнорируемый `index.local.html`. Отсутствующие приватные материалы используют fallback. `tools/bundle.py` создаёт Base64 только в игнорируемом `dist/`.
 
 ## Инструменты и тесты
 

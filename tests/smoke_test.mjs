@@ -41,7 +41,6 @@ const child = spawn(chromePath, [
   '--no-first-run',
   '--no-default-browser-check',
   '--autoplay-policy=no-user-gesture-required',
-  '--allow-file-access-from-files',
   '--window-size=1500,1000',
   'about:blank'
 ], { stdio: 'ignore' });
@@ -84,6 +83,8 @@ const pending = new Map();
 const consoleErrors = [];
 const consoleWarnings = [];
 const exceptions = [];
+const requests = new Map();
+const failedRequests = [];
 
 socket.onmessage = (ev) => {
   const msg = JSON.parse(ev.data);
@@ -92,6 +93,8 @@ socket.onmessage = (ev) => {
     if (msg.error) p.reject(new Error(JSON.stringify(msg.error))); else p.resolve(msg.result);
     return;
   }
+  if (msg.method === 'Network.requestWillBeSent') requests.set(msg.params.requestId, msg.params.request.url);
+  if (msg.method === 'Network.loadingFailed') failedRequests.push({url: requests.get(msg.params.requestId), error: msg.params.errorText});
   if (msg.method === 'Runtime.consoleAPICalled') {
     const text = (msg.params.args || []).map(a => a.value !== undefined ? String(a.value) : (a.description || a.type)).join(' ');
     if (msg.params.type === 'error') consoleErrors.push(text.slice(0, 300));
@@ -117,6 +120,7 @@ function send(method, params) {
 await send('Runtime.enable');
 await send('Page.enable');
 await send('Log.enable');
+await send('Network.enable');
 
 async function evalJs(expr) {
   const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
@@ -141,7 +145,7 @@ async function waitFor(expr, timeoutMs, label) {
   throw new Error('timeout waiting for ' + label);
 }
 
-const report = { url, steps: {}, consoleErrors, consoleWarnings, exceptions };
+const report = { url, steps: {}, consoleErrors, consoleWarnings, exceptions, failedRequests };
 
 await send('Page.navigate', { url });
 await waitFor('document.readyState === "complete"', 30000, 'document load');
@@ -209,6 +213,6 @@ report.pass.ok = Object.values(report.pass).every(v => v === true);
 
 // Artifacts (screenshots, report) stay under tests/artifacts, which Git ignores.
 writeFileSync(outDir + '/report.json', JSON.stringify(report, null, 2));
-console.log(JSON.stringify({ url, outDir, pass: report.pass, media: report.media, music: report.music, graphics: report.graphicsPass, battle: report.battle, consoleErrors, exceptions }, null, 2));
+console.log(JSON.stringify({ url, outDir, pass: report.pass, media: report.media, music: report.music, graphics: report.graphicsPass, battle: report.battle, consoleErrors, exceptions, failedRequests }, null, 2));
 shutdown(report.pass.ok ? 0 : 1);
 await new Promise(() => {});
