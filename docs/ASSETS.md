@@ -1,0 +1,60 @@
+# Работа с ресурсами
+
+## Быстрый сценарий
+
+Для публичного файла:
+
+```powershell
+python tools/assets.py add <file> --id character.jotaro --category characters --license CC0-1.0 --author "Author" --origin "source URL or pack"
+```
+
+Команда копирует файл в `assets/`, обновляет `assets/manifest.js`, проверяет ID и SHA-256. Она не кодирует файл в JavaScript и не перезаписывает существующий ID без `--replace`.
+
+## Категории
+
+`characters`, `stands`, `portraits`, `backgrounds`, `vfx`, `audio`, `music`, `fonts`, `ui`.
+
+ID использует строчные латинские буквы, цифры, точку, дефис и подчёркивание. Допустимые форматы: PNG, WebP, GIF, JPG, MP3, OGG, WAV, WOFF, WOFF2, TTF, OTF, SVG.
+
+## Локальные материалы
+
+Оригиналы с неподтверждёнными правами хранятся в игнорируемой папке `assets/private/`:
+
+```powershell
+python tools/assets.py add <file> --id music.main --category music --private
+python tools/assets.py local
+node tests/smoke_test.mjs index.local.html
+```
+
+`index.local.html` и `assets/private/local.js` не попадают в Git. Если приватный файл отсутствует, обычный `index.html` использует безопасный fallback: публичный фон, процедурную отрисовку или тишину. Загрузка и бой продолжают работать.
+
+## Проверка
+
+```powershell
+python tools/assets.py verify
+node tests/smoke_test.mjs
+```
+
+`verify` проверяет SHA-256 файлов и доступных локальных оригиналов. Для публичных ресурсов обязательны лицензия, автор и происхождение.
+
+## Автономная сборка
+
+```powershell
+python tools/bundle.py --force
+python tools/bundle.py dist/PixelRift_Local.html --with-private
+```
+
+Base64 появляется только в игнорируемой папке `dist/`. Вторая команда предназначена только для локальной сборки с найденными private-оригиналами.
+## Проверка реального аудиосигнала
+
+```powershell
+$env:RIFT_AUDIO_SIGNAL='1'
+node tests/smoke_test.mjs index.local.html
+Remove-Item Env:RIFT_AUDIO_SIGNAL
+```
+
+Опция захватывает PCM выхода вкладки Chrome и проверяет музыку, UI/боевые SFX, mute и оба ползунка громкости. Обычный тест без этой опции проверяет только загрузку/поведение. Захват работает в изолированном профиле, не использует микрофон и не проверяет системный микшер или физические динамики.
+
+На file:// SFX воспроизводятся напрямую через HTMLAudioElement: createMediaElementSource для локальных файлов может возвращать тишину из-за opaque origin/CORS. Громкость, rate, loop и лимит голосов сохранены; Web Audio-панорама и компрессор применяются к AudioBuffer в HTML-сборке, но не к файловым SFX. Музыка, как в v1.3, воспроизводится нативно.
+
+Для личного запуска с оригиналами: python tools/assets.py local, затем откройте index.local.html и нажмите «Войти в игру». Обычный index.html использует тихие fallback-аудиофайлы. Если музыка не слышна, проверьте включение звука и музыки, их громкость в настройках, а также звук вкладки/системного микшера.

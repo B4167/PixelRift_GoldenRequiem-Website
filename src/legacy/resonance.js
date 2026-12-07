@@ -40,13 +40,23 @@
   function wait(fn,ms){const id=setTimeout(()=>{jobs.delete(id);fn();},ms);jobs.add(id);return id;}
   function clearJobs(){for(const id of jobs)clearTimeout(id);jobs.clear();queueRunning=false;epoch++;}
   function bytes(uri){return Uint8Array.from(atob(uri.split(',')[1]),c=>c.charCodeAt(0)).buffer;}
+  // file:// cannot fetch binary audio. HTMLAudioElement loads files without a server.
+  const audioFiles=new Map();
+  function loadAudioFile(src){
+    if(!audioFiles.has(src))audioFiles.set(src,new Promise((ok,no)=>{
+      const audio=new Audio();audio.preload='auto';
+      audio.oncanplaythrough=()=>{audio.oncanplaythrough=null;audio.onerror=null;ok(audio);};
+      audio.onerror=()=>no(Error('audio decode'));audio.src=src;audio.load();
+    }));
+    return audioFiles.get(src);
+  }
   function audioInit(){
     if(ctxAudio)return ctxAudio;
     try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ctxAudio=new A();master=ctxAudio.createGain();master.gain.value=vol();const limiter=ctxAudio.createDynamicsCompressor();limiter.threshold.value=-12;limiter.knee.value=12;limiter.ratio.value=8;limiter.attack.value=.003;limiter.release.value=.15;master.connect(limiter);limiter.connect(ctxAudio.destination);return ctxAudio;}catch{return null;}
   }
   async function unlock(){
     const c=audioInit();if(!c)return false;
-    try{await c.resume();unlocked=c.state==='running';master.gain.setTargetAtTime(vol(),c.currentTime,.02);return unlocked;}catch{return false;}
+    try{await c.resume();unlocked=c.state==='running';master.gain.setTargetAtTime(vol(),c.currentTime,.02);for(const v of voices)if(v.player)v.player.volume=v.gain*vol();return unlocked;}catch{return false;}
   }
   function hush(){for(const v of voices){try{v.stop();}catch{}}voices.clear();ambientVoice=null;}
   function sound(key,{gain=.6,rate=1,pan=0,loop=false,bypass=false}={}){
@@ -54,7 +64,18 @@
     if(!buffers.has(key))return null;
     const now=performance.now();if(!loop&&now-(recent.get(key)||0)<45)return null;recent.set(key,now);
     if(voices.size>=10)return null;
-    const node=ctxAudio.createBufferSource(),g=ctxAudio.createGain();node.buffer=buffers.get(key);node.loop=loop;node.playbackRate.value=clamp(rate,.5,2);
+    const buffer=buffers.get(key);
+    if(buffer instanceof HTMLAudioElement){
+      const player=buffer.cloneNode();player.loop=loop;player.playbackRate=clamp(rate,.5,2);
+      // file:// media becomes silent through MediaElementAudioSource (opaque origin).
+      // Keep file playback native; embedded AudioBuffers below retain the Web Audio chain.
+      const voice={gain:clamp(gain,0,1),player,stop(){player.pause();player.removeAttribute('src');player.load();voices.delete(voice);}};
+      player.volume=voice.gain*vol();
+      voices.add(voice);stats.maxVoices=Math.max(stats.maxVoices,voices.size);
+      player.onended=()=>voices.delete(voice);
+      player.play().then(()=>{stats.played++;}).catch(()=>voices.delete(voice));return voice;
+    }
+    const node=ctxAudio.createBufferSource(),g=ctxAudio.createGain();node.buffer=buffer;node.loop=loop;node.playbackRate.value=clamp(rate,.5,2);
     g.gain.value=clamp(gain,0,1);node.connect(g);
     if(ctxAudio.createStereoPanner){const p=ctxAudio.createStereoPanner();p.pan.value=clamp(pan,-.8,.8);g.connect(p);p.connect(master);}else g.connect(master);
     master.gain.setTargetAtTime(vol(),ctxAudio.currentTime,.02);voices.add(node);stats.maxVoices=Math.max(stats.maxVoices,voices.size);
@@ -74,7 +95,7 @@
     for(const [k,v]of Object.entries(RIFT_PACK.environment))tasks.push(loadImage(v).then(i=>{images.set('env:'+k,i);stats.images++;}).catch(()=>failed.push(k)).finally(step));
     for(const [k,v]of Object.entries(GOLDEN_MEDIA.images))tasks.push(loadImage(v).then(i=>{images.set('gold:'+k,i);stats.images++;}).catch(()=>failed.push('gold:'+k)).finally(step));
     const c=audioInit();
-    for(const [k,v]of Object.entries(RIFT_PACK.audio))tasks.push((c?c.decodeAudioData(bytes(v.src)).then(b=>{buffers.set(k,b);stats.sounds++;}):Promise.reject()).catch(()=>failed.push('audio:'+k)).finally(step));
+    for(const [k,v]of Object.entries(RIFT_PACK.audio))tasks.push((v.src.startsWith('data:')?(c?c.decodeAudioData(bytes(v.src)):Promise.reject()):loadAudioFile(v.src)).then(b=>{buffers.set(k,b);stats.sounds++;}).catch(()=>failed.push('audio:'+k)).finally(step));
     await Promise.all(tasks);
     const button=$('bootStart');if(button){button.disabled=false;button.classList.remove('hidden');button.textContent=RU.enter;}
     if($('bootStatus'))$('bootStatus').textContent=RU.ready+' / '+Object.keys(RIFT_PACK.vfx).length+' VFX / '+Object.keys(RIFT_PACK.audio).length+' SFX';
@@ -149,7 +170,7 @@
   }
   // No CSS flash layers or synthetic oscillators are left on the battle path.
   flash=function(u,kind,n){if(n)floating(u,n,kind==='special'?'healing':'damage');};
-  tone=function(type){sound(({hit:'punch1',heal:'heal',skill:'summon',win:'win'})[type]||'click',{gain:type==='win'?.36:.45});};
+  tone=function(type){if(type==='win')return;sound(({hit:'punch1',heal:'heal',skill:'summon'})[type]||'click',{gain:.45});};
   choreography=function(a,t,ult=false){
     if(!a||!t||options().quiet||!['battle','studio'].includes(page))return;
     const arena=document.querySelector('.arena'),p=position(a),q=position(t),el=document.querySelector(`[data-fighter="${a.uid}"]`);if(!arena||!p||!q)return;
@@ -421,7 +442,7 @@
   function attachControls(){
     if($('musicOn'))$('musicOn').onchange=e=>{S.settings.music=e.target.checked;musicAllowed=true;syncMusic();save();};
     if($('musicVolume'))$('musicVolume').oninput=e=>{S.settings.musicVolume=+e.target.value/100;$('musicOutput').textContent=e.target.value+'%';syncMusic();save();};
-    if($('mediaVolume'))$('mediaVolume').oninput=e=>{S.settings.volume=+e.target.value/100;$('volumeOutput').textContent=e.target.value+'%';if(master)master.gain.setTargetAtTime(vol(),ctxAudio.currentTime,.02);save();};
+    if($('mediaVolume'))$('mediaVolume').oninput=e=>{S.settings.volume=+e.target.value/100;$('volumeOutput').textContent=e.target.value+'%';if(master)master.gain.setTargetAtTime(vol(),ctxAudio.currentTime,.02);for(const v of voices)if(v.player)v.player.volume=v.gain*vol();save();};
     if($('fxQuality'))$('fxQuality').onchange=e=>{S.settings.fx=e.target.value;save();};
     if($('ambienceSetting'))$('ambienceSetting').onchange=e=>{S.settings.ambient=e.target.checked;unlock().then(ambient);save();};
     if($('demoHero'))$('demoHero').onchange=e=>{previewSerial++;demoId=e.target.value;demoNext=performance.now()+500;render();};

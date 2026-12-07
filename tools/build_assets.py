@@ -1,7 +1,19 @@
 from pathlib import Path
 import zipfile,json,base64,io,subprocess,wave,struct,math,random
 from PIL import Image,ImageDraw,ImageEnhance
-ROOT=Path('/mnt/data');OUT=ROOT/'PixelRift_v12';WORK=ROOT/'pixelrift_work'
+# Optional legacy importer. Normal asset replacement needs no generator.
+import argparse
+parser=argparse.ArgumentParser(description='Import original packs to a separate staging directory (requires Pillow and ffmpeg).')
+parser.add_argument('--source',type=Path,required=True)
+parser.add_argument('--work',type=Path,required=True,help='Directory of pre-extracted forest/debug input PNGs')
+parser.add_argument('--output',type=Path,required=True,help='Separate staging directory, never the project')
+parser.add_argument('--force',action='store_true')
+args=parser.parse_args();ROOT=args.source.resolve();WORK=args.work.resolve();OUT=args.output.resolve()
+PROJECT=Path(__file__).resolve().parents[1]
+if not ROOT.is_dir() or not WORK.is_dir():parser.error('Source/work directory not found')
+if OUT==PROJECT or OUT in PROJECT.parents or OUT.is_relative_to(PROJECT/'assets'):parser.error('Refusing project/asset output')
+if OUT.exists() and any(OUT.iterdir()) and not args.force:parser.error('Output exists; use --force explicitly')
+if ROOT.is_relative_to(OUT) or WORK.is_relative_to(OUT):parser.error('Output must not contain input directories')
 for d in ['assets/vfx','assets/audio','assets/environment','licenses','tools','tests']:(OUT/d).mkdir(parents=True,exist_ok=True)
 clips={
  'punch':'impacts/punch-hit','critical':'impacts/crit-hit','block':'impacts/block-guard','shockwave':'impacts/shockwave-ring','death':'impacts/death-poof',
@@ -14,7 +26,8 @@ clips={
 }
 manifest={'version':1,'vfx':{},'audio':{},'environment':{}}
 pack={'vfx':{},'audio':{},'environment':{}}
-def embed(raw,mime):return 'data:'+mime+';base64,'+base64.b64encode(raw).decode('ascii')
+# Use paths, never embed images/audio in source JavaScript.
+def embed(raw,mime):return None
 with zipfile.ZipFile(ROOT/'pvfx-foundry-thirteen-spritesheets.zip') as z:
  for key,ident in clips.items():
   folder='effects/'+ident+'/lit/grid/'
@@ -141,10 +154,8 @@ d=ImageDraw.Draw(training);d.rectangle((0,251,W,255),fill='#7ad8bf');d.rectangle
 training.save(OUT/'assets/environment/training.png',optimize=True)
 for k in ['park','morioh','training']:
  f=OUT/'assets/environment'/f'{k}.png';pack['environment'][k]=embed(f.read_bytes(),'image/png');manifest['environment'][k]={'file':'assets/environment/'+k+'.png','derivedFrom':['Legacy-Fantasy - High Forest 2.0.zip'] if k!='training' else ['Legacy Fantasy - Debug Map.zip']}
-(OUT/'asset-pack.js').write_text('"use strict";\nconst RIFT_PACK='+json.dumps(pack,separators=(',',':'),ensure_ascii=True)+';\n')
-(OUT/'assets/manifest.json').write_text(json.dumps(manifest,ensure_ascii=True,indent=2))
-(OUT/'tools/build_assets.py').write_text(Path(__file__).read_text())
-print('VFX:',len(clips),'Audio:',len(audio),'bundle bytes:',(OUT/'asset-pack.js').stat().st_size)
+(OUT/'assets/import-manifest.json').write_text(json.dumps(manifest,ensure_ascii=True,indent=2),encoding='utf-8')
+print('Staged VFX:',len(clips),'Audio:',len(audio),'at',OUT,'— review rights and register via tools/assets.py add')
 # Visual QA strip of representative clips. Display peak visible frame, not empty first frames.
 contact=Image.new('RGB',(960,160*((len(clips)+5)//6)),'#171a29');d=ImageDraw.Draw(contact)
 for i,k in enumerate(clips):

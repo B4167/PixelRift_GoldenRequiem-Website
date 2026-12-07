@@ -1,0 +1,6347 @@
+// File manifest; no fetch or build is needed for file://. Paths are relative to index.html.
+const RIFT_ASSETS = {
+  "version": 2,
+  "entries": {
+    "vfx.punch": {
+      "group": "vfx",
+      "key": "punch",
+      "file": "assets/vfx/punch.png",
+      "sha256": "38352106288cb47d57708f7a68fb34736a67fe8c1f02a132a373957f9e78be82",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/impacts/punch-hit/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "impacts/punch-hit",
+        "size": [
+          48,
+          40
+        ],
+        "pivot": [
+          17,
+          21
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            48,
+            40,
+            60
+          ],
+          [
+            48,
+            0,
+            48,
+            40,
+            60
+          ],
+          [
+            96,
+            0,
+            48,
+            40,
+            60
+          ],
+          [
+            144,
+            0,
+            48,
+            40,
+            60
+          ],
+          [
+            192,
+            0,
+            48,
+            40,
+            60
+          ],
+          [
+            240,
+            0,
+            48,
+            40,
+            60
+          ],
+          [
+            288,
+            0,
+            48,
+            40,
+            60
+          ],
+          [
+            336,
+            0,
+            48,
+            40,
+            60
+          ],
+          [
+            0,
+            40,
+            48,
+            40,
+            60
+          ],
+          [
+            48,
+            40,
+            48,
+            40,
+            60
+          ],
+          [
+            96,
+            40,
+            48,
+            40,
+            60
+          ]
+        ],
+        "duration": 660
+      }
+    },
+    "vfx.critical": {
+      "group": "vfx",
+      "key": "critical",
+      "file": "assets/vfx/critical.png",
+      "sha256": "9bda6cd5fd7e928a3b3702564aefc3fa5cbb8f5e0efcbe84198781499e16ac7b",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/impacts/crit-hit/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "impacts/crit-hit",
+        "size": [
+          96,
+          80
+        ],
+        "pivot": [
+          48,
+          40
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            96,
+            80,
+            70
+          ],
+          [
+            96,
+            0,
+            96,
+            80,
+            70
+          ],
+          [
+            192,
+            0,
+            96,
+            80,
+            70
+          ],
+          [
+            288,
+            0,
+            96,
+            80,
+            70
+          ],
+          [
+            384,
+            0,
+            96,
+            80,
+            70
+          ],
+          [
+            480,
+            0,
+            96,
+            80,
+            70
+          ],
+          [
+            576,
+            0,
+            96,
+            80,
+            70
+          ],
+          [
+            672,
+            0,
+            96,
+            80,
+            70
+          ],
+          [
+            0,
+            80,
+            96,
+            80,
+            70
+          ],
+          [
+            96,
+            80,
+            96,
+            80,
+            70
+          ],
+          [
+            192,
+            80,
+            96,
+            80,
+            70
+          ]
+        ],
+        "duration": 770
+      }
+    },
+    "vfx.block": {
+      "group": "vfx",
+      "key": "block",
+      "file": "assets/vfx/block.png",
+      "sha256": "aa7ff4a5a7c912dad2c186d14d9e8e9079e354f3fddb93ea3e97c82ba2334f03",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/impacts/block-guard/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "impacts/block-guard",
+        "size": [
+          48,
+          60
+        ],
+        "pivot": [
+          22,
+          26
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            48,
+            60,
+            60
+          ],
+          [
+            48,
+            0,
+            48,
+            60,
+            60
+          ],
+          [
+            96,
+            0,
+            48,
+            60,
+            60
+          ],
+          [
+            144,
+            0,
+            48,
+            60,
+            60
+          ],
+          [
+            192,
+            0,
+            48,
+            60,
+            60
+          ],
+          [
+            240,
+            0,
+            48,
+            60,
+            60
+          ],
+          [
+            288,
+            0,
+            48,
+            60,
+            60
+          ],
+          [
+            336,
+            0,
+            48,
+            60,
+            60
+          ],
+          [
+            0,
+            60,
+            48,
+            60,
+            60
+          ],
+          [
+            48,
+            60,
+            48,
+            60,
+            60
+          ]
+        ],
+        "duration": 600
+      }
+    },
+    "vfx.shockwave": {
+      "group": "vfx",
+      "key": "shockwave",
+      "file": "assets/vfx/shockwave.png",
+      "sha256": "d875495104abbeacc259324ba1a43ad21fe0ef407485f097ab37df74d910b3c3",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/impacts/shockwave-ring/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "impacts/shockwave-ring",
+        "size": [
+          120,
+          52
+        ],
+        "pivot": [
+          60,
+          30
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            120,
+            52,
+            70
+          ],
+          [
+            120,
+            0,
+            120,
+            52,
+            70
+          ],
+          [
+            240,
+            0,
+            120,
+            52,
+            70
+          ],
+          [
+            360,
+            0,
+            120,
+            52,
+            70
+          ],
+          [
+            480,
+            0,
+            120,
+            52,
+            70
+          ],
+          [
+            600,
+            0,
+            120,
+            52,
+            70
+          ],
+          [
+            720,
+            0,
+            120,
+            52,
+            70
+          ],
+          [
+            840,
+            0,
+            120,
+            52,
+            70
+          ],
+          [
+            0,
+            52,
+            120,
+            52,
+            70
+          ],
+          [
+            120,
+            52,
+            120,
+            52,
+            70
+          ],
+          [
+            240,
+            52,
+            120,
+            52,
+            70
+          ],
+          [
+            360,
+            52,
+            120,
+            52,
+            70
+          ],
+          [
+            480,
+            52,
+            120,
+            52,
+            70
+          ],
+          [
+            600,
+            52,
+            120,
+            52,
+            70
+          ],
+          [
+            720,
+            52,
+            120,
+            52,
+            70
+          ],
+          [
+            840,
+            52,
+            120,
+            52,
+            70
+          ]
+        ],
+        "duration": 1120
+      }
+    },
+    "vfx.death": {
+      "group": "vfx",
+      "key": "death",
+      "file": "assets/vfx/death.png",
+      "sha256": "c8255a0d84457af9b7462193ee589102297cc1fce87132962d2297bc33826bb5",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/impacts/death-poof/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "impacts/death-poof",
+        "size": [
+          48,
+          48
+        ],
+        "pivot": [
+          24,
+          28
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            48,
+            48,
+            70
+          ],
+          [
+            48,
+            0,
+            48,
+            48,
+            70
+          ],
+          [
+            96,
+            0,
+            48,
+            48,
+            70
+          ],
+          [
+            144,
+            0,
+            48,
+            48,
+            70
+          ],
+          [
+            192,
+            0,
+            48,
+            48,
+            70
+          ],
+          [
+            240,
+            0,
+            48,
+            48,
+            70
+          ],
+          [
+            288,
+            0,
+            48,
+            48,
+            70
+          ],
+          [
+            336,
+            0,
+            48,
+            48,
+            70
+          ],
+          [
+            0,
+            48,
+            48,
+            48,
+            70
+          ],
+          [
+            48,
+            48,
+            48,
+            48,
+            70
+          ],
+          [
+            96,
+            48,
+            48,
+            48,
+            70
+          ],
+          [
+            144,
+            48,
+            48,
+            48,
+            70
+          ],
+          [
+            192,
+            48,
+            48,
+            48,
+            70
+          ]
+        ],
+        "duration": 910
+      }
+    },
+    "vfx.slash": {
+      "group": "vfx",
+      "key": "slash",
+      "file": "assets/vfx/slash.png",
+      "sha256": "b3b88b03d2aa773f90e89eac09e98cb5107b7fa8a8d166b55f6a7bb3ded49bf9",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/melee/quickdraw-slash/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "melee/quickdraw-slash",
+        "size": [
+          104,
+          64
+        ],
+        "pivot": [
+          52,
+          32
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            104,
+            64,
+            70
+          ],
+          [
+            104,
+            0,
+            104,
+            64,
+            70
+          ],
+          [
+            208,
+            0,
+            104,
+            64,
+            70
+          ],
+          [
+            312,
+            0,
+            104,
+            64,
+            70
+          ],
+          [
+            416,
+            0,
+            104,
+            64,
+            70
+          ],
+          [
+            520,
+            0,
+            104,
+            64,
+            70
+          ],
+          [
+            624,
+            0,
+            104,
+            64,
+            70
+          ],
+          [
+            728,
+            0,
+            104,
+            64,
+            70
+          ],
+          [
+            0,
+            64,
+            104,
+            64,
+            70
+          ],
+          [
+            104,
+            64,
+            104,
+            64,
+            70
+          ],
+          [
+            208,
+            64,
+            104,
+            64,
+            70
+          ]
+        ],
+        "duration": 770
+      }
+    },
+    "vfx.barrage": {
+      "group": "vfx",
+      "key": "barrage",
+      "file": "assets/vfx/barrage.png",
+      "sha256": "9c697404cc461281ea7d3b48547cf9f62a5ad63410c91da3f7bfce5052ead15b",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/melee/rapier-flurry/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "melee/rapier-flurry",
+        "size": [
+          64,
+          48
+        ],
+        "pivot": [
+          6,
+          24
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            64,
+            48,
+            60
+          ],
+          [
+            64,
+            0,
+            64,
+            48,
+            60
+          ],
+          [
+            128,
+            0,
+            64,
+            48,
+            60
+          ],
+          [
+            192,
+            0,
+            64,
+            48,
+            60
+          ],
+          [
+            256,
+            0,
+            64,
+            48,
+            60
+          ],
+          [
+            320,
+            0,
+            64,
+            48,
+            60
+          ],
+          [
+            384,
+            0,
+            64,
+            48,
+            60
+          ],
+          [
+            448,
+            0,
+            64,
+            48,
+            60
+          ],
+          [
+            0,
+            48,
+            64,
+            48,
+            60
+          ],
+          [
+            64,
+            48,
+            64,
+            48,
+            60
+          ],
+          [
+            128,
+            48,
+            64,
+            48,
+            60
+          ],
+          [
+            192,
+            48,
+            64,
+            48,
+            60
+          ],
+          [
+            256,
+            48,
+            64,
+            48,
+            60
+          ],
+          [
+            320,
+            48,
+            64,
+            48,
+            60
+          ],
+          [
+            384,
+            48,
+            64,
+            48,
+            60
+          ],
+          [
+            448,
+            48,
+            64,
+            48,
+            60
+          ]
+        ],
+        "duration": 960
+      }
+    },
+    "vfx.erasure": {
+      "group": "vfx",
+      "key": "erasure",
+      "file": "assets/vfx/erasure.png",
+      "sha256": "3f9933194a6103387a712fd013466e715613904565e41ae3c89e45f6b87f22d7",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/shadow/void-rift/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "shadow/void-rift",
+        "size": [
+          64,
+          94
+        ],
+        "pivot": [
+          32,
+          47
+        ],
+        "loop": true,
+        "frames": [
+          [
+            0,
+            0,
+            64,
+            94,
+            80
+          ],
+          [
+            64,
+            0,
+            64,
+            94,
+            80
+          ],
+          [
+            128,
+            0,
+            64,
+            94,
+            80
+          ],
+          [
+            192,
+            0,
+            64,
+            94,
+            80
+          ],
+          [
+            256,
+            0,
+            64,
+            94,
+            80
+          ],
+          [
+            320,
+            0,
+            64,
+            94,
+            80
+          ],
+          [
+            384,
+            0,
+            64,
+            94,
+            80
+          ],
+          [
+            448,
+            0,
+            64,
+            94,
+            80
+          ],
+          [
+            0,
+            94,
+            64,
+            94,
+            80
+          ],
+          [
+            64,
+            94,
+            64,
+            94,
+            80
+          ],
+          [
+            128,
+            94,
+            64,
+            94,
+            80
+          ],
+          [
+            192,
+            94,
+            64,
+            94,
+            80
+          ],
+          [
+            256,
+            94,
+            64,
+            94,
+            80
+          ],
+          [
+            320,
+            94,
+            64,
+            94,
+            80
+          ],
+          [
+            384,
+            94,
+            64,
+            94,
+            80
+          ],
+          [
+            448,
+            94,
+            64,
+            94,
+            80
+          ],
+          [
+            0,
+            188,
+            64,
+            94,
+            80
+          ],
+          [
+            64,
+            188,
+            64,
+            94,
+            80
+          ],
+          [
+            128,
+            188,
+            64,
+            94,
+            80
+          ],
+          [
+            192,
+            188,
+            64,
+            94,
+            80
+          ],
+          [
+            256,
+            188,
+            64,
+            94,
+            80
+          ],
+          [
+            320,
+            188,
+            64,
+            94,
+            80
+          ],
+          [
+            384,
+            188,
+            64,
+            94,
+            80
+          ],
+          [
+            448,
+            188,
+            64,
+            94,
+            80
+          ]
+        ],
+        "duration": 1920
+      }
+    },
+    "vfx.bomb": {
+      "group": "vfx",
+      "key": "bomb",
+      "file": "assets/vfx/bomb.png",
+      "sha256": "9161fb008f0b911cda2cffd213803cd52a66e818910f9da11c3a31f84a8fe647",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/explosions/cluster-bomb/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "explosions/cluster-bomb",
+        "size": [
+          176,
+          136
+        ],
+        "pivot": [
+          88,
+          108
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            176,
+            136,
+            70
+          ],
+          [
+            176,
+            0,
+            176,
+            136,
+            70
+          ],
+          [
+            352,
+            0,
+            176,
+            136,
+            70
+          ],
+          [
+            528,
+            0,
+            176,
+            136,
+            70
+          ],
+          [
+            704,
+            0,
+            176,
+            136,
+            70
+          ],
+          [
+            880,
+            0,
+            176,
+            136,
+            70
+          ],
+          [
+            1056,
+            0,
+            176,
+            136,
+            70
+          ],
+          [
+            1232,
+            0,
+            176,
+            136,
+            70
+          ],
+          [
+            0,
+            136,
+            176,
+            136,
+            70
+          ],
+          [
+            176,
+            136,
+            176,
+            136,
+            70
+          ],
+          [
+            352,
+            136,
+            176,
+            136,
+            70
+          ],
+          [
+            528,
+            136,
+            176,
+            136,
+            70
+          ],
+          [
+            704,
+            136,
+            176,
+            136,
+            70
+          ],
+          [
+            880,
+            136,
+            176,
+            136,
+            70
+          ],
+          [
+            1056,
+            136,
+            176,
+            136,
+            70
+          ],
+          [
+            1232,
+            136,
+            176,
+            136,
+            70
+          ],
+          [
+            0,
+            272,
+            176,
+            136,
+            70
+          ],
+          [
+            176,
+            272,
+            176,
+            136,
+            70
+          ],
+          [
+            352,
+            272,
+            176,
+            136,
+            70
+          ],
+          [
+            528,
+            272,
+            176,
+            136,
+            70
+          ],
+          [
+            704,
+            272,
+            176,
+            136,
+            70
+          ],
+          [
+            880,
+            272,
+            176,
+            136,
+            70
+          ],
+          [
+            1056,
+            272,
+            176,
+            136,
+            70
+          ],
+          [
+            1232,
+            272,
+            176,
+            136,
+            70
+          ],
+          [
+            0,
+            408,
+            176,
+            136,
+            70
+          ],
+          [
+            176,
+            408,
+            176,
+            136,
+            70
+          ],
+          [
+            352,
+            408,
+            176,
+            136,
+            70
+          ],
+          [
+            528,
+            408,
+            176,
+            136,
+            70
+          ],
+          [
+            704,
+            408,
+            176,
+            136,
+            70
+          ],
+          [
+            880,
+            408,
+            176,
+            136,
+            70
+          ],
+          [
+            1056,
+            408,
+            176,
+            136,
+            70
+          ]
+        ],
+        "duration": 2170
+      }
+    },
+    "vfx.explosion": {
+      "group": "vfx",
+      "key": "explosion",
+      "file": "assets/vfx/explosion.png",
+      "sha256": "9e194ded1989f0b9bf8cd3e047a8e638e814788e9d00eeaa8496fcd83b535754",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/explosions/big-explosion/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "explosions/big-explosion",
+        "size": [
+          128,
+          128
+        ],
+        "pivot": [
+          64,
+          113
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            128,
+            128,
+            70
+          ],
+          [
+            128,
+            0,
+            128,
+            128,
+            70
+          ],
+          [
+            256,
+            0,
+            128,
+            128,
+            70
+          ],
+          [
+            384,
+            0,
+            128,
+            128,
+            70
+          ],
+          [
+            512,
+            0,
+            128,
+            128,
+            70
+          ],
+          [
+            640,
+            0,
+            128,
+            128,
+            70
+          ],
+          [
+            768,
+            0,
+            128,
+            128,
+            70
+          ],
+          [
+            896,
+            0,
+            128,
+            128,
+            70
+          ],
+          [
+            0,
+            128,
+            128,
+            128,
+            70
+          ],
+          [
+            128,
+            128,
+            128,
+            128,
+            70
+          ],
+          [
+            256,
+            128,
+            128,
+            128,
+            70
+          ],
+          [
+            384,
+            128,
+            128,
+            128,
+            70
+          ],
+          [
+            512,
+            128,
+            128,
+            128,
+            70
+          ],
+          [
+            640,
+            128,
+            128,
+            128,
+            70
+          ],
+          [
+            768,
+            128,
+            128,
+            128,
+            70
+          ],
+          [
+            896,
+            128,
+            128,
+            128,
+            70
+          ],
+          [
+            0,
+            256,
+            128,
+            128,
+            70
+          ],
+          [
+            128,
+            256,
+            128,
+            128,
+            70
+          ]
+        ],
+        "duration": 1260
+      }
+    },
+    "vfx.heal": {
+      "group": "vfx",
+      "key": "heal",
+      "file": "assets/vfx/heal.png",
+      "sha256": "1a556f7457fc475d524c132e1f124593fb1edcbdca49cbea0a45dd2ec88dd030",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/holy/holy-heal/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "holy/holy-heal",
+        "size": [
+          64,
+          96
+        ],
+        "pivot": [
+          32,
+          86
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            64,
+            96,
+            80
+          ],
+          [
+            64,
+            0,
+            64,
+            96,
+            80
+          ],
+          [
+            128,
+            0,
+            64,
+            96,
+            80
+          ],
+          [
+            192,
+            0,
+            64,
+            96,
+            80
+          ],
+          [
+            256,
+            0,
+            64,
+            96,
+            80
+          ],
+          [
+            320,
+            0,
+            64,
+            96,
+            80
+          ],
+          [
+            384,
+            0,
+            64,
+            96,
+            80
+          ],
+          [
+            448,
+            0,
+            64,
+            96,
+            80
+          ],
+          [
+            0,
+            96,
+            64,
+            96,
+            80
+          ],
+          [
+            64,
+            96,
+            64,
+            96,
+            80
+          ],
+          [
+            128,
+            96,
+            64,
+            96,
+            80
+          ],
+          [
+            192,
+            96,
+            64,
+            96,
+            80
+          ],
+          [
+            256,
+            96,
+            64,
+            96,
+            80
+          ],
+          [
+            320,
+            96,
+            64,
+            96,
+            80
+          ],
+          [
+            384,
+            96,
+            64,
+            96,
+            80
+          ],
+          [
+            448,
+            96,
+            64,
+            96,
+            80
+          ],
+          [
+            0,
+            192,
+            64,
+            96,
+            80
+          ],
+          [
+            64,
+            192,
+            64,
+            96,
+            80
+          ],
+          [
+            128,
+            192,
+            64,
+            96,
+            80
+          ],
+          [
+            192,
+            192,
+            64,
+            96,
+            80
+          ],
+          [
+            256,
+            192,
+            64,
+            96,
+            80
+          ]
+        ],
+        "duration": 1680
+      }
+    },
+    "vfx.bloom": {
+      "group": "vfx",
+      "key": "bloom",
+      "file": "assets/vfx/bloom.png",
+      "sha256": "798cf7233ac10a4d5df8fa74f2c4bcfe09a4b7b869c83f38206992f516f40969",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/nature/bloom-heal/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "nature/bloom-heal",
+        "size": [
+          56,
+          64
+        ],
+        "pivot": [
+          28,
+          55
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            56,
+            64,
+            70
+          ],
+          [
+            56,
+            0,
+            56,
+            64,
+            70
+          ],
+          [
+            112,
+            0,
+            56,
+            64,
+            70
+          ],
+          [
+            168,
+            0,
+            56,
+            64,
+            70
+          ],
+          [
+            224,
+            0,
+            56,
+            64,
+            70
+          ],
+          [
+            280,
+            0,
+            56,
+            64,
+            70
+          ],
+          [
+            336,
+            0,
+            56,
+            64,
+            70
+          ],
+          [
+            392,
+            0,
+            56,
+            64,
+            70
+          ],
+          [
+            0,
+            64,
+            56,
+            64,
+            70
+          ],
+          [
+            56,
+            64,
+            56,
+            64,
+            70
+          ],
+          [
+            112,
+            64,
+            56,
+            64,
+            70
+          ],
+          [
+            168,
+            64,
+            56,
+            64,
+            70
+          ],
+          [
+            224,
+            64,
+            56,
+            64,
+            70
+          ],
+          [
+            280,
+            64,
+            56,
+            64,
+            70
+          ],
+          [
+            336,
+            64,
+            56,
+            64,
+            70
+          ],
+          [
+            392,
+            64,
+            56,
+            64,
+            70
+          ],
+          [
+            0,
+            128,
+            56,
+            64,
+            70
+          ],
+          [
+            56,
+            128,
+            56,
+            64,
+            70
+          ],
+          [
+            112,
+            128,
+            56,
+            64,
+            70
+          ],
+          [
+            168,
+            128,
+            56,
+            64,
+            70
+          ],
+          [
+            224,
+            128,
+            56,
+            64,
+            70
+          ],
+          [
+            280,
+            128,
+            56,
+            64,
+            70
+          ]
+        ],
+        "duration": 1540
+      }
+    },
+    "vfx.shield": {
+      "group": "vfx",
+      "key": "shield",
+      "file": "assets/vfx/shield.png",
+      "sha256": "fa53ce6ff807d8b102180a2b3027660f2a04aff7ce7eea6bab7db3abd4682283",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/holy/shield-bubble/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "holy/shield-bubble",
+        "size": [
+          72,
+          88
+        ],
+        "pivot": [
+          36,
+          84
+        ],
+        "loop": true,
+        "frames": [
+          [
+            0,
+            0,
+            72,
+            88,
+            75
+          ],
+          [
+            72,
+            0,
+            72,
+            88,
+            75
+          ],
+          [
+            144,
+            0,
+            72,
+            88,
+            75
+          ],
+          [
+            216,
+            0,
+            72,
+            88,
+            75
+          ],
+          [
+            288,
+            0,
+            72,
+            88,
+            75
+          ],
+          [
+            360,
+            0,
+            72,
+            88,
+            75
+          ],
+          [
+            432,
+            0,
+            72,
+            88,
+            75
+          ],
+          [
+            504,
+            0,
+            72,
+            88,
+            75
+          ],
+          [
+            0,
+            88,
+            72,
+            88,
+            75
+          ],
+          [
+            72,
+            88,
+            72,
+            88,
+            75
+          ],
+          [
+            144,
+            88,
+            72,
+            88,
+            75
+          ],
+          [
+            216,
+            88,
+            72,
+            88,
+            75
+          ],
+          [
+            288,
+            88,
+            72,
+            88,
+            75
+          ],
+          [
+            360,
+            88,
+            72,
+            88,
+            75
+          ],
+          [
+            432,
+            88,
+            72,
+            88,
+            75
+          ],
+          [
+            504,
+            88,
+            72,
+            88,
+            75
+          ]
+        ],
+        "duration": 1200
+      }
+    },
+    "vfx.aura": {
+      "group": "vfx",
+      "key": "aura",
+      "file": "assets/vfx/aura.png",
+      "sha256": "ebc165d3ca89b7fdf0c227e37092748febd20ce473421dfa713d1ccefad19852",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/status/power-up-aura/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "status/power-up-aura",
+        "size": [
+          56,
+          56
+        ],
+        "pivot": [
+          28,
+          50
+        ],
+        "loop": true,
+        "frames": [
+          [
+            0,
+            0,
+            56,
+            56,
+            70
+          ],
+          [
+            56,
+            0,
+            56,
+            56,
+            70
+          ],
+          [
+            112,
+            0,
+            56,
+            56,
+            70
+          ],
+          [
+            168,
+            0,
+            56,
+            56,
+            70
+          ],
+          [
+            224,
+            0,
+            56,
+            56,
+            70
+          ],
+          [
+            280,
+            0,
+            56,
+            56,
+            70
+          ],
+          [
+            336,
+            0,
+            56,
+            56,
+            70
+          ],
+          [
+            392,
+            0,
+            56,
+            56,
+            70
+          ],
+          [
+            0,
+            56,
+            56,
+            56,
+            70
+          ],
+          [
+            56,
+            56,
+            56,
+            56,
+            70
+          ],
+          [
+            112,
+            56,
+            56,
+            56,
+            70
+          ],
+          [
+            168,
+            56,
+            56,
+            56,
+            70
+          ],
+          [
+            224,
+            56,
+            56,
+            56,
+            70
+          ],
+          [
+            280,
+            56,
+            56,
+            56,
+            70
+          ]
+        ],
+        "duration": 980
+      }
+    },
+    "vfx.time": {
+      "group": "vfx",
+      "key": "time",
+      "file": "assets/vfx/time.png",
+      "sha256": "c7ed6c73c798497d1c10b404e8f287e863b21cb29ca9ede96cd932485f4be138",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/arcane/time-stop/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "arcane/time-stop",
+        "size": [
+          144,
+          144
+        ],
+        "pivot": [
+          72,
+          68
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            144,
+            144,
+            60
+          ],
+          [
+            144,
+            0,
+            144,
+            144,
+            60
+          ],
+          [
+            288,
+            0,
+            144,
+            144,
+            60
+          ],
+          [
+            432,
+            0,
+            144,
+            144,
+            60
+          ],
+          [
+            576,
+            0,
+            144,
+            144,
+            60
+          ],
+          [
+            720,
+            0,
+            144,
+            144,
+            60
+          ],
+          [
+            864,
+            0,
+            144,
+            144,
+            60
+          ],
+          [
+            1008,
+            0,
+            144,
+            144,
+            60
+          ],
+          [
+            0,
+            144,
+            144,
+            144,
+            60
+          ],
+          [
+            144,
+            144,
+            144,
+            144,
+            60
+          ],
+          [
+            288,
+            144,
+            144,
+            144,
+            60
+          ],
+          [
+            432,
+            144,
+            144,
+            144,
+            60
+          ],
+          [
+            576,
+            144,
+            144,
+            144,
+            60
+          ],
+          [
+            720,
+            144,
+            144,
+            144,
+            60
+          ],
+          [
+            864,
+            144,
+            144,
+            144,
+            60
+          ],
+          [
+            1008,
+            144,
+            144,
+            144,
+            60
+          ],
+          [
+            0,
+            288,
+            144,
+            144,
+            60
+          ],
+          [
+            144,
+            288,
+            144,
+            144,
+            60
+          ],
+          [
+            288,
+            288,
+            144,
+            144,
+            60
+          ],
+          [
+            432,
+            288,
+            144,
+            144,
+            60
+          ],
+          [
+            576,
+            288,
+            144,
+            144,
+            60
+          ],
+          [
+            720,
+            288,
+            144,
+            144,
+            60
+          ],
+          [
+            864,
+            288,
+            144,
+            144,
+            60
+          ],
+          [
+            1008,
+            288,
+            144,
+            144,
+            60
+          ],
+          [
+            0,
+            432,
+            144,
+            144,
+            60
+          ],
+          [
+            144,
+            432,
+            144,
+            144,
+            60
+          ],
+          [
+            288,
+            432,
+            144,
+            144,
+            60
+          ],
+          [
+            432,
+            432,
+            144,
+            144,
+            60
+          ]
+        ],
+        "duration": 1680
+      }
+    },
+    "vfx.gravity": {
+      "group": "vfx",
+      "key": "gravity",
+      "file": "assets/vfx/gravity.png",
+      "sha256": "2da2406f71e7213c254678a6dad933490d2e5360e5d7893579e17bdffe3154fe",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/arcane/gravity-well/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "arcane/gravity-well",
+        "size": [
+          112,
+          100
+        ],
+        "pivot": [
+          56,
+          50
+        ],
+        "loop": true,
+        "frames": [
+          [
+            0,
+            0,
+            112,
+            100,
+            70
+          ],
+          [
+            112,
+            0,
+            112,
+            100,
+            70
+          ],
+          [
+            224,
+            0,
+            112,
+            100,
+            70
+          ],
+          [
+            336,
+            0,
+            112,
+            100,
+            70
+          ],
+          [
+            448,
+            0,
+            112,
+            100,
+            70
+          ],
+          [
+            560,
+            0,
+            112,
+            100,
+            70
+          ],
+          [
+            672,
+            0,
+            112,
+            100,
+            70
+          ],
+          [
+            784,
+            0,
+            112,
+            100,
+            70
+          ],
+          [
+            0,
+            100,
+            112,
+            100,
+            70
+          ],
+          [
+            112,
+            100,
+            112,
+            100,
+            70
+          ],
+          [
+            224,
+            100,
+            112,
+            100,
+            70
+          ],
+          [
+            336,
+            100,
+            112,
+            100,
+            70
+          ],
+          [
+            448,
+            100,
+            112,
+            100,
+            70
+          ],
+          [
+            560,
+            100,
+            112,
+            100,
+            70
+          ],
+          [
+            672,
+            100,
+            112,
+            100,
+            70
+          ],
+          [
+            784,
+            100,
+            112,
+            100,
+            70
+          ],
+          [
+            0,
+            200,
+            112,
+            100,
+            70
+          ],
+          [
+            112,
+            200,
+            112,
+            100,
+            70
+          ],
+          [
+            224,
+            200,
+            112,
+            100,
+            70
+          ],
+          [
+            336,
+            200,
+            112,
+            100,
+            70
+          ],
+          [
+            448,
+            200,
+            112,
+            100,
+            70
+          ],
+          [
+            560,
+            200,
+            112,
+            100,
+            70
+          ],
+          [
+            672,
+            200,
+            112,
+            100,
+            70
+          ],
+          [
+            784,
+            200,
+            112,
+            100,
+            70
+          ]
+        ],
+        "duration": 1680
+      }
+    },
+    "vfx.cleanse": {
+      "group": "vfx",
+      "key": "cleanse",
+      "file": "assets/vfx/cleanse.png",
+      "sha256": "8774b237bea9853df0873ac6ce6c4c6410a49b1355e5a64602117903b0f6f584",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/arcane/dispel/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "arcane/dispel",
+        "size": [
+          88,
+          100
+        ],
+        "pivot": [
+          44,
+          44
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            88,
+            100,
+            60
+          ],
+          [
+            88,
+            0,
+            88,
+            100,
+            60
+          ],
+          [
+            176,
+            0,
+            88,
+            100,
+            60
+          ],
+          [
+            264,
+            0,
+            88,
+            100,
+            60
+          ],
+          [
+            352,
+            0,
+            88,
+            100,
+            60
+          ],
+          [
+            440,
+            0,
+            88,
+            100,
+            60
+          ],
+          [
+            528,
+            0,
+            88,
+            100,
+            60
+          ],
+          [
+            616,
+            0,
+            88,
+            100,
+            60
+          ],
+          [
+            0,
+            100,
+            88,
+            100,
+            60
+          ],
+          [
+            88,
+            100,
+            88,
+            100,
+            60
+          ],
+          [
+            176,
+            100,
+            88,
+            100,
+            60
+          ],
+          [
+            264,
+            100,
+            88,
+            100,
+            60
+          ],
+          [
+            352,
+            100,
+            88,
+            100,
+            60
+          ],
+          [
+            440,
+            100,
+            88,
+            100,
+            60
+          ],
+          [
+            528,
+            100,
+            88,
+            100,
+            60
+          ],
+          [
+            616,
+            100,
+            88,
+            100,
+            60
+          ],
+          [
+            0,
+            200,
+            88,
+            100,
+            60
+          ]
+        ],
+        "duration": 1020
+      }
+    },
+    "vfx.haste": {
+      "group": "vfx",
+      "key": "haste",
+      "file": "assets/vfx/haste.png",
+      "sha256": "ab228ae3330902fce65f4f8f2a7fe6673c0580a4499466b5c6d4611760d567d0",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/status/haste/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "status/haste",
+        "size": [
+          72,
+          52
+        ],
+        "pivot": [
+          48,
+          47
+        ],
+        "loop": true,
+        "frames": [
+          [
+            0,
+            0,
+            72,
+            52,
+            60
+          ],
+          [
+            72,
+            0,
+            72,
+            52,
+            60
+          ],
+          [
+            144,
+            0,
+            72,
+            52,
+            60
+          ],
+          [
+            216,
+            0,
+            72,
+            52,
+            60
+          ],
+          [
+            288,
+            0,
+            72,
+            52,
+            60
+          ],
+          [
+            360,
+            0,
+            72,
+            52,
+            60
+          ],
+          [
+            432,
+            0,
+            72,
+            52,
+            60
+          ],
+          [
+            504,
+            0,
+            72,
+            52,
+            60
+          ],
+          [
+            0,
+            52,
+            72,
+            52,
+            60
+          ],
+          [
+            72,
+            52,
+            72,
+            52,
+            60
+          ],
+          [
+            144,
+            52,
+            72,
+            52,
+            60
+          ],
+          [
+            216,
+            52,
+            72,
+            52,
+            60
+          ],
+          [
+            288,
+            52,
+            72,
+            52,
+            60
+          ],
+          [
+            360,
+            52,
+            72,
+            52,
+            60
+          ],
+          [
+            432,
+            52,
+            72,
+            52,
+            60
+          ],
+          [
+            504,
+            52,
+            72,
+            52,
+            60
+          ]
+        ],
+        "duration": 960
+      }
+    },
+    "vfx.silence": {
+      "group": "vfx",
+      "key": "silence",
+      "file": "assets/vfx/silence.png",
+      "sha256": "d252f57f283318eabaa3078bb833eaca5593e2b9984fb0aeda8b79d2b79684d4",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/status/silenced/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "status/silenced",
+        "size": [
+          52,
+          46
+        ],
+        "pivot": [
+          26,
+          22
+        ],
+        "loop": true,
+        "frames": [
+          [
+            0,
+            0,
+            52,
+            46,
+            75
+          ],
+          [
+            52,
+            0,
+            52,
+            46,
+            75
+          ],
+          [
+            104,
+            0,
+            52,
+            46,
+            75
+          ],
+          [
+            156,
+            0,
+            52,
+            46,
+            75
+          ],
+          [
+            208,
+            0,
+            52,
+            46,
+            75
+          ],
+          [
+            260,
+            0,
+            52,
+            46,
+            75
+          ],
+          [
+            312,
+            0,
+            52,
+            46,
+            75
+          ],
+          [
+            364,
+            0,
+            52,
+            46,
+            75
+          ],
+          [
+            0,
+            46,
+            52,
+            46,
+            75
+          ],
+          [
+            52,
+            46,
+            52,
+            46,
+            75
+          ],
+          [
+            104,
+            46,
+            52,
+            46,
+            75
+          ],
+          [
+            156,
+            46,
+            52,
+            46,
+            75
+          ],
+          [
+            208,
+            46,
+            52,
+            46,
+            75
+          ],
+          [
+            260,
+            46,
+            52,
+            46,
+            75
+          ],
+          [
+            312,
+            46,
+            52,
+            46,
+            75
+          ],
+          [
+            364,
+            46,
+            52,
+            46,
+            75
+          ]
+        ],
+        "duration": 1200
+      }
+    },
+    "vfx.stun": {
+      "group": "vfx",
+      "key": "stun",
+      "file": "assets/vfx/stun.png",
+      "sha256": "651f532e17511c676fabc7f15647bd361c08cbbb496d351ca9d5a562b7c5c339",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/status/stun-stars/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "status/stun-stars",
+        "size": [
+          48,
+          32
+        ],
+        "pivot": [
+          24,
+          16
+        ],
+        "loop": true,
+        "frames": [
+          [
+            0,
+            0,
+            48,
+            32,
+            75
+          ],
+          [
+            48,
+            0,
+            48,
+            32,
+            75
+          ],
+          [
+            96,
+            0,
+            48,
+            32,
+            75
+          ],
+          [
+            144,
+            0,
+            48,
+            32,
+            75
+          ],
+          [
+            192,
+            0,
+            48,
+            32,
+            75
+          ],
+          [
+            240,
+            0,
+            48,
+            32,
+            75
+          ],
+          [
+            288,
+            0,
+            48,
+            32,
+            75
+          ],
+          [
+            336,
+            0,
+            48,
+            32,
+            75
+          ],
+          [
+            0,
+            32,
+            48,
+            32,
+            75
+          ],
+          [
+            48,
+            32,
+            48,
+            32,
+            75
+          ],
+          [
+            96,
+            32,
+            48,
+            32,
+            75
+          ],
+          [
+            144,
+            32,
+            48,
+            32,
+            75
+          ],
+          [
+            192,
+            32,
+            48,
+            32,
+            75
+          ],
+          [
+            240,
+            32,
+            48,
+            32,
+            75
+          ],
+          [
+            288,
+            32,
+            48,
+            32,
+            75
+          ],
+          [
+            336,
+            32,
+            48,
+            32,
+            75
+          ]
+        ],
+        "duration": 1200
+      }
+    },
+    "vfx.mark": {
+      "group": "vfx",
+      "key": "mark",
+      "file": "assets/vfx/mark.png",
+      "sha256": "9b048fe6b42cb9f3f8fc51ff1cd0bfd148c07e9b07cc5a51d47b2ea2df74c394",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/telegraphs/lock-on-reticle/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "telegraphs/lock-on-reticle",
+        "size": [
+          48,
+          48
+        ],
+        "pivot": [
+          24,
+          24
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            48,
+            48,
+            60
+          ],
+          [
+            48,
+            0,
+            48,
+            48,
+            60
+          ],
+          [
+            96,
+            0,
+            48,
+            48,
+            60
+          ],
+          [
+            144,
+            0,
+            48,
+            48,
+            60
+          ],
+          [
+            192,
+            0,
+            48,
+            48,
+            60
+          ],
+          [
+            240,
+            0,
+            48,
+            48,
+            60
+          ],
+          [
+            288,
+            0,
+            48,
+            48,
+            60
+          ],
+          [
+            336,
+            0,
+            48,
+            48,
+            60
+          ],
+          [
+            0,
+            48,
+            48,
+            48,
+            60
+          ],
+          [
+            48,
+            48,
+            48,
+            48,
+            60
+          ],
+          [
+            96,
+            48,
+            48,
+            48,
+            60
+          ],
+          [
+            144,
+            48,
+            48,
+            48,
+            60
+          ]
+        ],
+        "duration": 720
+      }
+    },
+    "vfx.vines": {
+      "group": "vfx",
+      "key": "vines",
+      "file": "assets/vfx/vines.png",
+      "sha256": "8dd554cb11ff6cb6d77199a52b2098f6a6d6d71e239f64b2e9f1215c52fc306e",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/nature/vine-snare/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "nature/vine-snare",
+        "size": [
+          56,
+          56
+        ],
+        "pivot": [
+          28,
+          46
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            56,
+            56,
+            70
+          ],
+          [
+            56,
+            0,
+            56,
+            56,
+            70
+          ],
+          [
+            112,
+            0,
+            56,
+            56,
+            70
+          ],
+          [
+            168,
+            0,
+            56,
+            56,
+            70
+          ],
+          [
+            224,
+            0,
+            56,
+            56,
+            70
+          ],
+          [
+            280,
+            0,
+            56,
+            56,
+            70
+          ],
+          [
+            336,
+            0,
+            56,
+            56,
+            70
+          ],
+          [
+            392,
+            0,
+            56,
+            56,
+            70
+          ],
+          [
+            0,
+            56,
+            56,
+            56,
+            70
+          ],
+          [
+            56,
+            56,
+            56,
+            56,
+            70
+          ],
+          [
+            112,
+            56,
+            56,
+            56,
+            70
+          ],
+          [
+            168,
+            56,
+            56,
+            56,
+            70
+          ],
+          [
+            224,
+            56,
+            56,
+            56,
+            70
+          ],
+          [
+            280,
+            56,
+            56,
+            56,
+            70
+          ],
+          [
+            336,
+            56,
+            56,
+            56,
+            70
+          ],
+          [
+            392,
+            56,
+            56,
+            56,
+            70
+          ],
+          [
+            0,
+            112,
+            56,
+            56,
+            70
+          ],
+          [
+            56,
+            112,
+            56,
+            56,
+            70
+          ],
+          [
+            112,
+            112,
+            56,
+            56,
+            70
+          ]
+        ],
+        "duration": 1330
+      }
+    },
+    "vfx.lightning": {
+      "group": "vfx",
+      "key": "lightning",
+      "file": "assets/vfx/lightning.png",
+      "sha256": "3333ab8f67e658be4e77383eb3c5a84e5bcbbffea29c9f3d28fd1c26eeba3084",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/lightning/arc-discharge/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "lightning/arc-discharge",
+        "size": [
+          100,
+          66
+        ],
+        "pivot": [
+          50,
+          36
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            100,
+            66,
+            60
+          ],
+          [
+            100,
+            0,
+            100,
+            66,
+            60
+          ],
+          [
+            200,
+            0,
+            100,
+            66,
+            60
+          ],
+          [
+            300,
+            0,
+            100,
+            66,
+            60
+          ],
+          [
+            400,
+            0,
+            100,
+            66,
+            60
+          ],
+          [
+            500,
+            0,
+            100,
+            66,
+            60
+          ],
+          [
+            600,
+            0,
+            100,
+            66,
+            60
+          ],
+          [
+            700,
+            0,
+            100,
+            66,
+            60
+          ],
+          [
+            0,
+            66,
+            100,
+            66,
+            60
+          ],
+          [
+            100,
+            66,
+            100,
+            66,
+            60
+          ],
+          [
+            200,
+            66,
+            100,
+            66,
+            60
+          ],
+          [
+            300,
+            66,
+            100,
+            66,
+            60
+          ],
+          [
+            400,
+            66,
+            100,
+            66,
+            60
+          ],
+          [
+            500,
+            66,
+            100,
+            66,
+            60
+          ]
+        ],
+        "duration": 840
+      }
+    },
+    "vfx.blink": {
+      "group": "vfx",
+      "key": "blink",
+      "file": "assets/vfx/blink.png",
+      "sha256": "03e7346d2d6bdb0c7fa54033eaad1e9d25f5dfcf64eee054bf0508cc8ff9b9f1",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/arcane/blink-dash/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "arcane/blink-dash",
+        "size": [
+          128,
+          48
+        ],
+        "pivot": [
+          64,
+          24
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            128,
+            48,
+            60
+          ],
+          [
+            128,
+            0,
+            128,
+            48,
+            60
+          ],
+          [
+            256,
+            0,
+            128,
+            48,
+            60
+          ],
+          [
+            384,
+            0,
+            128,
+            48,
+            60
+          ],
+          [
+            512,
+            0,
+            128,
+            48,
+            60
+          ],
+          [
+            640,
+            0,
+            128,
+            48,
+            60
+          ],
+          [
+            768,
+            0,
+            128,
+            48,
+            60
+          ],
+          [
+            896,
+            0,
+            128,
+            48,
+            60
+          ],
+          [
+            0,
+            48,
+            128,
+            48,
+            60
+          ],
+          [
+            128,
+            48,
+            128,
+            48,
+            60
+          ],
+          [
+            256,
+            48,
+            128,
+            48,
+            60
+          ],
+          [
+            384,
+            48,
+            128,
+            48,
+            60
+          ],
+          [
+            512,
+            48,
+            128,
+            48,
+            60
+          ],
+          [
+            640,
+            48,
+            128,
+            48,
+            60
+          ],
+          [
+            768,
+            48,
+            128,
+            48,
+            60
+          ],
+          [
+            896,
+            48,
+            128,
+            48,
+            60
+          ],
+          [
+            0,
+            96,
+            128,
+            48,
+            60
+          ],
+          [
+            128,
+            96,
+            128,
+            48,
+            60
+          ],
+          [
+            256,
+            96,
+            128,
+            48,
+            60
+          ],
+          [
+            384,
+            96,
+            128,
+            48,
+            60
+          ],
+          [
+            512,
+            96,
+            128,
+            48,
+            60
+          ],
+          [
+            640,
+            96,
+            128,
+            48,
+            60
+          ]
+        ],
+        "duration": 1320
+      }
+    },
+    "vfx.summon": {
+      "group": "vfx",
+      "key": "summon",
+      "file": "assets/vfx/summon.png",
+      "sha256": "a1521fb9a4343b01ceeb20b4e18015f8eb97f192d807ce3ac1ec76713192cc5b",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/arcane/portal-summon/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "arcane/portal-summon",
+        "size": [
+          108,
+          128
+        ],
+        "pivot": [
+          54,
+          108
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            108,
+            128,
+            80
+          ],
+          [
+            108,
+            0,
+            108,
+            128,
+            80
+          ],
+          [
+            216,
+            0,
+            108,
+            128,
+            80
+          ],
+          [
+            324,
+            0,
+            108,
+            128,
+            80
+          ],
+          [
+            432,
+            0,
+            108,
+            128,
+            80
+          ],
+          [
+            540,
+            0,
+            108,
+            128,
+            80
+          ],
+          [
+            648,
+            0,
+            108,
+            128,
+            80
+          ],
+          [
+            756,
+            0,
+            108,
+            128,
+            80
+          ],
+          [
+            0,
+            128,
+            108,
+            128,
+            80
+          ],
+          [
+            108,
+            128,
+            108,
+            128,
+            80
+          ],
+          [
+            216,
+            128,
+            108,
+            128,
+            80
+          ],
+          [
+            324,
+            128,
+            108,
+            128,
+            80
+          ],
+          [
+            432,
+            128,
+            108,
+            128,
+            80
+          ],
+          [
+            540,
+            128,
+            108,
+            128,
+            80
+          ],
+          [
+            648,
+            128,
+            108,
+            128,
+            80
+          ],
+          [
+            756,
+            128,
+            108,
+            128,
+            80
+          ],
+          [
+            0,
+            256,
+            108,
+            128,
+            80
+          ],
+          [
+            108,
+            256,
+            108,
+            128,
+            80
+          ],
+          [
+            216,
+            256,
+            108,
+            128,
+            80
+          ],
+          [
+            324,
+            256,
+            108,
+            128,
+            80
+          ],
+          [
+            432,
+            256,
+            108,
+            128,
+            80
+          ],
+          [
+            540,
+            256,
+            108,
+            128,
+            80
+          ]
+        ],
+        "duration": 1760
+      }
+    },
+    "vfx.life": {
+      "group": "vfx",
+      "key": "life",
+      "file": "assets/vfx/life.png",
+      "sha256": "c9d0657a5d0a81cd838af2c94ec5eaf6d3f0f508bfcdd932191f2f007c9c8b0c",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/nature/sprout-burst/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "nature/sprout-burst",
+        "size": [
+          64,
+          56
+        ],
+        "pivot": [
+          32,
+          48
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            64,
+            56,
+            70
+          ],
+          [
+            64,
+            0,
+            64,
+            56,
+            70
+          ],
+          [
+            128,
+            0,
+            64,
+            56,
+            70
+          ],
+          [
+            192,
+            0,
+            64,
+            56,
+            70
+          ],
+          [
+            256,
+            0,
+            64,
+            56,
+            70
+          ],
+          [
+            320,
+            0,
+            64,
+            56,
+            70
+          ],
+          [
+            384,
+            0,
+            64,
+            56,
+            70
+          ],
+          [
+            448,
+            0,
+            64,
+            56,
+            70
+          ],
+          [
+            0,
+            56,
+            64,
+            56,
+            70
+          ],
+          [
+            64,
+            56,
+            64,
+            56,
+            70
+          ],
+          [
+            128,
+            56,
+            64,
+            56,
+            70
+          ],
+          [
+            192,
+            56,
+            64,
+            56,
+            70
+          ],
+          [
+            256,
+            56,
+            64,
+            56,
+            70
+          ],
+          [
+            320,
+            56,
+            64,
+            56,
+            70
+          ],
+          [
+            384,
+            56,
+            64,
+            56,
+            70
+          ],
+          [
+            448,
+            56,
+            64,
+            56,
+            70
+          ],
+          [
+            0,
+            112,
+            64,
+            56,
+            70
+          ],
+          [
+            64,
+            112,
+            64,
+            56,
+            70
+          ],
+          [
+            128,
+            112,
+            64,
+            56,
+            70
+          ],
+          [
+            192,
+            112,
+            64,
+            56,
+            70
+          ],
+          [
+            256,
+            112,
+            64,
+            56,
+            70
+          ],
+          [
+            320,
+            112,
+            64,
+            56,
+            70
+          ],
+          [
+            384,
+            112,
+            64,
+            56,
+            70
+          ],
+          [
+            448,
+            112,
+            64,
+            56,
+            70
+          ],
+          [
+            0,
+            168,
+            64,
+            56,
+            70
+          ],
+          [
+            64,
+            168,
+            64,
+            56,
+            70
+          ],
+          [
+            128,
+            168,
+            64,
+            56,
+            70
+          ],
+          [
+            192,
+            168,
+            64,
+            56,
+            70
+          ],
+          [
+            256,
+            168,
+            64,
+            56,
+            70
+          ],
+          [
+            320,
+            168,
+            64,
+            56,
+            70
+          ]
+        ],
+        "duration": 2100
+      }
+    },
+    "vfx.revive": {
+      "group": "vfx",
+      "key": "revive",
+      "file": "assets/vfx/revive.png",
+      "sha256": "021e20d59fb4935c2067872dcde9282586f033587b749c0d090465369f01d82d",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/holy/resurrect/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "holy/resurrect",
+        "size": [
+          48,
+          80
+        ],
+        "pivot": [
+          24,
+          72
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            48,
+            80,
+            70
+          ],
+          [
+            48,
+            0,
+            48,
+            80,
+            70
+          ],
+          [
+            96,
+            0,
+            48,
+            80,
+            70
+          ],
+          [
+            144,
+            0,
+            48,
+            80,
+            70
+          ],
+          [
+            192,
+            0,
+            48,
+            80,
+            70
+          ],
+          [
+            240,
+            0,
+            48,
+            80,
+            70
+          ],
+          [
+            288,
+            0,
+            48,
+            80,
+            70
+          ],
+          [
+            336,
+            0,
+            48,
+            80,
+            70
+          ],
+          [
+            0,
+            80,
+            48,
+            80,
+            70
+          ],
+          [
+            48,
+            80,
+            48,
+            80,
+            70
+          ],
+          [
+            96,
+            80,
+            48,
+            80,
+            70
+          ],
+          [
+            144,
+            80,
+            48,
+            80,
+            70
+          ],
+          [
+            192,
+            80,
+            48,
+            80,
+            70
+          ],
+          [
+            240,
+            80,
+            48,
+            80,
+            70
+          ],
+          [
+            288,
+            80,
+            48,
+            80,
+            70
+          ],
+          [
+            336,
+            80,
+            48,
+            80,
+            70
+          ],
+          [
+            0,
+            160,
+            48,
+            80,
+            70
+          ],
+          [
+            48,
+            160,
+            48,
+            80,
+            70
+          ],
+          [
+            96,
+            160,
+            48,
+            80,
+            70
+          ],
+          [
+            144,
+            160,
+            48,
+            80,
+            70
+          ],
+          [
+            192,
+            160,
+            48,
+            80,
+            70
+          ]
+        ],
+        "duration": 1470
+      }
+    },
+    "vfx.reveal": {
+      "group": "vfx",
+      "key": "reveal",
+      "file": "assets/vfx/reveal.png",
+      "sha256": "e821adfe3acc4bf0194353bd4a0decf6c1853a89540fec47a06d8450f57a6b96",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/ui/card-reveal-flash/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "ui/card-reveal-flash",
+        "size": [
+          56,
+          72
+        ],
+        "pivot": [
+          28,
+          36
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            56,
+            72,
+            60
+          ],
+          [
+            56,
+            0,
+            56,
+            72,
+            60
+          ],
+          [
+            112,
+            0,
+            56,
+            72,
+            60
+          ],
+          [
+            168,
+            0,
+            56,
+            72,
+            60
+          ],
+          [
+            224,
+            0,
+            56,
+            72,
+            60
+          ],
+          [
+            280,
+            0,
+            56,
+            72,
+            60
+          ],
+          [
+            336,
+            0,
+            56,
+            72,
+            60
+          ],
+          [
+            392,
+            0,
+            56,
+            72,
+            60
+          ],
+          [
+            0,
+            72,
+            56,
+            72,
+            60
+          ],
+          [
+            56,
+            72,
+            56,
+            72,
+            60
+          ],
+          [
+            112,
+            72,
+            56,
+            72,
+            60
+          ],
+          [
+            168,
+            72,
+            56,
+            72,
+            60
+          ],
+          [
+            224,
+            72,
+            56,
+            72,
+            60
+          ],
+          [
+            280,
+            72,
+            56,
+            72,
+            60
+          ]
+        ],
+        "duration": 840
+      }
+    },
+    "vfx.gem": {
+      "group": "vfx",
+      "key": "gem",
+      "file": "assets/vfx/gem.png",
+      "sha256": "87120d1680b0b4c2f4cf8e377ae747f1973f22efe68a689f16d0e0ed81c1cc21",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/ui/gem-pickup/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "ui/gem-pickup",
+        "size": [
+          40,
+          48
+        ],
+        "pivot": [
+          20,
+          32
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            40,
+            48,
+            60
+          ],
+          [
+            40,
+            0,
+            40,
+            48,
+            60
+          ],
+          [
+            80,
+            0,
+            40,
+            48,
+            60
+          ],
+          [
+            120,
+            0,
+            40,
+            48,
+            60
+          ],
+          [
+            160,
+            0,
+            40,
+            48,
+            60
+          ],
+          [
+            200,
+            0,
+            40,
+            48,
+            60
+          ],
+          [
+            240,
+            0,
+            40,
+            48,
+            60
+          ],
+          [
+            280,
+            0,
+            40,
+            48,
+            60
+          ],
+          [
+            0,
+            48,
+            40,
+            48,
+            60
+          ],
+          [
+            40,
+            48,
+            40,
+            48,
+            60
+          ],
+          [
+            80,
+            48,
+            40,
+            48,
+            60
+          ],
+          [
+            120,
+            48,
+            40,
+            48,
+            60
+          ],
+          [
+            160,
+            48,
+            40,
+            48,
+            60
+          ],
+          [
+            200,
+            48,
+            40,
+            48,
+            60
+          ],
+          [
+            240,
+            48,
+            40,
+            48,
+            60
+          ]
+        ],
+        "duration": 900
+      }
+    },
+    "vfx.fusion": {
+      "group": "vfx",
+      "key": "fusion",
+      "file": "assets/vfx/fusion.png",
+      "sha256": "2d75b5a4fc513236bc0df1c490072d01eafe40644b3c20d638de9fe94882a430",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/ui/level-up/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "ui/level-up",
+        "size": [
+          64,
+          96
+        ],
+        "pivot": [
+          32,
+          88
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            64,
+            96,
+            70
+          ],
+          [
+            64,
+            0,
+            64,
+            96,
+            70
+          ],
+          [
+            128,
+            0,
+            64,
+            96,
+            70
+          ],
+          [
+            192,
+            0,
+            64,
+            96,
+            70
+          ],
+          [
+            256,
+            0,
+            64,
+            96,
+            70
+          ],
+          [
+            320,
+            0,
+            64,
+            96,
+            70
+          ],
+          [
+            384,
+            0,
+            64,
+            96,
+            70
+          ],
+          [
+            448,
+            0,
+            64,
+            96,
+            70
+          ],
+          [
+            0,
+            96,
+            64,
+            96,
+            70
+          ],
+          [
+            64,
+            96,
+            64,
+            96,
+            70
+          ],
+          [
+            128,
+            96,
+            64,
+            96,
+            70
+          ],
+          [
+            192,
+            96,
+            64,
+            96,
+            70
+          ],
+          [
+            256,
+            96,
+            64,
+            96,
+            70
+          ],
+          [
+            320,
+            96,
+            64,
+            96,
+            70
+          ],
+          [
+            384,
+            96,
+            64,
+            96,
+            70
+          ],
+          [
+            448,
+            96,
+            64,
+            96,
+            70
+          ],
+          [
+            0,
+            192,
+            64,
+            96,
+            70
+          ],
+          [
+            64,
+            192,
+            64,
+            96,
+            70
+          ],
+          [
+            128,
+            192,
+            64,
+            96,
+            70
+          ],
+          [
+            192,
+            192,
+            64,
+            96,
+            70
+          ]
+        ],
+        "duration": 1400
+      }
+    },
+    "vfx.harvest": {
+      "group": "vfx",
+      "key": "harvest",
+      "file": "assets/vfx/harvest.png",
+      "sha256": "21671591c2cbd171ff1f8e2dcb6a495457d504dc668571689a7ae4d5f28056bc",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/ui/star-burst-pickup/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "ui/star-burst-pickup",
+        "size": [
+          40,
+          40
+        ],
+        "pivot": [
+          20,
+          26
+        ],
+        "loop": false,
+        "frames": [
+          [
+            0,
+            0,
+            40,
+            40,
+            60
+          ],
+          [
+            40,
+            0,
+            40,
+            40,
+            60
+          ],
+          [
+            80,
+            0,
+            40,
+            40,
+            60
+          ],
+          [
+            120,
+            0,
+            40,
+            40,
+            60
+          ],
+          [
+            160,
+            0,
+            40,
+            40,
+            60
+          ],
+          [
+            200,
+            0,
+            40,
+            40,
+            60
+          ],
+          [
+            240,
+            0,
+            40,
+            40,
+            60
+          ],
+          [
+            280,
+            0,
+            40,
+            40,
+            60
+          ],
+          [
+            0,
+            40,
+            40,
+            40,
+            60
+          ],
+          [
+            40,
+            40,
+            40,
+            40,
+            60
+          ],
+          [
+            80,
+            40,
+            40,
+            40,
+            60
+          ],
+          [
+            120,
+            40,
+            40,
+            40,
+            60
+          ],
+          [
+            160,
+            40,
+            40,
+            40,
+            60
+          ]
+        ],
+        "duration": 780
+      }
+    },
+    "vfx.leaves": {
+      "group": "vfx",
+      "key": "leaves",
+      "file": "assets/vfx/leaves.png",
+      "sha256": "ffa08d4000f69188700fbdd31f8f151d78f20450f7fb4a08aa47897ad5c02730",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/ambient/falling-leaves/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "ambient/falling-leaves",
+        "size": [
+          128,
+          128
+        ],
+        "pivot": [
+          64,
+          64
+        ],
+        "loop": true,
+        "frames": [
+          [
+            0,
+            0,
+            128,
+            128,
+            70
+          ],
+          [
+            128,
+            0,
+            128,
+            128,
+            70
+          ],
+          [
+            256,
+            0,
+            128,
+            128,
+            70
+          ],
+          [
+            384,
+            0,
+            128,
+            128,
+            70
+          ],
+          [
+            512,
+            0,
+            128,
+            128,
+            70
+          ],
+          [
+            640,
+            0,
+            128,
+            128,
+            70
+          ],
+          [
+            768,
+            0,
+            128,
+            128,
+            70
+          ],
+          [
+            896,
+            0,
+            128,
+            128,
+            70
+          ],
+          [
+            0,
+            128,
+            128,
+            128,
+            70
+          ],
+          [
+            128,
+            128,
+            128,
+            128,
+            70
+          ],
+          [
+            256,
+            128,
+            128,
+            128,
+            70
+          ],
+          [
+            384,
+            128,
+            128,
+            128,
+            70
+          ],
+          [
+            512,
+            128,
+            128,
+            128,
+            70
+          ],
+          [
+            640,
+            128,
+            128,
+            128,
+            70
+          ],
+          [
+            768,
+            128,
+            128,
+            128,
+            70
+          ],
+          [
+            896,
+            128,
+            128,
+            128,
+            70
+          ],
+          [
+            0,
+            256,
+            128,
+            128,
+            70
+          ],
+          [
+            128,
+            256,
+            128,
+            128,
+            70
+          ],
+          [
+            256,
+            256,
+            128,
+            128,
+            70
+          ],
+          [
+            384,
+            256,
+            128,
+            128,
+            70
+          ],
+          [
+            512,
+            256,
+            128,
+            128,
+            70
+          ],
+          [
+            640,
+            256,
+            128,
+            128,
+            70
+          ],
+          [
+            768,
+            256,
+            128,
+            128,
+            70
+          ],
+          [
+            896,
+            256,
+            128,
+            128,
+            70
+          ],
+          [
+            0,
+            384,
+            128,
+            128,
+            70
+          ],
+          [
+            128,
+            384,
+            128,
+            128,
+            70
+          ],
+          [
+            256,
+            384,
+            128,
+            128,
+            70
+          ],
+          [
+            384,
+            384,
+            128,
+            128,
+            70
+          ],
+          [
+            512,
+            384,
+            128,
+            128,
+            70
+          ],
+          [
+            640,
+            384,
+            128,
+            128,
+            70
+          ],
+          [
+            768,
+            384,
+            128,
+            128,
+            70
+          ],
+          [
+            896,
+            384,
+            128,
+            128,
+            70
+          ],
+          [
+            0,
+            512,
+            128,
+            128,
+            70
+          ],
+          [
+            128,
+            512,
+            128,
+            128,
+            70
+          ],
+          [
+            256,
+            512,
+            128,
+            128,
+            70
+          ],
+          [
+            384,
+            512,
+            128,
+            128,
+            70
+          ],
+          [
+            512,
+            512,
+            128,
+            128,
+            70
+          ],
+          [
+            640,
+            512,
+            128,
+            128,
+            70
+          ],
+          [
+            768,
+            512,
+            128,
+            128,
+            70
+          ],
+          [
+            896,
+            512,
+            128,
+            128,
+            70
+          ],
+          [
+            0,
+            640,
+            128,
+            128,
+            70
+          ],
+          [
+            128,
+            640,
+            128,
+            128,
+            70
+          ],
+          [
+            256,
+            640,
+            128,
+            128,
+            70
+          ],
+          [
+            384,
+            640,
+            128,
+            128,
+            70
+          ],
+          [
+            512,
+            640,
+            128,
+            128,
+            70
+          ],
+          [
+            640,
+            640,
+            128,
+            128,
+            70
+          ],
+          [
+            768,
+            640,
+            128,
+            128,
+            70
+          ],
+          [
+            896,
+            640,
+            128,
+            128,
+            70
+          ],
+          [
+            0,
+            768,
+            128,
+            128,
+            70
+          ],
+          [
+            128,
+            768,
+            128,
+            128,
+            70
+          ],
+          [
+            256,
+            768,
+            128,
+            128,
+            70
+          ],
+          [
+            384,
+            768,
+            128,
+            128,
+            70
+          ],
+          [
+            512,
+            768,
+            128,
+            128,
+            70
+          ],
+          [
+            640,
+            768,
+            128,
+            128,
+            70
+          ],
+          [
+            768,
+            768,
+            128,
+            128,
+            70
+          ],
+          [
+            896,
+            768,
+            128,
+            128,
+            70
+          ],
+          [
+            0,
+            896,
+            128,
+            128,
+            70
+          ],
+          [
+            128,
+            896,
+            128,
+            128,
+            70
+          ],
+          [
+            256,
+            896,
+            128,
+            128,
+            70
+          ],
+          [
+            384,
+            896,
+            128,
+            128,
+            70
+          ],
+          [
+            512,
+            896,
+            128,
+            128,
+            70
+          ],
+          [
+            640,
+            896,
+            128,
+            128,
+            70
+          ],
+          [
+            768,
+            896,
+            128,
+            128,
+            70
+          ],
+          [
+            896,
+            896,
+            128,
+            128,
+            70
+          ],
+          [
+            0,
+            1024,
+            128,
+            128,
+            70
+          ],
+          [
+            128,
+            1024,
+            128,
+            128,
+            70
+          ],
+          [
+            256,
+            1024,
+            128,
+            128,
+            70
+          ],
+          [
+            384,
+            1024,
+            128,
+            128,
+            70
+          ],
+          [
+            512,
+            1024,
+            128,
+            128,
+            70
+          ],
+          [
+            640,
+            1024,
+            128,
+            128,
+            70
+          ],
+          [
+            768,
+            1024,
+            128,
+            128,
+            70
+          ],
+          [
+            896,
+            1024,
+            128,
+            128,
+            70
+          ],
+          [
+            0,
+            1152,
+            128,
+            128,
+            70
+          ],
+          [
+            128,
+            1152,
+            128,
+            128,
+            70
+          ],
+          [
+            256,
+            1152,
+            128,
+            128,
+            70
+          ],
+          [
+            384,
+            1152,
+            128,
+            128,
+            70
+          ],
+          [
+            512,
+            1152,
+            128,
+            128,
+            70
+          ],
+          [
+            640,
+            1152,
+            128,
+            128,
+            70
+          ],
+          [
+            768,
+            1152,
+            128,
+            128,
+            70
+          ],
+          [
+            896,
+            1152,
+            128,
+            128,
+            70
+          ],
+          [
+            0,
+            1280,
+            128,
+            128,
+            70
+          ],
+          [
+            128,
+            1280,
+            128,
+            128,
+            70
+          ],
+          [
+            256,
+            1280,
+            128,
+            128,
+            70
+          ],
+          [
+            384,
+            1280,
+            128,
+            128,
+            70
+          ],
+          [
+            512,
+            1280,
+            128,
+            128,
+            70
+          ],
+          [
+            640,
+            1280,
+            128,
+            128,
+            70
+          ],
+          [
+            768,
+            1280,
+            128,
+            128,
+            70
+          ],
+          [
+            896,
+            1280,
+            128,
+            128,
+            70
+          ],
+          [
+            0,
+            1408,
+            128,
+            128,
+            70
+          ],
+          [
+            128,
+            1408,
+            128,
+            128,
+            70
+          ],
+          [
+            256,
+            1408,
+            128,
+            128,
+            70
+          ],
+          [
+            384,
+            1408,
+            128,
+            128,
+            70
+          ],
+          [
+            512,
+            1408,
+            128,
+            128,
+            70
+          ],
+          [
+            640,
+            1408,
+            128,
+            128,
+            70
+          ],
+          [
+            768,
+            1408,
+            128,
+            128,
+            70
+          ],
+          [
+            896,
+            1408,
+            128,
+            128,
+            70
+          ]
+        ],
+        "duration": 6720
+      }
+    },
+    "vfx.dust": {
+      "group": "vfx",
+      "key": "dust",
+      "file": "assets/vfx/dust.png",
+      "sha256": "011a7a47a5788c3b9ece479e1574bd0699ad5f2413ad486c24e73eb82a93d4a2",
+      "mime": "image/png",
+      "source": "pvfx-foundry-thirteen-spritesheets.zip/effects/ambient/dust-motes/lit/grid/",
+      "author": "Studio Deimos / PVFX Foundry",
+      "license": "CC0-1.0; licenses/PVFX_LICENSE.txt",
+      "meta": {
+        "id": "ambient/dust-motes",
+        "size": [
+          96,
+          96
+        ],
+        "pivot": [
+          48,
+          48
+        ],
+        "loop": true,
+        "frames": [
+          [
+            0,
+            0,
+            96,
+            96,
+            80
+          ],
+          [
+            96,
+            0,
+            96,
+            96,
+            80
+          ],
+          [
+            192,
+            0,
+            96,
+            96,
+            80
+          ],
+          [
+            288,
+            0,
+            96,
+            96,
+            80
+          ],
+          [
+            384,
+            0,
+            96,
+            96,
+            80
+          ],
+          [
+            480,
+            0,
+            96,
+            96,
+            80
+          ],
+          [
+            576,
+            0,
+            96,
+            96,
+            80
+          ],
+          [
+            672,
+            0,
+            96,
+            96,
+            80
+          ],
+          [
+            0,
+            96,
+            96,
+            96,
+            80
+          ],
+          [
+            96,
+            96,
+            96,
+            96,
+            80
+          ],
+          [
+            192,
+            96,
+            96,
+            96,
+            80
+          ],
+          [
+            288,
+            96,
+            96,
+            96,
+            80
+          ],
+          [
+            384,
+            96,
+            96,
+            96,
+            80
+          ],
+          [
+            480,
+            96,
+            96,
+            96,
+            80
+          ],
+          [
+            576,
+            96,
+            96,
+            96,
+            80
+          ],
+          [
+            672,
+            96,
+            96,
+            96,
+            80
+          ],
+          [
+            0,
+            192,
+            96,
+            96,
+            80
+          ],
+          [
+            96,
+            192,
+            96,
+            96,
+            80
+          ],
+          [
+            192,
+            192,
+            96,
+            96,
+            80
+          ],
+          [
+            288,
+            192,
+            96,
+            96,
+            80
+          ],
+          [
+            384,
+            192,
+            96,
+            96,
+            80
+          ],
+          [
+            480,
+            192,
+            96,
+            96,
+            80
+          ],
+          [
+            576,
+            192,
+            96,
+            96,
+            80
+          ],
+          [
+            672,
+            192,
+            96,
+            96,
+            80
+          ],
+          [
+            0,
+            288,
+            96,
+            96,
+            80
+          ],
+          [
+            96,
+            288,
+            96,
+            96,
+            80
+          ],
+          [
+            192,
+            288,
+            96,
+            96,
+            80
+          ],
+          [
+            288,
+            288,
+            96,
+            96,
+            80
+          ],
+          [
+            384,
+            288,
+            96,
+            96,
+            80
+          ],
+          [
+            480,
+            288,
+            96,
+            96,
+            80
+          ],
+          [
+            576,
+            288,
+            96,
+            96,
+            80
+          ],
+          [
+            672,
+            288,
+            96,
+            96,
+            80
+          ]
+        ],
+        "duration": 2560
+      }
+    },
+    "background.park": {
+      "group": "environment",
+      "key": "park",
+      "file": "assets/backgrounds/park.png",
+      "sha256": "d2175d0e1a3831a5055fe08dfdc24e0d8763c16db2b92d4e21f8e0e79b512642",
+      "mime": "image/png",
+      "source": "Legacy-Fantasy - High Forest 2.0.zip",
+      "author": "Anokolisa; project composition",
+      "license": "licenses/Anokolisa_Terms.txt"
+    },
+    "background.morioh": {
+      "group": "environment",
+      "key": "morioh",
+      "file": "assets/backgrounds/morioh.png",
+      "sha256": "c24e09d14a63d18f6c7a7f1b2d82892c4314b28e0044b9d7e68d6664fd8b5d55",
+      "mime": "image/png",
+      "source": "Legacy-Fantasy - High Forest 2.0.zip",
+      "author": "Anokolisa; project composition",
+      "license": "licenses/Anokolisa_Terms.txt"
+    },
+    "background.training": {
+      "group": "environment",
+      "key": "training",
+      "file": "assets/backgrounds/training.png",
+      "sha256": "a2734b7d444e72acd23d948655313ee05c819a8b84eb664d337b177d76e4aa7a",
+      "mime": "image/png",
+      "source": "Legacy Fantasy - Debug Map.zip",
+      "author": "Anokolisa; project composition",
+      "license": "licenses/Anokolisa_Terms.txt"
+    },
+    "scene.naples": {
+      "group": "images",
+      "key": "naples",
+      "file": "assets/backgrounds/morioh.png",
+      "localFile": "assets/private/backgrounds/naples.webp",
+      "localSha256": "92f66d6d0993e76ee81795dd5a44e66ff6d481a3dc7f4a2e9fc6a3003c4fc5f4",
+      "mime": "image/webp",
+      "source": "User supplied; tools/build_golden.py (baseline)",
+      "author": "Unverified / respective holders",
+      "license": "UNVERIFIED — local only"
+    },
+    "scene.rome": {
+      "group": "images",
+      "key": "rome",
+      "file": "assets/backgrounds/morioh.png",
+      "localFile": "assets/private/backgrounds/rome.webp",
+      "localSha256": "db3ec06fa7b27ad93d3a79c788a6fb80d8de23cd8e469f19edaf0f5fb878c035",
+      "mime": "image/webp",
+      "source": "User supplied; tools/build_golden.py (baseline)",
+      "author": "Unverified / respective holders",
+      "license": "UNVERIFIED — local only"
+    },
+    "scene.coast": {
+      "group": "images",
+      "key": "coast",
+      "file": "assets/backgrounds/morioh.png",
+      "localFile": "assets/private/backgrounds/coast.webp",
+      "localSha256": "e8e7339845a42b579f1b2ba370a85afd22dcbb0f3147b014adb700334ab66442",
+      "mime": "image/webp",
+      "source": "User supplied; tools/build_golden.py (baseline)",
+      "author": "Unverified / respective holders",
+      "license": "UNVERIFIED — local only"
+    },
+    "scene.stand": {
+      "group": "images",
+      "key": "stand",
+      "file": "assets/backgrounds/morioh.png",
+      "localFile": "assets/private/backgrounds/stand.webp",
+      "localSha256": "616be566910a12d8597a8a7e5cf79a9d6bf195db6098a10743ed8b8c2df104d6",
+      "mime": "image/webp",
+      "source": "User supplied; tools/build_golden.py (baseline)",
+      "author": "Unverified / respective holders",
+      "license": "UNVERIFIED — local only"
+    },
+    "scene.bridge": {
+      "group": "images",
+      "key": "bridge",
+      "file": "assets/backgrounds/morioh.png",
+      "localFile": "assets/private/backgrounds/bridge.webp",
+      "localSha256": "cebecb0b837036fb2cf61285984740a03b4ca3e5479fa1991ae9e0a4de8df86c",
+      "mime": "image/webp",
+      "source": "User supplied; tools/build_golden.py (baseline)",
+      "author": "Unverified / respective holders",
+      "license": "UNVERIFIED — local only"
+    },
+    "scene.parkAnime": {
+      "group": "images",
+      "key": "parkAnime",
+      "file": "assets/backgrounds/morioh.png",
+      "localFile": "assets/private/backgrounds/parkAnime.webp",
+      "localSha256": "2c2f18206a9028dba1d83b10ac2b9e8e2f7bdb7f968aff0543eccab6dd52efb8",
+      "mime": "image/webp",
+      "source": "User supplied; tools/build_golden.py (baseline)",
+      "author": "Unverified / respective holders",
+      "license": "UNVERIFIED — local only"
+    },
+    "scene.venice": {
+      "group": "images",
+      "key": "venice",
+      "file": "assets/backgrounds/morioh.png",
+      "localFile": "assets/private/backgrounds/venice.webp",
+      "localSha256": "33e244cbd630965300868475b5a0aee3314b257b3371238c2e2406cd6ed05fcc",
+      "mime": "image/webp",
+      "source": "User supplied; tools/build_golden.py (baseline)",
+      "author": "Unverified / respective holders",
+      "license": "UNVERIFIED — local only"
+    },
+    "scene.oceanLoop": {
+      "group": "images",
+      "key": "oceanLoop",
+      "file": "assets/backgrounds/morioh.png",
+      "localFile": "assets/private/backgrounds/oceanLoop.gif",
+      "localSha256": "167a5778d2bbe5737987035d97c1bc98a54e99bd01d28d45d46d0ef52f569236",
+      "mime": "image/gif",
+      "source": "User supplied; tools/build_golden.py (baseline)",
+      "author": "Unverified / respective holders",
+      "license": "UNVERIFIED — local only"
+    },
+    "scene.veniceLoop": {
+      "group": "images",
+      "key": "veniceLoop",
+      "file": "assets/backgrounds/morioh.png",
+      "localFile": "assets/private/backgrounds/veniceLoop.gif",
+      "localSha256": "0e7388284f975d9e1512b287b0b12aed0f768613b5334637a3b1f37351b2e9e0",
+      "mime": "image/gif",
+      "source": "User supplied; tools/build_golden.py (baseline)",
+      "author": "Unverified / respective holders",
+      "license": "UNVERIFIED — local only"
+    },
+    "ui.logo": {
+      "group": "images",
+      "key": "logo",
+      "file": "assets/ui/logo.png",
+      "sha256": "413cb6394603d88061e0510179937360cbfc2223b0a6a8a912d20991158455c0",
+      "mime": "image/png",
+      "source": "Audex_Font_1_0.zip",
+      "author": "GGBotNet; project rendered logo",
+      "license": "OFL-1.1; licenses/Audex_OFL.txt"
+    },
+    "sfx.punch1": {
+      "group": "audio",
+      "key": "punch1",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/punch1.mp3",
+      "localSha256": "0b2753303158083432d34542c75ccbbf2e7937a307379916ab4a72df5aac36eb",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Combat and Gore/punch.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 0.5572789115646258
+      }
+    },
+    "sfx.punch2": {
+      "group": "audio",
+      "key": "punch2",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/punch2.mp3",
+      "localSha256": "e703a6c27f9f401801b75e2e003521e87462fa14c728090db56f9548ffc442b0",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Combat and Gore/punch_2.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 0.1797732426303855
+      }
+    },
+    "sfx.punch3": {
+      "group": "audio",
+      "key": "punch3",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/punch3.mp3",
+      "localSha256": "e10e296d8dff8655e13ef61a7127ba87e070ca761afc6df330065ec5bdff9428",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Combat and Gore/punch_3.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 0.39723356009070293
+      }
+    },
+    "sfx.whoosh": {
+      "group": "audio",
+      "key": "whoosh",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/whoosh.mp3",
+      "localSha256": "0c69160b8551989a54f3f13ca1338408d5f8d1126a42aa092ff127cb2a458d7f",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Combat and Gore/swipe.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 0.3892517006802721
+      }
+    },
+    "sfx.slash": {
+      "group": "audio",
+      "key": "slash",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/slash.mp3",
+      "localSha256": "2dccef01e276b8176839f3f9663227fe8525ce2a872526669e9f5bb98b93cf66",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Weapons/sword_slice.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 0.7662585034013606
+      }
+    },
+    "sfx.block": {
+      "group": "audio",
+      "key": "block",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/block.mp3",
+      "localSha256": "d5a37e657f9cc3709da1020044072332658f84446c3d670c077f0d1fe524030d",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Weapons/sword_clash_2.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 0.26702947845804986
+      }
+    },
+    "sfx.heavy": {
+      "group": "audio",
+      "key": "heavy",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/heavy.mp3",
+      "localSha256": "3d5cc5ee7cffaaebc246de9b1696d94536fe28a1a313160c17bb23f6a5f49cfd",
+      "mime": "audio/mpeg",
+      "source": "96 Extra SFX.zip/impact_heavy_dull.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 0.4179591836734694
+      }
+    },
+    "sfx.stone": {
+      "group": "audio",
+      "key": "stone",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/stone.mp3",
+      "localSha256": "1624b2ca25abf68e2121f71e230fcf92193d6d39c7cc99bd135a6af5fe8eee55",
+      "mime": "audio/mpeg",
+      "source": "96 Extra SFX.zip/stone_rumble.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 0.7198185941043084
+      }
+    },
+    "sfx.page": {
+      "group": "audio",
+      "key": "page",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/page.mp3",
+      "localSha256": "72b6d4ffd8e1e1ecb977091dd5058c014bcd33bf9ef36c9e2d1d77653b01e010",
+      "mime": "audio/mpeg",
+      "source": "96 Extra SFX.zip/page_turn.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 1.0332879818594105
+      }
+    },
+    "sfx.chest": {
+      "group": "audio",
+      "key": "chest",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/chest.mp3",
+      "localSha256": "3021728230153cb79909525cc4fea73d447b532a02c14a4284f8670358801cde",
+      "mime": "audio/mpeg",
+      "source": "96 Extra SFX.zip/chest_open.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 0.8010884353741496
+      }
+    },
+    "sfx.bird": {
+      "group": "audio",
+      "key": "bird",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/bird.mp3",
+      "localSha256": "59640d9381d92d8510b685f776a94ab6e3f765f95cc966773263872896c8f0e6",
+      "mime": "audio/mpeg",
+      "source": "96 Extra SFX.zip/bird_tweet.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 0.5572789115646258
+      }
+    },
+    "sfx.rustle": {
+      "group": "audio",
+      "key": "rustle",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/rustle.mp3",
+      "localSha256": "544ce625b60dacc0c546d89fc7915cbd4b9480a7058f7ea3d807772c17afdad7",
+      "mime": "audio/mpeg",
+      "source": "96 Extra SFX.zip/leaves_rustle.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 1.0797278911564625
+      }
+    },
+    "sfx.wind": {
+      "group": "audio",
+      "key": "wind",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/wind.mp3",
+      "localSha256": "5e372d207ccc02a2f6c81c49f59f3cfefb01e0fe1cbb06b744f65c1f9a8d5e97",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Environment/ambient_wind.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 8.606507936507937
+      }
+    },
+    "sfx.time": {
+      "group": "audio",
+      "key": "time",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/time.mp3",
+      "localSha256": "b10007a39ea84ed78d01002c43cdcec0d1402517b42894c4ff25e2f20ee92efc",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Environment/clock_ticking.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 4
+      }
+    },
+    "sfx.erase": {
+      "group": "audio",
+      "key": "erase",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/erase.mp3",
+      "localSha256": "898c5f9d0bcadc8d9524198a23c173d35f83a55e6887dac0aeb50767e3adb524",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Other/record_scratch.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 0.30784580498866215
+      }
+    },
+    "sfx.explode": {
+      "group": "audio",
+      "key": "explode",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/explode.mp3",
+      "localSha256": "ac912ebd4562a6ef84bf77b51d0220e0df5f1a704913589c00e52b872b417555",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Retro/explosion_large.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 1.3306802721088435
+      }
+    },
+    "sfx.summon": {
+      "group": "audio",
+      "key": "summon",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/summon.mp3",
+      "localSha256": "b48b189f1a8474b084fa3d3a9d4b1a85d08462d73c9ade4ace8357e053b4f0c6",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Retro/power_up.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 0.6383219954648526
+      }
+    },
+    "sfx.dispel": {
+      "group": "audio",
+      "key": "dispel",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/dispel.mp3",
+      "localSha256": "f7e3974d2e49ba1699411f82d6ea4e07c949a517da392fc9e7796754980b9752",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Retro/power_down.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 0.5177777777777778
+      }
+    },
+    "sfx.heal": {
+      "group": "audio",
+      "key": "heal",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/heal.mp3",
+      "localSha256": "134429083c07195523c3107a71ea7235fe629fc6a511895eb8eb980c223be173",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Musical Effects/music_box_chime_positive.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 1.6459183673469389
+      }
+    },
+    "sfx.shield": {
+      "group": "audio",
+      "key": "shield",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/shield.mp3",
+      "localSha256": "2664353317ac4ad7957567ccc6d0278d227290ef782b8560101c217e15c9b6ef",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Musical Effects/vibraphone_chime_quick.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 1.2897278911564627
+      }
+    },
+    "sfx.win": {
+      "group": "audio",
+      "key": "win",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/win.mp3",
+      "localSha256": "a436b3977b6b2d6ae0f64421a41f31338b1c2b52c34d6b668de5f5b43b212727",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Musical Effects/8_bit_level_complete.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 3.089455782312925
+      }
+    },
+    "sfx.lose": {
+      "group": "audio",
+      "key": "lose",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/lose.mp3",
+      "localSha256": "6908231980930a8c45eb2c9f43a45a1b2542a561fca646dbb164f9c0681f8c4f",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Musical Effects/8_bit_defeated.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 3.0787301587301585
+      }
+    },
+    "sfx.capture": {
+      "group": "audio",
+      "key": "capture",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/capture.mp3",
+      "localSha256": "961d1b890f9768e92174b0ebdee703b75c740b049b8f37677a7468338b72d079",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Musical Effects/music_box_positive_long.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 2.397687074829932
+      }
+    },
+    "sfx.fusion": {
+      "group": "audio",
+      "key": "fusion",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/fusion.mp3",
+      "localSha256": "f2054bc0a620c16720ab5ed4b00d0647921ee3d829ed772f72c49e44796f7641",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Weapons/weapon_upgrade.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 0.7894784580498866
+      }
+    },
+    "sfx.click": {
+      "group": "audio",
+      "key": "click",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/click.mp3",
+      "localSha256": "4e0cb35e7e22fcdac3ca4b9b7cf248507ba7572a4af6d724b519b278e353acb1",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/UI/select_2.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 0.176984126984127
+      }
+    },
+    "sfx.confirm": {
+      "group": "audio",
+      "key": "confirm",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/confirm.mp3",
+      "localSha256": "e2cd2456c54cedef84d3b6ec923f117eb554de1fd5a3953790a50b4969ecf1b4",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/UI/synth_confirmation.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 2.5273469387755103
+      }
+    },
+    "sfx.error": {
+      "group": "audio",
+      "key": "error",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/error.mp3",
+      "localSha256": "e81a650b262fa7ebd3d5d123135377df2dde38640ffa4a9a8b7cbe8af54233ad",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/UI/synth_error.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 2.1359410430839003
+      }
+    },
+    "sfx.start": {
+      "group": "audio",
+      "key": "start",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/start.mp3",
+      "localSha256": "419770aec5745675e2e5f0b9768ae3f09dae6227306c9369ada30c671beaaed5",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Musical Effects/8_bit_level_start.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 2.083219954648526
+      }
+    },
+    "sfx.haste": {
+      "group": "audio",
+      "key": "haste",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/haste.mp3",
+      "localSha256": "33deb78a4748f0b7e8f123d26b32a9055766d9b0255c569d663997764d7eec64",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Other/whoosh_2.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 0.7662585034013606
+      }
+    },
+    "sfx.coin": {
+      "group": "audio",
+      "key": "coin",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/coin.mp3",
+      "localSha256": "29c0092f36d2ee3858d8575a2af2e9ecc0118fd52eed60d4b91f89210cc6ba55",
+      "mime": "audio/mpeg",
+      "source": "400 Sounds Pack.zip/Retro/coin.wav",
+      "author": "Not supplied in archive",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "duration": 0.3306575963718821
+      }
+    },
+    "sfx.cinematic": {
+      "group": "audio",
+      "key": "cinematic",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/cinematic.mp3",
+      "localSha256": "ce1873bc2327da33d8baf5c358bd2372967e778f8dd3a37d99b21182a86d913f",
+      "mime": "audio/mpeg",
+      "source": "dragon-studio-dramatic-whoosh-transition-sfx-641040.mp3",
+      "author": "dragon",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "source": "dragon-studio-dramatic-whoosh-transition-sfx-641040.mp3"
+      }
+    },
+    "sfx.notice": {
+      "group": "audio",
+      "key": "notice",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/notice.mp3",
+      "localSha256": "07832c770bce985df6fa3ba56dda348b4c7046d2bb9cc1ba53ceb34258496f9b",
+      "mime": "audio/mpeg",
+      "source": "dragon-studio-new-notification-3-398649.mp3",
+      "author": "dragon",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "source": "dragon-studio-new-notification-3-398649.mp3"
+      }
+    },
+    "sfx.ominous": {
+      "group": "audio",
+      "key": "ominous",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/ominous.mp3",
+      "localSha256": "52f59d6b3c45ef686679e6a9a0bc88bf348196c6ac5259a2f29f72c535fd9030",
+      "mime": "audio/mpeg",
+      "source": "dragon-studio-scary-transition-401717.mp3",
+      "author": "dragon",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "source": "dragon-studio-scary-transition-401717.mp3"
+      }
+    },
+    "sfx.riser": {
+      "group": "audio",
+      "key": "riser",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/riser.mp3",
+      "localSha256": "be0923c59933a4de350d43f7996362c92699fbe721d0bd8f8f6766eedcc9fcc7",
+      "mime": "audio/mpeg",
+      "source": "soundreality-riser-wildfire-285209.mp3",
+      "author": "soundreality",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "source": "soundreality-riser-wildfire-285209.mp3"
+      }
+    },
+    "sfx.tension": {
+      "group": "audio",
+      "key": "tension",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/tension.mp3",
+      "localSha256": "ce3681f427455ca1284bf0d5f994cd03e5e07ea8a3d362a951dc4d4efc84aae1",
+      "mime": "audio/mpeg",
+      "source": "soundreality-whoosh-dark-tension-386134.mp3",
+      "author": "soundreality",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "source": "soundreality-whoosh-dark-tension-386134.mp3"
+      }
+    },
+    "sfx.levelup": {
+      "group": "audio",
+      "key": "levelup",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/levelup.mp3",
+      "localSha256": "9ccf4f4c7cc232e99321c4fd74ca2e3debe5f3763b8d7ce4fb5133aedb8af55c",
+      "mime": "audio/mpeg",
+      "source": "universfield-level-up-07-383747.mp3",
+      "author": "universfield",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "source": "universfield-level-up-07-383747.mp3"
+      }
+    },
+    "sfx.rare": {
+      "group": "audio",
+      "key": "rare",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/rare.mp3",
+      "localSha256": "a009b2f61cbe238f33a98acd02b484c78bd660e9cf0877fbaa9a57cf4b6b70e2",
+      "mime": "audio/mpeg",
+      "source": "universfield-new-notification-036-485897.mp3",
+      "author": "universfield",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "source": "universfield-new-notification-036-485897.mp3"
+      }
+    },
+    "sfx.select": {
+      "group": "audio",
+      "key": "select",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/select.mp3",
+      "localSha256": "0b8fd249016dff56c76803140bf6ff77dd657e92bf3b32b2f0f396ef9244c4c9",
+      "mime": "audio/mpeg",
+      "source": "universfield-new-notification-040-493469.mp3",
+      "author": "universfield",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "source": "universfield-new-notification-040-493469.mp3"
+      }
+    },
+    "sfx.legend": {
+      "group": "audio",
+      "key": "legend",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/legend.mp3",
+      "localSha256": "2afa2333b2d4039ee69cb6e8b3aefb016b74de2114316560dfc77d3afad68c05",
+      "mime": "audio/mpeg",
+      "source": "universfield-new-notification-066-494545.mp3",
+      "author": "universfield",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "source": "universfield-new-notification-066-494545.mp3"
+      }
+    },
+    "sfx.quest": {
+      "group": "audio",
+      "key": "quest",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/quest.mp3",
+      "localSha256": "f08898b8adc860ee9c992d28900fbb0157b4ddd972297f18a60dd75d4b86e039",
+      "mime": "audio/mpeg",
+      "source": "universfield-new-notification-07-210334.mp3",
+      "author": "universfield",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "source": "universfield-new-notification-07-210334.mp3"
+      }
+    },
+    "sfx.dash": {
+      "group": "audio",
+      "key": "dash",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/dash.mp3",
+      "localSha256": "91da72e4d925755d3180bd172895e7dc94ab67e15a0df5fc5f87a8ab8ab88d3d",
+      "mime": "audio/mpeg",
+      "source": "universfield-swoosh-07-351043.mp3",
+      "author": "universfield",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "source": "universfield-swoosh-07-351043.mp3"
+      }
+    },
+    "sfx.sweep": {
+      "group": "audio",
+      "key": "sweep",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/audio/sweep.mp3",
+      "localSha256": "9b4721b8ab2e92238a628da70dc8d4cf749d5ee1ebbbe39074ebfa9c5ba1dd42",
+      "mime": "audio/mpeg",
+      "source": "universfield-swoosh-023-454830.mp3",
+      "author": "universfield",
+      "license": "UNVERIFIED — local only",
+      "meta": {
+        "source": "universfield-swoosh-023-454830.mp3"
+      }
+    },
+    "music.main": {
+      "group": "music",
+      "key": "main",
+      "file": "assets/placeholders/silence.wav",
+      "localFile": "assets/private/music/main.mp3",
+      "localSha256": "317badda3e8691793adbc1c31915629ee15631fee511ee271b6ef6433562bcf3",
+      "mime": "audio/mpeg",
+      "source": "Walk Like an Egyptian-The Bangles.m4a",
+      "author": "The Bangles",
+      "license": "UNVERIFIED — local only"
+    },
+    "character.dio-sheet": {
+      "group": "dio",
+      "key": "dio",
+      "file": null,
+      "localFile": "assets/private/characters/dio-sheet.png",
+      "localSha256": "442799a705fb7961ea6f3107d6cf8d7c3ca3b2e68892cb360c7990650364572c",
+      "mime": "image/png",
+      "source": "User supplied Jump Super Stars sheet",
+      "author": "Rightsholders; rip credited to Harsh29",
+      "license": "UNVERIFIED — local only"
+    }
+  }
+};

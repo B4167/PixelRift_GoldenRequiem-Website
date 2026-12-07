@@ -1,0 +1,729 @@
+{
+  "baseline": "4a89bed1c17b3c7ae8ab310ca980d8178fd46fa8",
+  "resources": 90,
+  "unique": 90,
+  "matchedExisting": 90,
+  "originalJsBytes": 8532582,
+  "records": [
+    {
+      "id": "vfx.punch",
+      "sha256": "38352106288cb47d57708f7a68fb34736a67fe8c1f02a132a373957f9e78be82",
+      "bytes": 10538,
+      "matchedExisting": true,
+      "file": "assets/vfx/punch.png",
+      "original": "assets/vfx/punch.png"
+    },
+    {
+      "id": "vfx.critical",
+      "sha256": "9bda6cd5fd7e928a3b3702564aefc3fa5cbb8f5e0efcbe84198781499e16ac7b",
+      "bytes": 25799,
+      "matchedExisting": true,
+      "file": "assets/vfx/critical.png",
+      "original": "assets/vfx/critical.png"
+    },
+    {
+      "id": "vfx.block",
+      "sha256": "aa7ff4a5a7c912dad2c186d14d9e8e9079e354f3fddb93ea3e97c82ba2334f03",
+      "bytes": 3786,
+      "matchedExisting": true,
+      "file": "assets/vfx/block.png",
+      "original": "assets/vfx/block.png"
+    },
+    {
+      "id": "vfx.shockwave",
+      "sha256": "d875495104abbeacc259324ba1a43ad21fe0ef407485f097ab37df74d910b3c3",
+      "bytes": 20256,
+      "matchedExisting": true,
+      "file": "assets/vfx/shockwave.png",
+      "original": "assets/vfx/shockwave.png"
+    },
+    {
+      "id": "vfx.death",
+      "sha256": "c8255a0d84457af9b7462193ee589102297cc1fce87132962d2297bc33826bb5",
+      "bytes": 7408,
+      "matchedExisting": true,
+      "file": "assets/vfx/death.png",
+      "original": "assets/vfx/death.png"
+    },
+    {
+      "id": "vfx.slash",
+      "sha256": "b3b88b03d2aa773f90e89eac09e98cb5107b7fa8a8d166b55f6a7bb3ded49bf9",
+      "bytes": 11730,
+      "matchedExisting": true,
+      "file": "assets/vfx/slash.png",
+      "original": "assets/vfx/slash.png"
+    },
+    {
+      "id": "vfx.barrage",
+      "sha256": "9c697404cc461281ea7d3b48547cf9f62a5ad63410c91da3f7bfce5052ead15b",
+      "bytes": 3293,
+      "matchedExisting": true,
+      "file": "assets/vfx/barrage.png",
+      "original": "assets/vfx/barrage.png"
+    },
+    {
+      "id": "vfx.erasure",
+      "sha256": "3f9933194a6103387a712fd013466e715613904565e41ae3c89e45f6b87f22d7",
+      "bytes": 46214,
+      "matchedExisting": true,
+      "file": "assets/vfx/erasure.png",
+      "original": "assets/vfx/erasure.png"
+    },
+    {
+      "id": "vfx.bomb",
+      "sha256": "9161fb008f0b911cda2cffd213803cd52a66e818910f9da11c3a31f84a8fe647",
+      "bytes": 152724,
+      "matchedExisting": true,
+      "file": "assets/vfx/bomb.png",
+      "original": "assets/vfx/bomb.png"
+    },
+    {
+      "id": "vfx.explosion",
+      "sha256": "9e194ded1989f0b9bf8cd3e047a8e638e814788e9d00eeaa8496fcd83b535754",
+      "bytes": 68483,
+      "matchedExisting": true,
+      "file": "assets/vfx/explosion.png",
+      "original": "assets/vfx/explosion.png"
+    },
+    {
+      "id": "vfx.heal",
+      "sha256": "1a556f7457fc475d524c132e1f124593fb1edcbdca49cbea0a45dd2ec88dd030",
+      "bytes": 30934,
+      "matchedExisting": true,
+      "file": "assets/vfx/heal.png",
+      "original": "assets/vfx/heal.png"
+    },
+    {
+      "id": "vfx.bloom",
+      "sha256": "798cf7233ac10a4d5df8fa74f2c4bcfe09a4b7b869c83f38206992f516f40969",
+      "bytes": 13790,
+      "matchedExisting": true,
+      "file": "assets/vfx/bloom.png",
+      "original": "assets/vfx/bloom.png"
+    },
+    {
+      "id": "vfx.shield",
+      "sha256": "fa53ce6ff807d8b102180a2b3027660f2a04aff7ce7eea6bab7db3abd4682283",
+      "bytes": 78534,
+      "matchedExisting": true,
+      "file": "assets/vfx/shield.png",
+      "original": "assets/vfx/shield.png"
+    },
+    {
+      "id": "vfx.aura",
+      "sha256": "ebc165d3ca89b7fdf0c227e37092748febd20ce473421dfa713d1ccefad19852",
+      "bytes": 25035,
+      "matchedExisting": true,
+      "file": "assets/vfx/aura.png",
+      "original": "assets/vfx/aura.png"
+    },
+    {
+      "id": "vfx.time",
+      "sha256": "c7ed6c73c798497d1c10b404e8f287e863b21cb29ca9ede96cd932485f4be138",
+      "bytes": 49932,
+      "matchedExisting": true,
+      "file": "assets/vfx/time.png",
+      "original": "assets/vfx/time.png"
+    },
+    {
+      "id": "vfx.gravity",
+      "sha256": "2da2406f71e7213c254678a6dad933490d2e5360e5d7893579e17bdffe3154fe",
+      "bytes": 39580,
+      "matchedExisting": true,
+      "file": "assets/vfx/gravity.png",
+      "original": "assets/vfx/gravity.png"
+    },
+    {
+      "id": "vfx.cleanse",
+      "sha256": "8774b237bea9853df0873ac6ce6c4c6410a49b1355e5a64602117903b0f6f584",
+      "bytes": 26848,
+      "matchedExisting": true,
+      "file": "assets/vfx/cleanse.png",
+      "original": "assets/vfx/cleanse.png"
+    },
+    {
+      "id": "vfx.haste",
+      "sha256": "ab228ae3330902fce65f4f8f2a7fe6673c0580a4499466b5c6d4611760d567d0",
+      "bytes": 12009,
+      "matchedExisting": true,
+      "file": "assets/vfx/haste.png",
+      "original": "assets/vfx/haste.png"
+    },
+    {
+      "id": "vfx.silence",
+      "sha256": "d252f57f283318eabaa3078bb833eaca5593e2b9984fb0aeda8b79d2b79684d4",
+      "bytes": 7906,
+      "matchedExisting": true,
+      "file": "assets/vfx/silence.png",
+      "original": "assets/vfx/silence.png"
+    },
+    {
+      "id": "vfx.stun",
+      "sha256": "651f532e17511c676fabc7f15647bd361c08cbbb496d351ca9d5a562b7c5c339",
+      "bytes": 19624,
+      "matchedExisting": true,
+      "file": "assets/vfx/stun.png",
+      "original": "assets/vfx/stun.png"
+    },
+    {
+      "id": "vfx.mark",
+      "sha256": "9b048fe6b42cb9f3f8fc51ff1cd0bfd148c07e9b07cc5a51d47b2ea2df74c394",
+      "bytes": 5686,
+      "matchedExisting": true,
+      "file": "assets/vfx/mark.png",
+      "original": "assets/vfx/mark.png"
+    },
+    {
+      "id": "vfx.vines",
+      "sha256": "8dd554cb11ff6cb6d77199a52b2098f6a6d6d71e239f64b2e9f1215c52fc306e",
+      "bytes": 17309,
+      "matchedExisting": true,
+      "file": "assets/vfx/vines.png",
+      "original": "assets/vfx/vines.png"
+    },
+    {
+      "id": "vfx.lightning",
+      "sha256": "3333ab8f67e658be4e77383eb3c5a84e5bcbbffea29c9f3d28fd1c26eeba3084",
+      "bytes": 16803,
+      "matchedExisting": true,
+      "file": "assets/vfx/lightning.png",
+      "original": "assets/vfx/lightning.png"
+    },
+    {
+      "id": "vfx.blink",
+      "sha256": "03e7346d2d6bdb0c7fa54033eaad1e9d25f5dfcf64eee054bf0508cc8ff9b9f1",
+      "bytes": 37004,
+      "matchedExisting": true,
+      "file": "assets/vfx/blink.png",
+      "original": "assets/vfx/blink.png"
+    },
+    {
+      "id": "vfx.summon",
+      "sha256": "a1521fb9a4343b01ceeb20b4e18015f8eb97f192d807ce3ac1ec76713192cc5b",
+      "bytes": 46501,
+      "matchedExisting": true,
+      "file": "assets/vfx/summon.png",
+      "original": "assets/vfx/summon.png"
+    },
+    {
+      "id": "vfx.life",
+      "sha256": "c9d0657a5d0a81cd838af2c94ec5eaf6d3f0f508bfcdd932191f2f007c9c8b0c",
+      "bytes": 6564,
+      "matchedExisting": true,
+      "file": "assets/vfx/life.png",
+      "original": "assets/vfx/life.png"
+    },
+    {
+      "id": "vfx.revive",
+      "sha256": "021e20d59fb4935c2067872dcde9282586f033587b749c0d090465369f01d82d",
+      "bytes": 22611,
+      "matchedExisting": true,
+      "file": "assets/vfx/revive.png",
+      "original": "assets/vfx/revive.png"
+    },
+    {
+      "id": "vfx.reveal",
+      "sha256": "e821adfe3acc4bf0194353bd4a0decf6c1853a89540fec47a06d8450f57a6b96",
+      "bytes": 14528,
+      "matchedExisting": true,
+      "file": "assets/vfx/reveal.png",
+      "original": "assets/vfx/reveal.png"
+    },
+    {
+      "id": "vfx.gem",
+      "sha256": "87120d1680b0b4c2f4cf8e377ae747f1973f22efe68a689f16d0e0ed81c1cc21",
+      "bytes": 3271,
+      "matchedExisting": true,
+      "file": "assets/vfx/gem.png",
+      "original": "assets/vfx/gem.png"
+    },
+    {
+      "id": "vfx.fusion",
+      "sha256": "2d75b5a4fc513236bc0df1c490072d01eafe40644b3c20d638de9fe94882a430",
+      "bytes": 24257,
+      "matchedExisting": true,
+      "file": "assets/vfx/fusion.png",
+      "original": "assets/vfx/fusion.png"
+    },
+    {
+      "id": "vfx.harvest",
+      "sha256": "21671591c2cbd171ff1f8e2dcb6a495457d504dc668571689a7ae4d5f28056bc",
+      "bytes": 6025,
+      "matchedExisting": true,
+      "file": "assets/vfx/harvest.png",
+      "original": "assets/vfx/harvest.png"
+    },
+    {
+      "id": "vfx.leaves",
+      "sha256": "ffa08d4000f69188700fbdd31f8f151d78f20450f7fb4a08aa47897ad5c02730",
+      "bytes": 86986,
+      "matchedExisting": true,
+      "file": "assets/vfx/leaves.png",
+      "original": "assets/vfx/leaves.png"
+    },
+    {
+      "id": "vfx.dust",
+      "sha256": "011a7a47a5788c3b9ece479e1574bd0699ad5f2413ad486c24e73eb82a93d4a2",
+      "bytes": 35320,
+      "matchedExisting": true,
+      "file": "assets/vfx/dust.png",
+      "original": "assets/vfx/dust.png"
+    },
+    {
+      "id": "background.park",
+      "sha256": "d2175d0e1a3831a5055fe08dfdc24e0d8763c16db2b92d4e21f8e0e79b512642",
+      "bytes": 27251,
+      "matchedExisting": null,
+      "file": "assets/backgrounds/park.png",
+      "original": "assets/environment/park.png"
+    },
+    {
+      "id": "background.morioh",
+      "sha256": "c24e09d14a63d18f6c7a7f1b2d82892c4314b28e0044b9d7e68d6664fd8b5d55",
+      "bytes": 14166,
+      "matchedExisting": null,
+      "file": "assets/backgrounds/morioh.png",
+      "original": "assets/environment/morioh.png"
+    },
+    {
+      "id": "background.training",
+      "sha256": "a2734b7d444e72acd23d948655313ee05c819a8b84eb664d337b177d76e4aa7a",
+      "bytes": 2912,
+      "matchedExisting": null,
+      "file": "assets/backgrounds/training.png",
+      "original": "assets/environment/training.png"
+    },
+    {
+      "id": "scene.naples",
+      "sha256": "92f66d6d0993e76ee81795dd5a44e66ff6d481a3dc7f4a2e9fc6a3003c4fc5f4",
+      "bytes": 82322,
+      "matchedExisting": null,
+      "file": "assets/private/backgrounds/naples.webp",
+      "original": "assets/golden/naples.webp"
+    },
+    {
+      "id": "scene.rome",
+      "sha256": "db3ec06fa7b27ad93d3a79c788a6fb80d8de23cd8e469f19edaf0f5fb878c035",
+      "bytes": 34754,
+      "matchedExisting": null,
+      "file": "assets/private/backgrounds/rome.webp",
+      "original": "assets/golden/rome.webp"
+    },
+    {
+      "id": "scene.coast",
+      "sha256": "e8e7339845a42b579f1b2ba370a85afd22dcbb0f3147b014adb700334ab66442",
+      "bytes": 69062,
+      "matchedExisting": null,
+      "file": "assets/private/backgrounds/coast.webp",
+      "original": "assets/golden/coast.webp"
+    },
+    {
+      "id": "scene.stand",
+      "sha256": "616be566910a12d8597a8a7e5cf79a9d6bf195db6098a10743ed8b8c2df104d6",
+      "bytes": 65424,
+      "matchedExisting": null,
+      "file": "assets/private/backgrounds/stand.webp",
+      "original": "assets/golden/stand.webp"
+    },
+    {
+      "id": "scene.bridge",
+      "sha256": "cebecb0b837036fb2cf61285984740a03b4ca3e5479fa1991ae9e0a4de8df86c",
+      "bytes": 60582,
+      "matchedExisting": null,
+      "file": "assets/private/backgrounds/bridge.webp",
+      "original": "assets/golden/bridge.webp"
+    },
+    {
+      "id": "scene.parkAnime",
+      "sha256": "2c2f18206a9028dba1d83b10ac2b9e8e2f7bdb7f968aff0543eccab6dd52efb8",
+      "bytes": 40080,
+      "matchedExisting": null,
+      "file": "assets/private/backgrounds/parkAnime.webp",
+      "original": "assets/golden/parkAnime.webp"
+    },
+    {
+      "id": "scene.venice",
+      "sha256": "33e244cbd630965300868475b5a0aee3314b257b3371238c2e2406cd6ed05fcc",
+      "bytes": 82354,
+      "matchedExisting": null,
+      "file": "assets/private/backgrounds/venice.webp",
+      "original": "assets/golden/venice.webp"
+    },
+    {
+      "id": "scene.oceanLoop",
+      "sha256": "167a5778d2bbe5737987035d97c1bc98a54e99bd01d28d45d46d0ef52f569236",
+      "bytes": 944161,
+      "matchedExisting": null,
+      "file": "assets/private/backgrounds/oceanLoop.gif",
+      "original": "assets/golden/oceanLoop.gif"
+    },
+    {
+      "id": "scene.veniceLoop",
+      "sha256": "0e7388284f975d9e1512b287b0b12aed0f768613b5334637a3b1f37351b2e9e0",
+      "bytes": 744536,
+      "matchedExisting": null,
+      "file": "assets/private/backgrounds/veniceLoop.gif",
+      "original": "assets/golden/veniceLoop.gif"
+    },
+    {
+      "id": "ui.logo",
+      "sha256": "413cb6394603d88061e0510179937360cbfc2223b0a6a8a912d20991158455c0",
+      "bytes": 21375,
+      "matchedExisting": null,
+      "file": "assets/ui/logo.png",
+      "original": "assets/golden/logo.png"
+    },
+    {
+      "id": "sfx.punch1",
+      "sha256": "0b2753303158083432d34542c75ccbbf2e7937a307379916ab4a72df5aac36eb",
+      "bytes": 5228,
+      "matchedExisting": null,
+      "file": "assets/private/audio/punch1.mp3",
+      "original": "assets/audio/punch1.mp3"
+    },
+    {
+      "id": "sfx.punch2",
+      "sha256": "e703a6c27f9f401801b75e2e003521e87462fa14c728090db56f9548ffc442b0",
+      "bytes": 2156,
+      "matchedExisting": null,
+      "file": "assets/private/audio/punch2.mp3",
+      "original": "assets/audio/punch2.mp3"
+    },
+    {
+      "id": "sfx.punch3",
+      "sha256": "e10e296d8dff8655e13ef61a7127ba87e070ca761afc6df330065ec5bdff9428",
+      "bytes": 3884,
+      "matchedExisting": null,
+      "file": "assets/private/audio/punch3.mp3",
+      "original": "assets/audio/punch3.mp3"
+    },
+    {
+      "id": "sfx.whoosh",
+      "sha256": "0c69160b8551989a54f3f13ca1338408d5f8d1126a42aa092ff127cb2a458d7f",
+      "bytes": 3884,
+      "matchedExisting": null,
+      "file": "assets/private/audio/whoosh.mp3",
+      "original": "assets/audio/whoosh.mp3"
+    },
+    {
+      "id": "sfx.slash",
+      "sha256": "2dccef01e276b8176839f3f9663227fe8525ce2a872526669e9f5bb98b93cf66",
+      "bytes": 6764,
+      "matchedExisting": null,
+      "file": "assets/private/audio/slash.mp3",
+      "original": "assets/audio/slash.mp3"
+    },
+    {
+      "id": "sfx.block",
+      "sha256": "d5a37e657f9cc3709da1020044072332658f84446c3d670c077f0d1fe524030d",
+      "bytes": 2924,
+      "matchedExisting": null,
+      "file": "assets/private/audio/block.mp3",
+      "original": "assets/audio/block.mp3"
+    },
+    {
+      "id": "sfx.heavy",
+      "sha256": "3d5cc5ee7cffaaebc246de9b1696d94536fe28a1a313160c17bb23f6a5f49cfd",
+      "bytes": 4076,
+      "matchedExisting": null,
+      "file": "assets/private/audio/heavy.mp3",
+      "original": "assets/audio/heavy.mp3"
+    },
+    {
+      "id": "sfx.stone",
+      "sha256": "1624b2ca25abf68e2121f71e230fcf92193d6d39c7cc99bd135a6af5fe8eee55",
+      "bytes": 6380,
+      "matchedExisting": null,
+      "file": "assets/private/audio/stone.mp3",
+      "original": "assets/audio/stone.mp3"
+    },
+    {
+      "id": "sfx.page",
+      "sha256": "72b6d4ffd8e1e1ecb977091dd5058c014bcd33bf9ef36c9e2d1d77653b01e010",
+      "bytes": 9068,
+      "matchedExisting": null,
+      "file": "assets/private/audio/page.mp3",
+      "original": "assets/audio/page.mp3"
+    },
+    {
+      "id": "sfx.chest",
+      "sha256": "3021728230153cb79909525cc4fea73d447b532a02c14a4284f8670358801cde",
+      "bytes": 7148,
+      "matchedExisting": null,
+      "file": "assets/private/audio/chest.mp3",
+      "original": "assets/audio/chest.mp3"
+    },
+    {
+      "id": "sfx.bird",
+      "sha256": "59640d9381d92d8510b685f776a94ab6e3f765f95cc966773263872896c8f0e6",
+      "bytes": 5228,
+      "matchedExisting": null,
+      "file": "assets/private/audio/bird.mp3",
+      "original": "assets/audio/bird.mp3"
+    },
+    {
+      "id": "sfx.rustle",
+      "sha256": "544ce625b60dacc0c546d89fc7915cbd4b9480a7058f7ea3d807772c17afdad7",
+      "bytes": 9260,
+      "matchedExisting": null,
+      "file": "assets/private/audio/rustle.mp3",
+      "original": "assets/audio/rustle.mp3"
+    },
+    {
+      "id": "sfx.wind",
+      "sha256": "5e372d207ccc02a2f6c81c49f59f3cfefb01e0fe1cbb06b744f65c1f9a8d5e97",
+      "bytes": 69548,
+      "matchedExisting": null,
+      "file": "assets/private/audio/wind.mp3",
+      "original": "assets/audio/wind.mp3"
+    },
+    {
+      "id": "sfx.time",
+      "sha256": "b10007a39ea84ed78d01002c43cdcec0d1402517b42894c4ff25e2f20ee92efc",
+      "bytes": 32684,
+      "matchedExisting": null,
+      "file": "assets/private/audio/time.mp3",
+      "original": "assets/audio/time.mp3"
+    },
+    {
+      "id": "sfx.erase",
+      "sha256": "898c5f9d0bcadc8d9524198a23c173d35f83a55e6887dac0aeb50767e3adb524",
+      "bytes": 3116,
+      "matchedExisting": null,
+      "file": "assets/private/audio/erase.mp3",
+      "original": "assets/audio/erase.mp3"
+    },
+    {
+      "id": "sfx.explode",
+      "sha256": "ac912ebd4562a6ef84bf77b51d0220e0df5f1a704913589c00e52b872b417555",
+      "bytes": 11372,
+      "matchedExisting": null,
+      "file": "assets/private/audio/explode.mp3",
+      "original": "assets/audio/explode.mp3"
+    },
+    {
+      "id": "sfx.summon",
+      "sha256": "b48b189f1a8474b084fa3d3a9d4b1a85d08462d73c9ade4ace8357e053b4f0c6",
+      "bytes": 5804,
+      "matchedExisting": null,
+      "file": "assets/private/audio/summon.mp3",
+      "original": "assets/audio/summon.mp3"
+    },
+    {
+      "id": "sfx.dispel",
+      "sha256": "f7e3974d2e49ba1699411f82d6ea4e07c949a517da392fc9e7796754980b9752",
+      "bytes": 4844,
+      "matchedExisting": null,
+      "file": "assets/private/audio/dispel.mp3",
+      "original": "assets/audio/dispel.mp3"
+    },
+    {
+      "id": "sfx.heal",
+      "sha256": "134429083c07195523c3107a71ea7235fe629fc6a511895eb8eb980c223be173",
+      "bytes": 13868,
+      "matchedExisting": null,
+      "file": "assets/private/audio/heal.mp3",
+      "original": "assets/audio/heal.mp3"
+    },
+    {
+      "id": "sfx.shield",
+      "sha256": "2664353317ac4ad7957567ccc6d0278d227290ef782b8560101c217e15c9b6ef",
+      "bytes": 10988,
+      "matchedExisting": null,
+      "file": "assets/private/audio/shield.mp3",
+      "original": "assets/audio/shield.mp3"
+    },
+    {
+      "id": "sfx.win",
+      "sha256": "a436b3977b6b2d6ae0f64421a41f31338b1c2b52c34d6b668de5f5b43b212727",
+      "bytes": 25388,
+      "matchedExisting": null,
+      "file": "assets/private/audio/win.mp3",
+      "original": "assets/audio/win.mp3"
+    },
+    {
+      "id": "sfx.lose",
+      "sha256": "6908231980930a8c45eb2c9f43a45a1b2542a561fca646dbb164f9c0681f8c4f",
+      "bytes": 25388,
+      "matchedExisting": null,
+      "file": "assets/private/audio/lose.mp3",
+      "original": "assets/audio/lose.mp3"
+    },
+    {
+      "id": "sfx.capture",
+      "sha256": "961d1b890f9768e92174b0ebdee703b75c740b049b8f37677a7468338b72d079",
+      "bytes": 19820,
+      "matchedExisting": null,
+      "file": "assets/private/audio/capture.mp3",
+      "original": "assets/audio/capture.mp3"
+    },
+    {
+      "id": "sfx.fusion",
+      "sha256": "f2054bc0a620c16720ab5ed4b00d0647921ee3d829ed772f72c49e44796f7641",
+      "bytes": 6956,
+      "matchedExisting": null,
+      "file": "assets/private/audio/fusion.mp3",
+      "original": "assets/audio/fusion.mp3"
+    },
+    {
+      "id": "sfx.click",
+      "sha256": "4e0cb35e7e22fcdac3ca4b9b7cf248507ba7572a4af6d724b519b278e353acb1",
+      "bytes": 2156,
+      "matchedExisting": null,
+      "file": "assets/private/audio/click.mp3",
+      "original": "assets/audio/click.mp3"
+    },
+    {
+      "id": "sfx.confirm",
+      "sha256": "e2cd2456c54cedef84d3b6ec923f117eb554de1fd5a3953790a50b4969ecf1b4",
+      "bytes": 20972,
+      "matchedExisting": null,
+      "file": "assets/private/audio/confirm.mp3",
+      "original": "assets/audio/confirm.mp3"
+    },
+    {
+      "id": "sfx.error",
+      "sha256": "e81a650b262fa7ebd3d5d123135377df2dde38640ffa4a9a8b7cbe8af54233ad",
+      "bytes": 17708,
+      "matchedExisting": null,
+      "file": "assets/private/audio/error.mp3",
+      "original": "assets/audio/error.mp3"
+    },
+    {
+      "id": "sfx.start",
+      "sha256": "419770aec5745675e2e5f0b9768ae3f09dae6227306c9369ada30c671beaaed5",
+      "bytes": 17324,
+      "matchedExisting": null,
+      "file": "assets/private/audio/start.mp3",
+      "original": "assets/audio/start.mp3"
+    },
+    {
+      "id": "sfx.haste",
+      "sha256": "33deb78a4748f0b7e8f123d26b32a9055766d9b0255c569d663997764d7eec64",
+      "bytes": 6764,
+      "matchedExisting": null,
+      "file": "assets/private/audio/haste.mp3",
+      "original": "assets/audio/haste.mp3"
+    },
+    {
+      "id": "sfx.coin",
+      "sha256": "29c0092f36d2ee3858d8575a2af2e9ecc0118fd52eed60d4b91f89210cc6ba55",
+      "bytes": 3308,
+      "matchedExisting": null,
+      "file": "assets/private/audio/coin.mp3",
+      "original": "assets/audio/coin.mp3"
+    },
+    {
+      "id": "sfx.cinematic",
+      "sha256": "ce1873bc2327da33d8baf5c358bd2372967e778f8dd3a37d99b21182a86d913f",
+      "bytes": 25100,
+      "matchedExisting": null,
+      "file": "assets/private/audio/cinematic.mp3",
+      "original": "assets/golden/cinematic.mp3"
+    },
+    {
+      "id": "sfx.notice",
+      "sha256": "07832c770bce985df6fa3ba56dda348b4c7046d2bb9cc1ba53ceb34258496f9b",
+      "bytes": 4652,
+      "matchedExisting": null,
+      "file": "assets/private/audio/notice.mp3",
+      "original": "assets/golden/notice.mp3"
+    },
+    {
+      "id": "sfx.ominous",
+      "sha256": "52f59d6b3c45ef686679e6a9a0bc88bf348196c6ac5259a2f29f72c535fd9030",
+      "bytes": 27116,
+      "matchedExisting": null,
+      "file": "assets/private/audio/ominous.mp3",
+      "original": "assets/golden/ominous.mp3"
+    },
+    {
+      "id": "sfx.riser",
+      "sha256": "be0923c59933a4de350d43f7996362c92699fbe721d0bd8f8f6766eedcc9fcc7",
+      "bytes": 96812,
+      "matchedExisting": null,
+      "file": "assets/private/audio/riser.mp3",
+      "original": "assets/golden/riser.mp3"
+    },
+    {
+      "id": "sfx.tension",
+      "sha256": "ce3681f427455ca1284bf0d5f994cd03e5e07ea8a3d362a951dc4d4efc84aae1",
+      "bytes": 65132,
+      "matchedExisting": null,
+      "file": "assets/private/audio/tension.mp3",
+      "original": "assets/golden/tension.mp3"
+    },
+    {
+      "id": "sfx.levelup",
+      "sha256": "9ccf4f4c7cc232e99321c4fd74ca2e3debe5f3763b8d7ce4fb5133aedb8af55c",
+      "bytes": 9260,
+      "matchedExisting": null,
+      "file": "assets/private/audio/levelup.mp3",
+      "original": "assets/golden/levelup.mp3"
+    },
+    {
+      "id": "sfx.rare",
+      "sha256": "a009b2f61cbe238f33a98acd02b484c78bd660e9cf0877fbaa9a57cf4b6b70e2",
+      "bytes": 19916,
+      "matchedExisting": null,
+      "file": "assets/private/audio/rare.mp3",
+      "original": "assets/golden/rare.mp3"
+    },
+    {
+      "id": "sfx.select",
+      "sha256": "0b8fd249016dff56c76803140bf6ff77dd657e92bf3b32b2f0f396ef9244c4c9",
+      "bytes": 9260,
+      "matchedExisting": null,
+      "file": "assets/private/audio/select.mp3",
+      "original": "assets/golden/select.mp3"
+    },
+    {
+      "id": "sfx.legend",
+      "sha256": "2afa2333b2d4039ee69cb6e8b3aefb016b74de2114316560dfc77d3afad68c05",
+      "bytes": 26828,
+      "matchedExisting": null,
+      "file": "assets/private/audio/legend.mp3",
+      "original": "assets/golden/legend.mp3"
+    },
+    {
+      "id": "sfx.quest",
+      "sha256": "f08898b8adc860ee9c992d28900fbb0157b4ddd972297f18a60dd75d4b86e039",
+      "bytes": 15020,
+      "matchedExisting": null,
+      "file": "assets/private/audio/quest.mp3",
+      "original": "assets/golden/quest.mp3"
+    },
+    {
+      "id": "sfx.dash",
+      "sha256": "91da72e4d925755d3180bd172895e7dc94ab67e15a0df5fc5f87a8ab8ab88d3d",
+      "bytes": 9260,
+      "matchedExisting": null,
+      "file": "assets/private/audio/dash.mp3",
+      "original": "assets/golden/dash.mp3"
+    },
+    {
+      "id": "sfx.sweep",
+      "sha256": "9b4721b8ab2e92238a628da70dc8d4cf749d5ee1ebbbe39074ebfa9c5ba1dd42",
+      "bytes": 10988,
+      "matchedExisting": null,
+      "file": "assets/private/audio/sweep.mp3",
+      "original": "assets/golden/sweep.mp3"
+    },
+    {
+      "id": "music.main",
+      "sha256": "317badda3e8691793adbc1c31915629ee15631fee511ee271b6ef6433562bcf3",
+      "bytes": 2458024,
+      "matchedExisting": null,
+      "file": "assets/private/music/main.mp3",
+      "original": "assets/golden/music.mp3"
+    },
+    {
+      "id": "character.dio-sheet",
+      "sha256": "442799a705fb7961ea6f3107d6cf8d7c3ca3b2e68892cb360c7990650364572c",
+      "bytes": 74805,
+      "matchedExisting": null,
+      "file": "assets/private/characters/dio-sheet.png",
+      "original": "assets/dio_frames.png"
+    }
+  ]
+}
