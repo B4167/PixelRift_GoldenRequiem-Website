@@ -170,7 +170,7 @@
   }
   // No CSS flash layers or synthetic oscillators are left on the battle path.
   flash=function(u,kind,n){if(n)floating(u,n,kind==='special'?'healing':'damage');};
-  tone=function(type){sound(({hit:'punch1',heal:'heal',skill:'summon',win:'win'})[type]||'click',{gain:type==='win'?.36:.45});};
+  tone=function(type){if(type==='win')return;sound(({hit:'punch1',heal:'heal',skill:'summon'})[type]||'click',{gain:.45});};
   choreography=function(a,t,ult=false){
     if(!a||!t||options().quiet||!['battle','studio'].includes(page))return;
     const arena=document.querySelector('.arena'),p=position(a),q=position(t),el=document.querySelector(`[data-fighter="${a.uid}"]`);if(!arena||!p||!q)return;

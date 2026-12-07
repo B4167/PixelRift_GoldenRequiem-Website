@@ -204,6 +204,7 @@ if (report.steps.hasStarterButton) {
   }
 }
 
+report.winSoundDisabled = await evalJs('(() => { const before = RiftMedia.stats.played; tone("win"); tone("win"); return RiftMedia.stats.played === before; })()');
 report.storage = await evalJs('(() => { try { const k = Object.keys(localStorage); return { keys: k, size: k.reduce((a, key) => a + (localStorage.getItem(key) || "").length, 0) }; } catch (e) { return { error: String(e) }; } })()');
 
 // Optional real tab-output PCM regression check (not media element readyState).
@@ -247,6 +248,7 @@ if (process.env.RIFT_AUDIO_SIGNAL) {
 // 6. Final verdict.
 report.pass = {
   audioSignal: !process.env.RIFT_AUDIO_SIGNAL || report.audioSignal.ok,
+  winSoundDisabled: report.winSoundDisabled === true,
   documentLoaded: report.steps.documentLoaded === true,
   bootComplete: report.steps.bootComplete === true,
   mediaLoaded: !!(report.media && report.media.images > 0 && report.media.sounds > 0 && report.media.failed.length === 0),
