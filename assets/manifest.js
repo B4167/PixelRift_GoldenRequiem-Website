@@ -7148,6 +7148,301 @@ const RIFT_ASSETS = {
           ]
         ]
       }
+    },
+    "visual.kakyoin.body": {
+      "group": "extra",
+      "key": "kakyoin.body",
+      "file": "assets/characters/pixelrift-kakyoin.png",
+      "sha256": "3d2a5fff8719a5ade01d578c3d8e1e8813cac3f91bad2d79bc9ec13ef349013f",
+      "mime": "image/png",
+      "source": "User-generated Gemini art, LibreSprite and Pillow",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "meta": {
+        "combined": true,
+        "feetX": 0.668,
+        "facesRight": true
+      }
+    },
+    "visual.polnareff.body": {
+      "group": "extra",
+      "key": "polnareff.body",
+      "file": "assets/characters/pixelrift-polnareff.png",
+      "sha256": "59920e19344cc1f822c8f7d33e56acd56e403afb2cc48fb9269ceaeb6ff7c4b4",
+      "mime": "image/png",
+      "source": "User-generated Gemini art, LibreSprite and Pillow",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "meta": {
+        "combined": true,
+        "feetX": 0.305,
+        "facesRight": true
+      }
+    },
+    "visual.avdol.body": {
+      "group": "extra",
+      "key": "avdol.body",
+      "file": "assets/characters/pixelrift-avdol.png",
+      "sha256": "efd07188e85e659aa38c2edbac70b4c8964ec563b7b4b0f6d12b26096821449c",
+      "mime": "image/png",
+      "source": "User-generated Gemini art, LibreSprite and Pillow",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "meta": {
+        "combined": true,
+        "feetX": 0.384,
+        "facesRight": false
+      }
+    },
+    "visual.holhorse.body": {
+      "group": "extra",
+      "key": "holhorse.body",
+      "file": "assets/characters/pixelrift-holhorse.png",
+      "sha256": "9650c2d24e6c31e58bb63bd223c8f702eb37792a11b17215bb301a8da8c97938",
+      "mime": "image/png",
+      "source": "User-generated Gemini art, LibreSprite and Pillow",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "meta": {
+        "combined": true,
+        "feetX": 0.333,
+        "facesRight": true
+      }
+    },
+    "sound.stardust.shot": {
+      "group": "audio",
+      "key": "stardust-shot",
+      "file": "assets/audio/stardust-emperor.ogg",
+      "sha256": "d54715bb33c1c34c3106d27b1fe668acac795b12a88d6b7f4f0af7afa491d00c",
+      "mime": "audio/ogg",
+      "source": "https://opengameart.org/content/gunshots",
+      "author": "kurt",
+      "license": "CC0-1.0"
+    },
+    "sound.avdol.skill": {
+      "group": "audio",
+      "key": "avdol-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/jojo-muhammad-avdol-yes-i-am/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-avdol-skill.ogg",
+      "localSha256": "2377c25a830a10c47bd11a7d4c99a18e42a81692defb99dcd7de80f78e3719d7",
+      "localSource": "https://www.myinstants.com/en/instant/jojo-muhammad-avdol-yes-i-am/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "sound.polnareff.skill": {
+      "group": "audio",
+      "key": "polnareff-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/silver-chariot-95459/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-polnareff-skill.ogg",
+      "localSha256": "17cb615578b080d1ddabb0d616ff2f312a1dc1683be424b35246be812b2eea67",
+      "localSource": "https://www.myinstants.com/en/instant/silver-chariot-95459/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "sound.kakyoin.skill": {
+      "group": "audio",
+      "key": "kakyoin-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/kakyoin-20m-emerald-splash/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-kakyoin-skill.ogg",
+      "localSha256": "68a52f2bcdd922d18d3b23c684f71600b1ace553873564d5c91f58ac5eb6bd42",
+      "localSource": "https://www.myinstants.com/en/instant/kakyoin-20m-emerald-splash/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "vfx.stardust.emerald": {
+      "group": "vfx",
+      "key": "stardust-emerald",
+      "file": "assets/vfx/stardust-emerald.png",
+      "sha256": "b391f614e0e253ca3239e604c437a3d7a60b6a30b5e01f03ee27811e585fd225",
+      "mime": "image/png",
+      "source": "Pixel Rift original pixel effects",
+      "author": "Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          16,
+          16
+        ],
+        "duration": 300,
+        "frames": [
+          [
+            0,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            32,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            64,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            96,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            128,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            160,
+            0,
+            32,
+            32,
+            50
+          ]
+        ]
+      }
+    },
+    "vfx.stardust.fire": {
+      "group": "vfx",
+      "key": "stardust-fire",
+      "file": "assets/vfx/stardust-fire.png",
+      "sha256": "8dff9f40a63a0e86dfa153178668ce0aa5c97b30c411360525c385bf7bbcf423",
+      "mime": "image/png",
+      "source": "https://opengameart.org/content/fire-smoke-animations",
+      "author": "Reactorcore and Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          16,
+          16
+        ],
+        "duration": 300,
+        "frames": [
+          [
+            0,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            32,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            64,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            96,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            128,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            160,
+            0,
+            32,
+            32,
+            50
+          ]
+        ]
+      }
+    },
+    "vfx.stardust.emperor": {
+      "group": "vfx",
+      "key": "stardust-emperor",
+      "file": "assets/vfx/stardust-emperor.png",
+      "sha256": "00b6158c396f12804c456933f5b8f6abc63fc7654cfadbb939d2c1cc57bdc121",
+      "mime": "image/png",
+      "source": "Pixel Rift original pixel effects",
+      "author": "Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          16,
+          16
+        ],
+        "duration": 300,
+        "frames": [
+          [
+            0,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            32,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            64,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            96,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            128,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            160,
+            0,
+            32,
+            32,
+            50
+          ]
+        ]
+      }
     }
   }
 };
