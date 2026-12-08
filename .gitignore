@@ -32,6 +32,7 @@ PixelRift_GoldenRequiem.html
 /assets/private/
 /index.local.html
 /dio.demo.html
+/jotaro.demo.html
 
 # Секреты и локальные настройки.
 .env
