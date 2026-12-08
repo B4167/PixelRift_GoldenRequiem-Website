@@ -39,13 +39,13 @@
   const dioImpactTint='sepia(.44) saturate(1.25)';
   const dioTimeTint='sepia(.54) hue-rotate(52deg) saturate(.7)';
   const jotaroTint='sepia(.85) saturate(1.65) hue-rotate(172deg)';
-  let activeTimeStop=null, dioVoice=null, jotaroVoice=null, characterDemo=false;
+  let activeTimeStop=null, dioVoice=null, standVoice=null, characterDemo=false;
   const stats={images:0,sounds:0,played:0,fx:0,maxVoices:0};
   let ctxAudio=null,master=null,unlocked=false,ambientVoice=null,visualSeed=97;
   const voices=new Set(),recent=new Map();
   const recentCombat=new Map();
   const combatGroups={
-    voice:new Set([...Object.keys(moriohCues).map(id=>id+'-skill'),'dio-barrage','dio-za-warudo','dio-laugh','jotaro-ora','jotaro-time-voice']),
+    voice:new Set([...Object.keys(moriohCues).flatMap(id=>[id+'-skill',id+'-ultimate']),'dio-barrage','dio-za-warudo','dio-laugh','jotaro-ora','jotaro-time-voice']),
     impact:new Set(['dio-impact','jotaro-impact','punch1','punch2','punch3','block','heavy','slash','explode']),
     ability:new Set(['dio-freeze','dio-resume','jotaro-freeze','jotaro-resume','time','erase','haste','summon','revive','dispel','stone','legend']),
     detail:new Set(['dash','sweep','dio-clock','heal','shield','tension','ominous','cinematic','riser','page','select','start','lose','rare'])
@@ -64,7 +64,7 @@
   function vol(){return clamp(Number(options().volume??.55),0,1);}
   function lite(){return options().quiet||options().fx==='low';}
   function wait(fn,ms){const id=setTimeout(()=>{jobs.delete(id);fn();},ms);jobs.add(id);return id;}
-  function clearJobs(){endTimeStop(false);stopDioVoice();stopJotaroVoice();for(const id of jobs)clearTimeout(id);jobs.clear();queueRunning=false;epoch++;}
+  function clearJobs(){endTimeStop(false);stopDioVoice();stopStandVoice();for(const id of jobs)clearTimeout(id);jobs.clear();queueRunning=false;epoch++;}
   function bytes(uri){return Uint8Array.from(atob(uri.split(',')[1]),c=>c.charCodeAt(0)).buffer;}
   // Chromium defers native media preload in hidden windows. Register file-backed
   // voices immediately and let the native player load them when they are used.
@@ -280,18 +280,20 @@
     dioVoice=null;
   }
   function playDioVoice(key,gain=.72){
+    stopStandVoice();
     stopDioVoice();
     dioVoice=sound(key,{gain});
     return dioVoice;
   }
-  function stopJotaroVoice(){
-    try{jotaroVoice?.stop();}catch{}
-    jotaroVoice=null;
+  function stopStandVoice(){
+    try{standVoice?.stop();}catch{}
+    standVoice=null;
   }
-  function playJotaroVoice(key){
-    stopJotaroVoice();
-    jotaroVoice=sound(key,{gain:.72});
-    return jotaroVoice;
+  function playStandVoice(key){
+    stopDioVoice();
+    stopStandVoice();
+    standVoice=sound(key,{gain:.72});
+    return standVoice;
   }
   function beginTimeStop({a,t,resisted},sp){
     const arena=document.querySelector('.arena');
@@ -305,7 +307,7 @@
     const ttl=Math.max(260,860/sp);
     unitFX('time',a,lite()?1.65:2.08,{tint,duringStop:true,ttl});
     if(!dio&&!lite())unitFX('shockwave',a,1.9,{tint,duringStop:true,ttl:Math.min(ttl,320)});
-    const voice=dio?playDioVoice('dio-za-warudo'):playJotaroVoice('jotaro-time-voice');
+    const voice=dio?playDioVoice('dio-za-warudo'):playStandVoice('jotaro-time-voice');
     const freeze=dio?'dio-freeze':'jotaro-freeze';
     const freezeSound=()=>{
       if(activeTimeStop===active)sound(buffers.has(freeze)?freeze:'time',{gain:.36,rate:dio?1:.86});
@@ -338,7 +340,7 @@
       unit.classList.remove('dio-time-owner','jotaro-time-owner','time-resisted');
     }
     banner?.remove();
-    if(dio)stopDioVoice();else if(!resume)stopJotaroVoice();
+    if(dio)stopDioVoice();else if(!resume)stopStandVoice();
     if(resume&&arena.isConnected){
       if(dio)sound('dio-resume',{gain:.66});
       else sound(buffers.has('jotaro-resume')?'jotaro-resume':'haste',{gain:.36,rate:1.15});
@@ -431,7 +433,7 @@
         choreography(e.a,e.t,true);
         unitFX('barrage',e.t,lite()?1.25:1.75,{ttl:Math.max(160,450/sp),tint:jotaroTint});
         floating(e.a,'ORA ORA','guard');
-        if(!playJotaroVoice('jotaro-ora'))sound('sweep',{gain:.28,rate:1.17});
+        if(!playStandVoice('jotaro-ora'))sound('sweep',{gain:.28,rate:1.17});
         return Math.max(100,230/sp);
       }
       const cue=moriohCues[e.a.id];
@@ -440,7 +442,7 @@
         if(e.a.id==='okuyasu')choreography(e.a,e.t,true);
         unitFX(cue.effect,anchor,2.1);
         const voice=e.a.id+'-skill';
-        if(buffers.has(voice))playJotaroVoice(voice);
+        if(buffers.has(voice))playStandVoice(voice);
         sound(cue.sound,{gain:.34});
         return Math.max(100,300/sp);
       }
@@ -455,6 +457,7 @@
       }
       if(moriohCues[e.a.id]){
         const id=e.a.id;
+        if(buffers.has(id+'-ultimate'))playStandVoice(id+'-ultimate');
         announce(e.a,ULT[id][0],ULT[id][3]);
         if(id==='josuke'){unitFX('bloom',e.a,2);sound('heal',{gain:.38});}
         if(id==='okuyasu'){choreography(e.a,e.t,true);unitFX('erasure',e.t,2.4);sound('erase',{gain:.42});}
@@ -820,7 +823,7 @@
     if(page!=='studio'||busy())return;const serial=++previewSerial;
     clearJobs();fxObjects=[];
     if(type==='laugh'){playDioVoice('dio-laugh');return;}
-    const {a,b,ally}=studioFighters(), startHp=a.hp;
+    const {a,b,ally}=studioFighters(), startHp=a.hp, allyStartHp=ally.hp;
     a.turn=4;b.guardAt=99;b.rewindUsed=true;
     const before=B;B={a:characterDemo&&demoId!=='josuke'?[a]:[a,ally],b:[b],round:1};queue=[];let events;
     try{
@@ -834,7 +837,7 @@
       else if(type==='shield')shield(a,a.max*.3);
       else heal(a,a.max*.3);
     }finally{events=queue;queue=null;B=before;}
-    setHealth(a,startHp);setHealth(b,b.max);setHealth(ally,ally.hp);
+    setHealth(a,startHp);setHealth(b,b.max);setHealth(ally,allyStartHp);
     let i=0;const step=()=>{
       if(serial!==previewSerial||page!=='studio')return;
       if(window.RiftFront?.playing===false){endTimeStop(false);return;}
@@ -924,7 +927,7 @@
       if(busy()||(!confirmed&&!confirm('Удалить прогресс и начать сначала?')))return;
       clearJobs();hush();report=null;demoAuto=false;music.currentTime=0;
     }
-    if(a.startsWith('page:')||a.startsWith('world:')||a.startsWith('group:')){endTimeStop(false);stopJotaroVoice();fxObjects=[];surfaceArena=null;if(!a.endsWith('studio'))demoAuto=false;}
+    if(a.startsWith('page:')||a.startsWith('world:')||a.startsWith('group:')){endTimeStop(false);stopStandVoice();fxObjects=[];surfaceArena=null;if(!a.endsWith('studio'))demoAuto=false;}
     const starterPreferences=!S&&a.startsWith('starter:')?window.RiftFront?.preferences():null;
     baseAction(a,a==='reset');
     if(a==='setting:sound'&&wasSound&&!options().sound)hush();
@@ -933,7 +936,7 @@
     if(a==='setting:sound')unlock().then(ambient);if(a.startsWith('claim:'))sound('quest',{gain:.25});if(a.startsWith('group:'))sound('select',{gain:.25});syncMusic();
   };
   function cancelFastVoices(){
-    if(speed>=3&&options().adaptiveAudio!==false){stopDioVoice();stopJotaroVoice();}
+    if(speed>=3&&options().adaptiveAudio!==false){stopDioVoice();stopStandVoice();}
   }
   document.addEventListener('pointerdown',()=>{unlock();},{capture:true});
   document.addEventListener('click',async e=>{

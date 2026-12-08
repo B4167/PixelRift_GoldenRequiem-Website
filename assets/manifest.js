@@ -6786,6 +6786,62 @@ const RIFT_ASSETS = {
         "feetX": 0.32,
         "facesRight": true
       }
+    },
+    "sound.josuke.ultimate": {
+      "group": "audio",
+      "key": "josuke-ultimate",
+      "mime": "audio/ogg",
+      "source": "https://static.jojowiki.com/images/0/07/latest/20200122083737/Josuke2PPPVoiceSkill.wav",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-josuke-ultimate.ogg",
+      "localSha256": "a8aa0f7e7a1a2ccfe4bceaf3a776d559ea170e299a133dd504c5c68368744968",
+      "localSource": "https://static.jojowiki.com/images/0/07/latest/20200122083737/Josuke2PPPVoiceSkill.wav",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "sound.okuyasu.ultimate": {
+      "group": "audio",
+      "key": "okuyasu-ultimate",
+      "mime": "audio/ogg",
+      "source": "https://static.jojowiki.com/images/6/6d/latest/20201112064526/Okuyasu2PPPVoiceSkill.wav",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-okuyasu-ultimate.ogg",
+      "localSha256": "17d3f053760c11d148485cb52dd996834aa0b2584f77d82999cc137a0fa8d0a1",
+      "localSource": "https://static.jojowiki.com/images/6/6d/latest/20201112064526/Okuyasu2PPPVoiceSkill.wav",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "sound.koichi.ultimate": {
+      "group": "audio",
+      "key": "koichi-ultimate",
+      "mime": "audio/ogg",
+      "source": "https://static.jojowiki.com/images/1/1b/latest/20200122085526/Koichi3PPPVoiceSkill.wav",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-koichi-ultimate.ogg",
+      "localSha256": "79504522e531cd8343c5fdabc4a7a2071e9821e4253daf774b8c3c333932688f",
+      "localSource": "https://static.jojowiki.com/images/1/1b/latest/20200122085526/Koichi3PPPVoiceSkill.wav",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "sound.kira.ultimate": {
+      "group": "audio",
+      "key": "kira-ultimate",
+      "mime": "audio/ogg",
+      "source": "https://static.jojowiki.com/images/8/83/latest/20200122090645/Kira2PPPVoiceSkill.wav",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-kira-ultimate.ogg",
+      "localSha256": "4817881f5b55aca6a6393e32f8d2f6220b6e897cdcd4a4c62d7193c0a3c38496",
+      "localSource": "https://static.jojowiki.com/images/8/83/latest/20200122090645/Kira2PPPVoiceSkill.wav",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
     }
   }
 };

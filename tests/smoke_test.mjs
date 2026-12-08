@@ -356,6 +356,32 @@ report.steps.jotaroTimeStop = await evalJs(`speed===2 && !document.querySelector
 await waitFor('!document.querySelector("[data-jotaro-time]")', 5000, 'Star Platinum releases time');
 report.steps.jotaroTrainingNoSave = await evalJs("!localStorage.getItem(KEY) && !localStorage.getItem(KEY + '-backup')");
 
+// Exercise the live combat resolver with deterministic targets and sufficient HP.
+report.steps.moriohInteractions = await evalJs(`(() => {
+  const make=(id,side)=>combat(mk(id),side);
+  const squad=['josuke','okuyasu','koichi','kira'].map(id=>make(id,'ally'));
+  const foes=['dio','jotaro','joseph','josuke'].map(id=>make(id,'enemy'));
+  const [josuke,okuyasu,koichi,kira]=squad, [dio,jotaro,target,other]=foes;
+  const previous=B;
+  try {
+    B={a:squad,b:foes,round:1};page='inventory';
+    for(const unit of [...squad,...foes])unit.hp=unit.max=180;
+    okuyasu.hp=20;skill(josuke,squad,[target]);
+    const healed=okuyasu.hp>20 && josuke.hp===180;
+    target.shield=100;skill(okuyasu,squad,[target]);
+    const pierced=target.hp<180 && target.shield>0;
+    target.shield=0;skill(koichi,squad,[target]);const turn=target.turn;
+    act(target,foes,squad);const skipped=!target.skip && target.turn===turn;
+    skill(kira,squad,[target]);const marked=!!target.bomb, prior=other.hp;
+    act(target,foes,squad);const exploded=marked && !target.bomb && other.hp<prior;
+    target.hp=1;const after=other.hp;ultimate(okuyasu,squad,[target,other]);
+    const retargeted=target.hp===0 && other.hp<after;
+    ultimate(dio,foes,[jotaro]);const resisted=jotaro.timeResist && !jotaro.skip;
+    B.round++;ultimate(dio,foes,[jotaro]);
+    return healed && pierced && skipped && exploded && retargeted && resisted && jotaro.skip===1;
+  } finally {B=previous;}
+})()`);
+
 // 6. Final verdict.
 report.pass = {
   audioSignal: !process.env.RIFT_AUDIO_SIGNAL || report.audioSignal.ok,
@@ -367,6 +393,7 @@ report.pass = {
   musicPlaying: !!(report.music && report.music.paused === false && report.steps.battleMusicDucks),
   graphicsVisible: !!(report.graphicsPass && report.graphicsPass.painted > 0 && report.graphicsPass.failedImages.length === 0),
   battleCompleted: report.steps.battleCompleted === true,
+  moriohInteractions: report.steps.moriohInteractions === true,
   stateValid: !!(report.battle && report.battle.valid),
   noConsoleErrors: consoleErrors.length === 0 && exceptions.length === 0
 };

@@ -323,7 +323,7 @@ window.RiftFront = (() => {
 
   play.addEventListener('click', enterGame);
   if (demoOnly) {
-    play.textContent = 'Тренировка DIO';
+    play.textContent = location.hash === '#morioh-training' ? 'Полигон Морио' : 'Тренировка ' + DATA[demoFighter].name;
     $('frontNew').hidden = true;
   }
   $('frontNew').addEventListener('click', () => ask('Начать новую игру?',
