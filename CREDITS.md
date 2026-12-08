@@ -85,6 +85,10 @@ Sprite downloads failed (DNS / download access). No unverified remote URL is use
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
   [Track details](https://remote.incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100382).
   The original MP3 was re-encoded as Ogg Vorbis for offline delivery.
+- **Peaceful Desolation** by Kevin MacLeod (incompetech.com), licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  [Track details](https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1200017).
+  The original MP3 was re-encoded as Ogg Vorbis for offline delivery.
 - **click_001** and **confirmation_001** from Kenney's
   [Interface Sounds](https://kenney.nl/assets/interface-sounds), CC0 1.0.
 - The local entry can use the existing Godot Morioh street, click and confirm

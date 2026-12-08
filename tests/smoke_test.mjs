@@ -5,7 +5,7 @@
 // A fresh temporary browser profile is used, so real game saves are never touched.
 // PowerShell: $env:RIFT_AUDIO_SIGNAL='1'; node tests/smoke_test.mjs index.local.html
 // Opt-in PCM capture measures actual tab output, including native file audio.
-// Public fallback is intentionally silent; private originals must produce nonzero PCM.
+// Both soundtracks are audible. Legacy effects still require their local originals.
 import { writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve, dirname } from 'node:path';
@@ -202,6 +202,13 @@ report.steps.menuAppeared = await evalJs(`!document.getElementById("mainMenu").h
   document.getElementById("boot").hidden && document.getElementById("bootBar").position === 1 &&
   document.getElementById("gameShell").inert && RiftMedia.music.paused`);
 const menuPlayer = 'testAudio.find(a => a.loop && a !== RiftMedia.music)';
+await evalJs(`(() => {
+  const tracks = [${menuPlayer}, RiftMedia.music];
+  window.musicOverlap = false;
+  for (const track of tracks) track.addEventListener('play', () => {
+    if (tracks.every(audio => !audio.paused)) window.musicOverlap = true;
+  });
+})()`);
 report.steps.menuAudioInitiallyPaused = await evalJs(menuPlayer + '.paused');
 await key('ArrowDown');
 report.steps.keyboard = await evalJs("document.activeElement.id === 'frontNew'");
@@ -247,6 +254,8 @@ if (report.steps.hasStarterButton) {
   if (report.steps.hasStartButton) {
     await evalJs('speed = 4; render()');
     await evalJs('document.querySelector("[data-action=\\"start\\"]").click()');
+    await waitFor('B && !RiftMedia.music.paused && RiftMedia.music.volume > 0 && RiftMedia.music.volume < S.settings.musicVolume * .7', 3000, 'music ducks during battle');
+    report.steps.battleMusicDucks = true;
     await waitFor('!B && S.wins + S.loss > 0', 40000, 'battle finish');
     report.battle = await evalJs('({wins: S.wins, loss: S.loss, valid: valid(S), units: S.units.length, team: S.team.length})');
     report.steps.battleCompleted = true;
@@ -273,13 +282,16 @@ if (process.env.RIFT_AUDIO_SIGNAL) {
       return {peak,rms:Math.sqrt(sum/count)};
     }
     S.settings.sound=true;S.settings.music=true;S.settings.volume=.55;S.settings.musicVolume=.22;
-    RiftMedia.music.volume=.22;RiftMedia.music.currentTime=8;await RiftMedia.music.play();
+    RiftMedia.music.currentTime=8;
+    page='inventory';render();
+    await new Promise(r=>setTimeout(r,350));
+    const inventory=await sample(500);
     page='settings';render();
     const music=await sample(1500);
     const musicControl=document.getElementById('musicVolume');musicControl.value=0;musicControl.dispatchEvent(new Event('input'));
-    await new Promise(r=>setTimeout(r,400));const musicZero=await sample(400);
+    await new Promise(r=>setTimeout(r,800));const musicZero=await sample(400);
     musicControl.value=22;musicControl.dispatchEvent(new Event('input'));const musicRestored=await sample();
-    document.getElementById('musicOn').click();await new Promise(r=>setTimeout(r,400));
+    document.getElementById('musicOn').click();await new Promise(r=>setTimeout(r,800));
     const silence=await sample(300);
     RiftMedia.sound('click',{gain:1,loop:true});const ui=await sample();
     page='settings';render();document.querySelector('[data-action="setting:sound"]').click();await new Promise(r=>setTimeout(r,600));
@@ -288,17 +300,22 @@ if (process.env.RIFT_AUDIO_SIGNAL) {
     const volumeControl=document.getElementById('mediaVolume');volumeControl.value=0;volumeControl.dispatchEvent(new Event('input'));await new Promise(r=>setTimeout(r,400));const volumeZero=await sample(400);
     volumeControl.value=55;volumeControl.dispatchEvent(new Event('input'));const volumeRestored=await sample();
     document.querySelector('[data-action="setting:sound"]').click();
-    const nonSilent = !GOLDEN_MEDIA.music.includes('silence.wav') && !GOLDEN_MEDIA.music.startsWith('data:audio/wav') && !GOLDEN_MEDIA.music.startsWith('data:audio/x-wav');
-    const ok=nonSilent ? music.peak>0.0001&&musicRestored.peak>0.0001&&musicZero.peak<0.0001&&ui.peak>0.0001&&battle.peak>0.0001&&volumeRestored.peak>0.0001&&muted.peak<0.0001&&volumeZero.peak<0.0001 : music.peak<0.0001&&ui.peak<0.0001&&battle.peak<0.0001;
+    const clickSrc=RIFT_PACK.audio.click.src;
+    const nonSilentEffects=!clickSrc.includes('silence.wav')&&!clickSrc.startsWith('data:audio/wav')&&!clickSrc.startsWith('data:audio/x-wav');
+    const musicOk=[music,musicRestored,inventory].every(m=>m.peak>0.0001)&&musicZero.peak<0.0001&&silence.peak<0.0001;
+    const effectsOk=[ui,battle,volumeRestored].every(m=>nonSilentEffects ? m.peak>0.0001 : m.peak<0.0001)&&muted.peak<0.0001&&volumeZero.peak<0.0001;
+    S.settings.sound=true;S.settings.music=true;RiftFront.syncMusic();
     __capture.getTracks().forEach(t=>t.stop());await ctx.close();
-    return {music,musicZero,musicRestored,silence,ui,battle,muted,volumeZero,volumeRestored,nonSilent,ok};
+    return {inventory,music,musicZero,musicRestored,silence,ui,battle,muted,volumeZero,volumeRestored,nonSilentEffects,ok:musicOk&&effectsOk};
   })()`);
   console.log('PCM SIGNAL', JSON.stringify(report.audioSignal));
 }
 
 // Navigation and save regression in the test profile after the original battle checks.
 await click('#frontReturn');
+await waitFor('RiftMedia.music.paused && !' + menuPlayer + '.paused', 5000, 'return to menu music');
 report.steps.menuReturn = await evalJs("!RiftFront.playing && !document.getElementById('mainMenu').hidden && RiftMedia.music.paused");
+report.steps.noMusicOverlap = await evalJs('window.musicOverlap === false');
 await click('#frontNew');
 await key('Escape');
 report.steps.keepSave = await evalJs("valid(S) && valid(JSON.parse(localStorage.getItem(KEY))) && !RiftFront.playing");
@@ -316,9 +333,9 @@ report.pass = {
   winSoundDisabled: report.winSoundDisabled === true,
   documentLoaded: report.steps.documentLoaded === true,
   bootComplete: report.steps.bootComplete === true,
-  menuAndSave: ['hiddenBoot','menuAppeared','keyboard','confirmBeforeStart','options','menuAudioInitiallyPaused','menuAudioStarted','menuAudioStopped','menuReturn','keepSave','exit','reset'].every(key => report.steps[key] === true),
+  menuAndSave: ['hiddenBoot','menuAppeared','keyboard','confirmBeforeStart','options','menuAudioInitiallyPaused','menuAudioStarted','menuAudioStopped','menuReturn','noMusicOverlap','keepSave','exit','reset'].every(key => report.steps[key] === true),
   mediaLoaded: !!(report.media && report.media.images > 0 && report.media.sounds > 0 && report.media.failed.length === 0),
-  musicPlaying: !!(report.music && report.music.paused === false),
+  musicPlaying: !!(report.music && report.music.paused === false && report.steps.battleMusicDucks),
   graphicsVisible: !!(report.graphicsPass && report.graphicsPass.painted > 0 && report.graphicsPass.failedImages.length === 0),
   battleCompleted: report.steps.battleCompleted === true,
   stateValid: !!(report.battle && report.battle.valid),

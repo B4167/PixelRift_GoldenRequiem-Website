@@ -25,9 +25,12 @@ window.RiftFront = (() => {
   try { localPreferences = JSON.parse(localStorage.getItem(preferenceKey)) || {}; } catch {}
   let playing = false;
   let confirmAction;
-  let menuAudioUnlocked = false;
+  let musicUnlocked = false;
   let musicFrame;
   let musicRevision = 0;
+  let activeMusic;
+  let requestedMusic;
+  let requestedVolume;
   let cueFrame;
   let activeCue;
   let cueRevision = 0;
@@ -39,46 +42,83 @@ window.RiftFront = (() => {
     return audio;
   }
 
-  function updateMenuMusic(immediate = false) {
+  function syncMusic() {
+    const { sound, music, musicVolume } = preferences();
+    const level = Math.min(1, Math.max(0, Number(musicVolume) || 0));
+    const volume = playing && page === 'battle' && B ? level * .45 : level;
+    const next = musicUnlocked && sound && music !== false && volume > 0 && !document.hidden
+      ? playing ? RiftMedia.music : root.dataset.screen === 'menu' ? menuMusic : null
+      : null;
+    const target = next ? volume : 0;
+    if (next === requestedMusic && target === requestedVolume && !document.hidden) return;
+    requestedMusic = next;
+    requestedVolume = target;
     const revision = ++musicRevision;
     cancelAnimationFrame(musicFrame);
-    const { sound, music, musicVolume } = preferences();
-    const atMenu = root.dataset.screen === 'menu';
-    const target = menuAudioUnlocked && atMenu && sound && music !== false && !document.hidden
-      ? Math.min(1, Math.max(0, Number(musicVolume) || 0))
-      : 0;
-    if (document.hidden || (target === 0 && (immediate || menuMusic.paused))) {
-      menuMusic.pause();
-      menuMusic.volume = 0;
+
+    if (document.hidden) {
+      if (activeMusic) stopMusic(activeMusic);
       return;
     }
 
-    const from = menuMusic.volume;
-    let started;
-    const duration = target > from ? 850 : 240;
-    function fade(now) {
-      started ??= now;
-      const progress = Math.min(1, (now - started) / duration);
-      menuMusic.volume = from + (target - from) * progress;
-      if (progress < 1) musicFrame = requestAnimationFrame(fade);
-      else if (target === 0) menuMusic.pause();
+    function fade(track, to, duration, done) {
+      const from = track.volume;
+      if (from === to || track.paused) {
+        done?.();
+        return;
+      }
+      const start = performance.now();
+      function frame(now) {
+        const progress = Math.max(0, Math.min(1, (now - start) / duration));
+        track.volume = from + (to - from) * progress;
+        if (progress < 1) musicFrame = requestAnimationFrame(frame);
+        else done?.();
+      }
+      musicFrame = requestAnimationFrame(frame);
     }
-    if (target > 0) {
-      menuMusic.play().then(() => {
-        if (revision === musicRevision) musicFrame = requestAnimationFrame(fade);
-      }).catch(() => {});
-    } else {
-      musicFrame = requestAnimationFrame(fade);
+    function startNext() {
+      if (!next) return;
+      if (activeMusic === next && !next.paused && next.readyState >= 2) {
+        fade(next, target, 220);
+        return;
+      }
+      activeMusic = next;
+      next.volume = 0;
+      next.play().then(() => {
+        if (revision === musicRevision) fade(next, target, 700);
+      }).catch(error => {
+        if (revision === musicRevision) {
+          stopMusic(next);
+          const id = next === menuMusic ? 'music.menu' : 'music.main';
+          const fallback = new URL(RiftAssets.entries[id].file, document.baseURI).href;
+          if (RiftAssets.local.includes(id) && next.src !== fallback && error.name !== 'NotAllowedError') {
+            next.src = fallback;
+            requestedMusic = undefined;
+            syncMusic();
+          } else if (error.name === 'NotAllowedError') requestedMusic = undefined;
+        }
+      });
     }
+    const outgoing = activeMusic;
+    if (outgoing && outgoing !== next) {
+      fade(outgoing, 0, 240, () => {
+        stopMusic(outgoing);
+        startNext();
+      });
+    } else startNext();
+  }
+
+  function stopMusic(track) {
+    track.pause();
+    track.volume = 0;
+    activeMusic = null;
   }
 
   function unlockMenuAudio(event) {
     if (!event.isTrusted || root.dataset.screen !== 'menu') return;
     if (event.type === 'keydown' && !['Enter', ' ', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Tab'].includes(event.key)) return;
-    if (!menuAudioUnlocked || menuMusic.paused) {
-      menuAudioUnlocked = true;
-      updateMenuMusic();
-    }
+    musicUnlocked = true;
+    syncMusic();
   }
 
   function playMenuCue(event) {
@@ -140,12 +180,13 @@ window.RiftFront = (() => {
     menu.hidden = screen !== 'menu';
     $('frontEnded').hidden = screen !== 'ended';
     updateMotion();
-    updateMenuMusic(screen === 'ended');
+    syncMusic();
     if (screen === 'menu') play.focus({ preventScroll: true });
     if (screen === 'ended') $('frontResume').focus();
   }
 
   function enterGame() {
+    musicUnlocked = true;
     show('game');
     RiftMedia.setSessionActive(true);
     window.scrollTo(0, 0);
@@ -210,7 +251,6 @@ window.RiftFront = (() => {
     }
     updateMotion();
     RiftMedia.applyPreferences();
-    updateMenuMusic();
   }
 
   function renderProgress({ completed, total }) {
@@ -245,7 +285,7 @@ window.RiftFront = (() => {
   root.addEventListener('click', playMenuCue, true);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopMenuCue();
-    updateMenuMusic();
+    syncMusic();
   });
   menu.querySelector('.front-nav').addEventListener('keydown', event => {
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
@@ -315,5 +355,5 @@ window.RiftFront = (() => {
     $('bootStatus').textContent = 'Загрузка прервана. Переоткройте index.html.';
   });
 
-  return { preferences, get playing() { return playing; } };
+  return { preferences, syncMusic, get playing() { return playing; } };
 })();

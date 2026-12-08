@@ -6329,13 +6329,17 @@ const RIFT_ASSETS = {
     "music.main": {
       "group": "music",
       "key": "main",
-      "file": "assets/placeholders/silence.wav",
+      "file": "assets/music/music-main.ogg",
       "localFile": "assets/private/music/main.mp3",
       "localSha256": "317badda3e8691793adbc1c31915629ee15631fee511ee271b6ef6433562bcf3",
-      "mime": "audio/mpeg",
-      "source": "Walk Like an Egyptian-The Bangles.m4a",
-      "author": "The Bangles",
-      "license": "UNVERIFIED — local only"
+      "mime": "audio/ogg",
+      "source": "https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1200017",
+      "author": "Kevin MacLeod",
+      "license": "CC-BY-4.0",
+      "localSource": "Walk Like an Egyptian-The Bangles.m4a",
+      "localAuthor": "The Bangles",
+      "localLicense": "UNVERIFIED — local only",
+      "sha256": "9a4b2256552128c8b35297ab4e817a6c423efb849a82ca396075d696f33a3d23"
     },
     "character.dio-sheet": {
       "group": "dio",

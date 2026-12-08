@@ -124,8 +124,6 @@ def add(manifest, args):
         entry.setdefault("file", "assets/placeholders/silence.wav" if args.category in {"audio", "music"} else "assets/backgrounds/morioh.png")
     else:
         entry.update(file=relative, sha256=digest)
-        for key in ("localFile", "localSha256", "localSource", "localAuthor", "localLicense"):
-            entry.pop(key, None)
     entries[args.id] = entry
     write_manifest(manifest)
     if args.private:
