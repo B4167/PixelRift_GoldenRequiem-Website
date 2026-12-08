@@ -3,28 +3,76 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pixel Rift — Golden Requiem</title>
-  <meta name="theme-color" content="#110f1f">
+  <title>Pixel Anime Auto Battler</title>
+  <meta name="theme-color" content="#111c21">
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles/style.css"><link rel="stylesheet" href="styles/resonance.css"><link rel="stylesheet" href="styles/golden.css">
+  <link rel="stylesheet" href="styles/front.css">
+  <link rel="stylesheet" href="styles/session.css">
 </head>
 <body>
-  <div id="boot" class="boot-screen" aria-live="polite">
-    <div class="boot-backdrop"></div>
-    <div class="boot-card">
-      <div class="boot-logo">
-        <span class="boot-eyebrow">GOLDEN REQUIEM / MORIOH EDITION</span>
-        <h1>PIXEL <span>RIFT</span></h1>
-        <p>Golden Requiem · коллекция, автобой, слияния, рейды</p>
+  <div id="front" class="front" data-screen="loading">
+    <div id="frontArt" class="front-art" aria-hidden="true"></div>
+    <div class="front-shade" aria-hidden="true"></div>
+    <div id="boot" class="front-load" aria-labelledby="bootHeading">
+      <div class="front-loader-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h1 id="bootHeading">PIXEL ANIME <span>AUTO BATTLER</span></h1>
+      <progress id="bootBar" max="1" value="0" aria-label="Загрузка ресурсов"></progress>
+      <div class="front-load-caption">
+        <span id="bootStatus" role="status">Подготовка игры</span>
+        <span id="bootPercent" aria-hidden="true">0%</span>
       </div>
-      <div class="boot-progress">
-        <i id="bootBar"></i>
-      </div>
-      <div class="boot-status" id="bootStatus">Подготовка арены Морио...</div>
-      <div class="boot-tips" id="bootTip">Совет: у активной команды и избранных юнитов защита от автослияния.</div>
-      <button id="bootStart" class="primary hidden" disabled>Войти в игру</button>
+      <noscript>Для запуска игры включите JavaScript.</noscript>
     </div>
+
+    <section id="mainMenu" class="front-menu" aria-label="Главное меню" hidden>
+      <h1>PIXEL ANIME <span>AUTO BATTLER</span></h1>
+      <nav class="front-nav" aria-label="Действия">
+        <button id="bootStart" type="button" disabled>Играть</button>
+        <button id="frontNew" type="button">Новая игра</button>
+        <button id="frontOptions" type="button">Настройки</button>
+        <button id="frontAbout" type="button">Об игре</button>
+        <button id="frontExit" type="button">Выход</button>
+      </nav>
+    </section>
+
+    <section id="frontEnded" class="front-menu front-ended" aria-labelledby="frontEndedTitle" hidden>
+      <h1 id="frontEndedTitle">Сессия завершена</h1>
+      <p>Теперь можно закрыть вкладку.</p>
+      <button id="frontResume" class="front-button" type="button">В главное меню</button>
+    </section>
+
+    <dialog id="frontSettings" class="front-dialog" aria-labelledby="frontSettingsTitle">
+      <div class="front-dialog-title"><h2 id="frontSettingsTitle">Настройки</h2><button class="front-close" type="button" data-front-close aria-label="Закрыть">×</button></div>
+      <fieldset>
+        <legend>Звук</legend>
+        <label class="front-check">Звук игры <input type="checkbox" name="sound"></label>
+        <label class="front-range">Громкость эффектов <output for="frontVolume"></output><input id="frontVolume" name="volume" type="range" min="0" max="100"></label>
+        <label class="front-check">Музыка <input type="checkbox" name="music"></label>
+        <label class="front-range">Громкость музыки <output for="frontMusicVolume"></output><input id="frontMusicVolume" name="musicVolume" type="range" min="0" max="100"></label>
+        <label class="front-check">Звуки окружения <input type="checkbox" name="ambient"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Изображение</legend>
+        <label class="front-check">Уменьшить анимацию <input type="checkbox" name="quiet"></label>
+        <label class="front-check">Качество эффектов <select name="fx"><option value="high">Высокое</option><option value="low">Низкое</option></select></label>
+        <button id="frontFullscreen" class="front-button front-fullscreen" type="button">На весь экран</button>
+        <p id="frontSettingsStatus" class="front-status" role="status" hidden></p>
+      </fieldset>
+      <div class="front-dialog-actions"><button class="front-button front-primary" type="button" data-front-close>Готово</button></div>
+    </dialog>
+
+    <dialog id="frontPrompt" class="front-dialog front-prompt" aria-labelledby="frontPromptTitle" aria-describedby="frontPromptText">
+      <div class="front-dialog-title"><h2 id="frontPromptTitle"></h2></div>
+      <p id="frontPromptText"></p>
+      <div class="front-dialog-actions">
+        <button class="front-button" id="frontPromptClose" type="button" data-front-close>Назад</button>
+        <button class="front-button front-primary" id="frontPromptAccept" type="button"></button>
+      </div>
+    </dialog>
   </div>
 
+  <div id="gameShell" inert>
   <div class="page-decor decor-a"></div>
   <div class="page-decor decor-b"></div>
 
@@ -33,15 +81,15 @@
       <b>PIXEL<span> RIFT</span></b>
       <small>CLASSIC AUTO BATTLER · GOLDEN REQUIEM</small>
     </div>
-    <div id="hud"></div>
+    <div class="session-controls"><div id="hud"></div><button id="frontReturn" type="button">Главное меню</button></div>
   </header>
 
   <main>
     <aside>
       <div class="eyebrow">РАЗЛОМЫ / МИРЫ</div>
-      <div id="worlds"></div>
+      <div id="worlds" role="group" aria-label="Выбор мира"></div>
       <div class="eyebrow">МЕНЮ</div>
-      <nav id="nav"></nav>
+      <nav id="nav" aria-label="Разделы игры"></nav>
       <p class="muted">Одиночная игра · офлайн<br>v1.3 / Golden Requiem</p>
     </aside>
 
@@ -53,12 +101,13 @@
       <div class="eyebrow">ТВОЙ ОТРЯД</div>
       <div id="squad"></div>
       <div class="eyebrow">ПОЛЕВОЙ ЖУРНАЛ</div>
-      <div id="log" aria-live="polite"></div>
+      <div id="log" role="log" aria-label="Полевой журнал"></div>
     </aside>
   </main>
 
-  <dialog id="modal"></dialog>
+  <dialog id="modal" aria-labelledby="modalHeading"></dialog>
   <div id="toast" role="status"></div>
+  </div>
 
   <script src="assets/manifest.js"></script>
   <!-- LOCAL_ASSETS: optional registry is inserted here by tools/assets.py local. -->
@@ -72,5 +121,6 @@
   <script src="src/legacy/canon.js"></script>
   <script src="src/legacy/golden-art.js"></script>
   <script src="src/legacy/resonance.js"></script>
+  <script src="src/front.js"></script>
 </body>
 </html>

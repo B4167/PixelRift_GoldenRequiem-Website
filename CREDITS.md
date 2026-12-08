@@ -76,3 +76,20 @@ as such. No claim is made that private use changes ownership of source assets.
 - https://www.spriters-resource.com/arcade/jojosbizarreadventure/asset/81349/ — Jotaro arcade sheet.
 
 Sprite downloads failed (DNS / download access). No unverified remote URL is used at runtime. The battle rules are original game adaptations, not copied from the wiki or another game.
+
+## Browser front end
+
+- **Audex Regular** by GGBotNet, [SIL OFL 1.1](licenses/Audex_OFL.txt). The
+  unmodified WOFF2 is from the [Audex package](https://ggbot.itch.io/audex-font).
+- **Cherry Blossom** by Kevin MacLeod (incompetech.com), licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  [Track details](https://remote.incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100382).
+  The original MP3 was re-encoded as Ogg Vorbis for offline delivery.
+- **Peaceful Desolation** by Kevin MacLeod (incompetech.com), licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  [Track details](https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1200017).
+  The original MP3 was re-encoded as Ogg Vorbis for offline delivery.
+- **click_001** and **confirmation_001** from Kenney's
+  [Interface Sounds](https://kenney.nl/assets/interface-sounds), CC0 1.0.
+- The local entry can use the existing Godot Morioh street, click and confirm
+  originals. Those files live in the ignored local asset folder.

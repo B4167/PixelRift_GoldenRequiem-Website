@@ -25,7 +25,7 @@
     yourTeam:'\u0422\u0412\u041e\u042f \u041a\u041e\u041c\u0410\u041d\u0414\u0410', enemy:'\u041f\u0420\u041e\u0422\u0418\u0412\u041d\u0418\u041a'
   };
   const music=new Audio(GOLDEN_MEDIA.music);music.loop=true;music.preload='none';let musicAllowed=false;
-  function syncMusic(){const opt=options();music.volume=clamp(Number(opt.musicVolume??.22),0,1)*(page==='battle'&&B?0.45:1);if(musicAllowed&&opt.sound&&opt.music!==false&&!document.hidden)music.play().catch(()=>{});else music.pause();}
+  function syncMusic(){window.RiftFront?.syncMusic();}
   const images=new Map(),buffers=new Map(),failed=[];
   const stats={images:0,sounds:0,played:0,fx:0,maxVoices:0};
   let ctxAudio=null,master=null,unlocked=false,ambientVoice=null,visualSeed=97;
@@ -34,21 +34,34 @@
   const jobs=new Set();
   let fxObjects=[],localFX=[],surface=null,surfaceArena=null,frameLast=0,ambAt=0;
   function rnd(){visualSeed=(Math.imul(1664525,visualSeed)+1013904223)|0;return (visualSeed>>>0)/4294967296;}
-  function options(){return S?.settings||{sound:true,quiet:matchMedia('(prefers-reduced-motion: reduce)').matches};}
+  function options(){return S?.settings||window.RiftFront?.preferences()||{sound:true,quiet:matchMedia('(prefers-reduced-motion: reduce)').matches};}
   function vol(){return clamp(Number(options().volume??.55),0,1);}
   function lite(){return options().quiet||options().fx==='low';}
   function wait(fn,ms){const id=setTimeout(()=>{jobs.delete(id);fn();},ms);jobs.add(id);return id;}
   function clearJobs(){for(const id of jobs)clearTimeout(id);jobs.clear();queueRunning=false;epoch++;}
   function bytes(uri){return Uint8Array.from(atob(uri.split(',')[1]),c=>c.charCodeAt(0)).buffer;}
-  // file:// cannot fetch binary audio. HTMLAudioElement loads files without a server.
+  // Chromium defers native media preload in hidden windows. Register file-backed
+  // voices immediately and let the native player load them when they are used.
   const audioFiles=new Map();
   function loadAudioFile(src){
-    if(!audioFiles.has(src))audioFiles.set(src,new Promise((ok,no)=>{
-      const audio=new Audio();audio.preload='auto';
-      audio.oncanplaythrough=()=>{audio.oncanplaythrough=null;audio.onerror=null;ok(audio);};
-      audio.onerror=()=>no(Error('audio decode'));audio.src=src;audio.load();
-    }));
+    if(!audioFiles.has(src)){
+      const audio=new Audio();audio.preload='none';audio.src=src;
+      audioFiles.set(src,audio);
+    }
     return audioFiles.get(src);
+  }
+  function applyPreferences(){
+    if(!options().sound)hush();
+    if(master)master.gain.setTargetAtTime(vol(),ctxAudio.currentTime,.02);
+    for(const voice of voices)if(voice.player)voice.player.volume=voice.gain*vol();
+    syncMusic();
+    ambient();
+  }
+  function setSessionActive(active){
+    musicAllowed=active;
+    if(active)unlock().then(()=>{if(musicAllowed){sound('notice',{gain:.45});ambient();}});
+    else hush();
+    syncMusic();
   }
   function audioInit(){
     if(ctxAudio)return ctxAudio;
@@ -60,7 +73,7 @@
   }
   function hush(){for(const v of voices){try{v.stop();}catch{}}voices.clear();ambientVoice=null;}
   function sound(key,{gain=.6,rate=1,pan=0,loop=false,bypass=false}={}){
-    if((!options().sound&&!bypass)||!unlocked||!ctxAudio||document.hidden)return null;
+    if(!musicAllowed||(!options().sound&&!bypass)||!unlocked||!ctxAudio||document.hidden)return null;
     if(!buffers.has(key))return null;
     const now=performance.now();if(!loop&&now-(recent.get(key)||0)<45)return null;recent.set(key,now);
     if(voices.size>=10)return null;
@@ -83,24 +96,31 @@
     node.start();stats.played++;return node;
   }
   function ambient(){
-    const should=unlocked&&options().sound&&options().ambient===true&&page==='battle'&&!document.hidden;
+    const should=musicAllowed&&unlocked&&options().sound&&options().ambient===true&&page==='battle'&&!document.hidden;
     if(!should&&ambientVoice){try{ambientVoice.stop();}catch{}ambientVoice=null;}
     if(should&&!ambientVoice)ambientVoice=sound('wind',{gain:.12,loop:true});
   }
   function loadImage(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('image decode'));i.src=src;});}
+  const loadProgress={completed:0,total:0};
   async function preload(){
-    const tasks=[];const total=Object.keys(RIFT_PACK.vfx).length+Object.keys(RIFT_PACK.audio).length+Object.keys(RIFT_PACK.environment).length+Object.keys(GOLDEN_MEDIA.images).length;let completed=0;
-    function step(){completed++;if($('bootBar'))$('bootBar').style.width=100*completed/total+'%';if($('bootStatus'))$('bootStatus').textContent=RU.loading+' '+completed+' / '+total;}
+    const tasks=[];
+    loadProgress.total=Object.keys(RIFT_PACK.vfx).length+Object.keys(RIFT_PACK.audio).length+Object.keys(RIFT_PACK.environment).length+Object.keys(GOLDEN_MEDIA.images).length;
+    function step(){
+      loadProgress.completed++;
+      document.dispatchEvent(new CustomEvent('rift:load-progress',{detail:{...loadProgress}}));
+    }
     for(const [k,v]of Object.entries(RIFT_PACK.vfx))tasks.push(loadImage(v.src).then(i=>{images.set(k,i);stats.images++;}).catch(()=>failed.push(k)).finally(step));
     for(const [k,v]of Object.entries(RIFT_PACK.environment))tasks.push(loadImage(v).then(i=>{images.set('env:'+k,i);stats.images++;}).catch(()=>failed.push(k)).finally(step));
     for(const [k,v]of Object.entries(GOLDEN_MEDIA.images))tasks.push(loadImage(v).then(i=>{images.set('gold:'+k,i);stats.images++;}).catch(()=>failed.push('gold:'+k)).finally(step));
     const c=audioInit();
-    for(const [k,v]of Object.entries(RIFT_PACK.audio))tasks.push((v.src.startsWith('data:')?(c?c.decodeAudioData(bytes(v.src)):Promise.reject()):loadAudioFile(v.src)).then(b=>{buffers.set(k,b);stats.sounds++;}).catch(()=>failed.push('audio:'+k)).finally(step));
+    for(const [k,v]of Object.entries(RIFT_PACK.audio)){
+      if(v.src.startsWith('data:')){
+        tasks.push((c?c.decodeAudioData(bytes(v.src)):Promise.reject()).then(b=>{buffers.set(k,b);stats.sounds++;}).catch(()=>failed.push('audio:'+k)).finally(step));
+      }else{
+        buffers.set(k,loadAudioFile(v.src));stats.sounds++;step();
+      }
+    }
     await Promise.all(tasks);
-    const button=$('bootStart');if(button){button.disabled=false;button.classList.remove('hidden');button.textContent=RU.enter;}
-    if($('bootStatus'))$('bootStatus').textContent=RU.ready+' / '+Object.keys(RIFT_PACK.vfx).length+' VFX / '+Object.keys(RIFT_PACK.audio).length+' SFX';
-    if($('bootTip'))$('bootTip').textContent=failed.length?'Fallback: '+failed.join(', '):RU.single;
-    if(button)button.onclick=async()=>{await unlock();musicAllowed=true;$('boot')?.remove();sound('notice',{gain:.45});ambient();syncMusic();};
     return {images:images.size,sounds:buffers.size,failed};
   }
   // The atlas pivot and each individual frame duration come from PVFX manifests.
@@ -132,10 +152,9 @@
   }
   function frame(t){
     const dt=Math.min(80,Math.max(0,t-frameLast||16));frameLast=t;
-    if(!document.hidden){
+    if(!document.hidden&&window.RiftFront?.playing!==false){
       const c=getSurface();if(c){const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
         if(!lite()){
-          if(page==='battle'&&!B){drawEffect(g,{key:'dust',x:c.width*.52,y:c.height*.3,scale:2.5,age:t%RIFT_PACK.vfx.dust.duration,ttl:1});}
           if(page==='battle'&&currentScene()==='park')drawEffect(g,{key:'leaves',x:c.width*.2,y:c.height*.16,scale:2.6,age:t%RIFT_PACK.vfx.leaves.duration,ttl:1});
           if(B&&page==='battle')for(const u of [...B.a,...B.b]){if(u.hp<=0)continue;if(u.shield)loopFX('shield',u,1.35);if(u.bomb)loopFX('mark',u,1.3,800);if(u.skip)loopFX('stun',u,1.4);}
         }
@@ -414,7 +433,7 @@
     if(page==='battle'){render();if(drops.length)elementFX('reveal',document.querySelector('.reward-unit'),1.8);if(report.money>0)elementFX('gem',document.querySelector('.receipt-top'),1.3);}
     if(wasRun&&run&&$('modal').open)paint($('modal'));
   };
-  function currentScene(){if(page==='studio')return'training';const selected=options().arena||'auto';return selected==='auto'?(['bridge','bridge','bridge','parkAnime','parkAnime','rome','naples','coast','rome'][group]||'bridge'):selected;}
+  function currentScene(){if(page==='studio')return'training';const selected=options().arena||'auto';return selected==='auto'?(['morioh','morioh','morioh','parkAnime','parkAnime','rome','naples','coast','rome'][group]||'bridge'):selected;}
   const oldScene=scene;scene=function(){if(world!==0&&page!=='studio')return oldScene();const k=currentScene();return `<div class="res-scenery" data-scene="${k}" style="background-image:url('${GOLDEN_MEDIA.images[k]||RIFT_PACK.environment[k]||GOLDEN_MEDIA.images.bridge}')"></div><div class="scene-vignette"></div>`;};
   // Stable DOM nodes during a turn are essential: the effect surface is never replaced by refreshBattle.
   fighter=function(u){
@@ -424,7 +443,7 @@
   const originalRefresh=refreshBattle;refreshBattle=function(){originalRefresh();if(B)for(const u of [...B.a,...B.b]){const e=document.querySelector(`[data-fighter="${u.uid}"] .shield-value`);if(e)e.textContent=u.shield?RU.shield+' '+u.shield:'';const l=document.querySelector(`[data-fighter="${u.uid}"] .passive-label`);if(l){l.classList.toggle('proc',!!u.passiveCount);l.textContent=u.id==='mih'?`TIME ACCELERATION ${u.accel||0}/4`:CANON[u.id][0]+(u.passiveCount?' · '+u.passiveCount:'');}}};
   pages.push(['studio',RU.studio],['codex','Архив стендов']);
   function codexUI(){return `<div class="stack"><div class="codex-hero" style="background-image:linear-gradient(90deg,#181526e8,#18152640),url('${GOLDEN_MEDIA.images.stand}')"><div class="eyebrow">STAND ARCHIVE / 21 PROFILES</div><h1>Архив стендов</h1><p>Пассивка · способность · автоматическая ульта</p></div><div class="codex-grid">${Object.entries(CANON).map(([id,d])=>`<article class="codex-card"><div class="codex-head">${pic(mk(id),'mini')}<div><small>${STANDS[id]?.[0]||'Без стенда'}</small><h3>${DATA[id].name}</h3></div>${STANDS[id]?`<div class="codex-stand">${standArt(id)}</div>`:''}</div><b class="gold">${d[0]}</b><p>${d[1]}</p><b>${d[2]}</b><p>${d[3]}</p><b class="gold">${d[4]}</b><p>${d[6]}</p><button data-media="lab:${id}">Испытать в лаборатории</button></article>`).join('')}</div></div>`;}
-  function settingsUI(){return `<div class="panel stack media-panel"><h2>${RU.settings}</h2><label>${RU.volume} <output id="volumeOutput">${Math.round(vol()*100)}%</output><input id="mediaVolume" type="range" min="0" max="100" value="${Math.round(vol()*100)}"></label><div class="row"><label>${RU.quality} <select id="fxQuality"><option value="high" ${options().fx!=='low'?'selected':''}>${RU.high}</option><option value="low" ${options().fx==='low'?'selected':''}>${RU.low}</option></select></label><label><input id="ambienceSetting" type="checkbox" ${options().ambient?'checked':''}> ${RU.ambient}</label><button data-media="testsound">${RU.trySound}</button></div><div class="music-settings"><label><input id="musicOn" type="checkbox" ${options().music!==false?'checked':''}> Музыка · Walk Like an Egyptian</label><label>Громкость музыки <output id="musicOutput">${Math.round((options().musicVolume??.22)*100)}%</output><input id="musicVolume" type="range" min="0" max="100" value="${Math.round((options().musicVolume??.22)*100)}"></label></div><p class="muted">Музыка из твоего файла, работает офлайн. Во время боя тише. Звук включается после нажатия.</p><small>PVFX Foundry / 33 VFX / 42 SFX</small></div>`;}
+  function settingsUI(){return `<div class="panel stack media-panel"><h2>${RU.settings}</h2><label>${RU.volume} <output id="volumeOutput">${Math.round(vol()*100)}%</output><input id="mediaVolume" type="range" min="0" max="100" value="${Math.round(vol()*100)}"></label><div class="row"><label>${RU.quality} <select id="fxQuality"><option value="high" ${options().fx!=='low'?'selected':''}>${RU.high}</option><option value="low" ${options().fx==='low'?'selected':''}>${RU.low}</option></select></label><label><input id="ambienceSetting" type="checkbox" ${options().ambient?'checked':''}> ${RU.ambient}</label><button data-media="testsound">${RU.trySound}</button></div><div class="music-settings"><label><input id="musicOn" type="checkbox" ${options().music!==false?'checked':''}> Музыка игры</label><label>Громкость музыки <output id="musicOutput">${Math.round((options().musicVolume??.22)*100)}%</output><input id="musicVolume" type="range" min="0" max="100" value="${Math.round((options().musicVolume??.22)*100)}"></label></div><p class="muted">Музыка работает офлайн и тише во время боя.</p><small>PVFX Foundry / 33 VFX / 42 SFX</small></div>`;}
   function studioUI(){
     if(busy())return `<div class="panel"><h1>${RU.studio}</h1><p>${RU.pending}</p>${btn(RU.back,'page:battle')}</div>`;
     const a=combat(mk(demoId),'ally'),b=combat(mk(demoId==='jotaro'?'dio':'jotaro'),'enemy',4),ally=combat(mk('okuyasu'),'ally');a.uid='previewa';b.uid='previewb';ally.uid='previewc';ally.hp=Math.floor(ally.max*.3);a.hp=Math.floor(a.max*.6);a.charge=3;
@@ -440,9 +459,9 @@
     setHealth(a,Math.floor(a.max*.6));setHealth(b,b.max);setHealth(ally,Math.floor(ally.max*.3));let i=0;const step=()=>{if(serial!==previewSerial||page!=='studio'||i>=events.length)return;const d=play(events[i++]);setTimeout(step,Math.max(35,d));};step();
   }
   function attachControls(){
-    if($('musicOn'))$('musicOn').onchange=e=>{S.settings.music=e.target.checked;musicAllowed=true;syncMusic();save();};
+    if($('musicOn'))$('musicOn').onchange=e=>{S.settings.music=e.target.checked;syncMusic();save();};
     if($('musicVolume'))$('musicVolume').oninput=e=>{S.settings.musicVolume=+e.target.value/100;$('musicOutput').textContent=e.target.value+'%';syncMusic();save();};
-    if($('mediaVolume'))$('mediaVolume').oninput=e=>{S.settings.volume=+e.target.value/100;$('volumeOutput').textContent=e.target.value+'%';if(master)master.gain.setTargetAtTime(vol(),ctxAudio.currentTime,.02);for(const v of voices)if(v.player)v.player.volume=v.gain*vol();save();};
+    if($('mediaVolume'))$('mediaVolume').oninput=e=>{S.settings.volume=+e.target.value/100;$('volumeOutput').textContent=e.target.value+'%';applyPreferences();save();};
     if($('fxQuality'))$('fxQuality').onchange=e=>{S.settings.fx=e.target.value;save();};
     if($('ambienceSetting'))$('ambienceSetting').onchange=e=>{S.settings.ambient=e.target.checked;unlock().then(ambient);save();};
     if($('demoHero'))$('demoHero').onchange=e=>{previewSerial++;demoId=e.target.value;demoNext=performance.now()+500;render();};
@@ -453,11 +472,30 @@
   }
   const baseRender=render;
   render=function(){
+    const view=$('view');
+    const previousPage=view.dataset.page;
+    const nextPage=S?page:'starter';
+    const focused=document.activeElement?.closest('#nav button[data-action], #worlds button[data-action]')?.dataset.action;
     baseRender();
+    view.dataset.page=nextPage;
+    for(const button of document.querySelectorAll('#nav button.active, #worlds button.active')){
+      button.setAttribute('aria-current',button.closest('#nav')?'page':'true');
+    }
+    if(focused)document.querySelector(`#gameShell button[data-action="${CSS.escape(focused)}"]`)?.focus({preventScroll:true});
+    if(previousPage&&previousPage!==nextPage&&!options().quiet&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      view.getAnimations().forEach(animation=>animation.cancel());
+      view.animate([{opacity:.55},{opacity:1}],{duration:160,easing:'ease-out'});
+    }
     if(!S){$('view').classList.add('starter-view');const title=$('view').querySelector('.eyebrow');if(title)title.textContent='PIXEL RIFT / GOLDEN REQUIEM';return;}
     $('view').classList.remove('starter-view');
     const hdr=document.querySelector('.brand small');if(hdr)hdr.textContent='GOLDEN REQUIEM / CLASSIC AUTO BATTLER';
-    if(page==='studio')$('view').innerHTML=studioUI();if(page==='codex')$('view').innerHTML=codexUI();if(page==='dex')$('view').insertAdjacentHTML('afterbegin',`<div class="codex-hero" style="background-image:linear-gradient(90deg,#181526e8,#18152620),url('${GOLDEN_MEDIA.images.venice}')"><div class="eyebrow">GOLDEN WIND</div><h1>Коллекция разломов</h1></div>`);
+    if(page==='studio')view.innerHTML=studioUI();
+    if(page==='codex')view.innerHTML=codexUI();
+    if(page==='dex'){
+      const heading=view.querySelector('h1');
+      view.insertAdjacentHTML('afterbegin',`<div class="codex-hero" style="background-image:linear-gradient(90deg,#10212bea,#10212b25),url('${GOLDEN_MEDIA.images.venice}')"></div>`);
+      view.firstElementChild.append(heading);
+    }
     if(page==='settings')$('view').insertAdjacentHTML('beforeend',settingsUI());
     if(page==='battle'){
       const top=$('view').querySelector('.row.spread');if(top){const h=top.querySelector('h1');if(h)h.insertAdjacentHTML('afterend',`<p class="location-caption">${RU.single}</p>`);}
@@ -470,13 +508,17 @@
     paint();attachControls();getSurface();ambient();syncMusic();
   };
   const baseAction=action;
-  action=function(a){
+  action=function(a,confirmed=false){
     const beforeFusion=S?.fusions||0,wasSound=options().sound;
-    if(a==='reset'){clearJobs();hush();report=null;demoAuto=false;music.currentTime=0;}
+    if(a==='reset'){
+      if(busy()||(!confirmed&&!confirm('Удалить прогресс и начать сначала?')))return;
+      clearJobs();hush();report=null;demoAuto=false;music.currentTime=0;
+    }
     if(a.startsWith('page:')||a.startsWith('world:')||a.startsWith('group:')){fxObjects=[];surfaceArena=null;if(!a.endsWith('studio'))demoAuto=false;}
-    baseAction(a);
+    const starterPreferences=!S&&a.startsWith('starter:')?window.RiftFront?.preferences():null;
+    baseAction(a,a==='reset');
     if(a==='setting:sound'&&wasSound&&!options().sound)hush();
-    if(a==='starter:'+a.split(':')[1]&&S){S.settings.sound=true;S.settings.volume=.55;S.settings.ambient=false;S.settings.quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;save();render();}
+    if(a.startsWith('starter:')&&S&&starterPreferences){Object.assign(S.settings,starterPreferences);save();render();}
     if(S&&S.fusions>beforeFusion){elementFX('fusion',document.querySelector('.inventory-tools>.stack:nth-child(2)'),1.8);sound('fusion',{gain:.5});toast(RU.ready+' / '+(S.fusions-beforeFusion)+' fusion');}
     if(a==='setting:sound')unlock().then(ambient);if(a.startsWith('claim:'))sound('quest',{gain:.25});if(a.startsWith('group:'))sound('select',{gain:.25});syncMusic();
   };
@@ -491,10 +533,8 @@
     if(a.startsWith('demo:'))preview(a.split(':')[1]);
     if(a==='autodemo'){demoAuto=!demoAuto;demoNext=performance.now();render();}
   });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){music.pause();hush();ctxAudio?.suspend().catch(()=>{});}else if(unlocked){ctxAudio?.resume().then(ambient).catch(()=>{});syncMusic();}});
-  // Errors remain visible instead of trapping the player behind an endless loader.
-  window.addEventListener('error',()=>{const b=$('bootStart');if(b){b.classList.remove('hidden');b.disabled=false;}});
-  const bootBg=document.querySelector('.boot-backdrop');if(bootBg)bootBg.style.backgroundImage=`linear-gradient(90deg,#111020a0,#11102040),url('${GOLDEN_MEDIA.images.veniceLoop}')`;const logo=document.querySelector('.boot-logo h1');if(bootBg){let alt=false;const cycle=setInterval(()=>{if(!bootBg.isConnected){clearInterval(cycle);return;}alt=!alt;bootBg.style.backgroundImage=`linear-gradient(90deg,#111020a0,#11102040),url('${GOLDEN_MEDIA.images[alt?'oceanLoop':'veniceLoop']}')`;},7000);}if(logo)logo.insertAdjacentHTML('afterend',`<img class="golden-logo" src="${GOLDEN_MEDIA.images.logo}" alt="Golden Requiem">`);document.body.style.setProperty('--golden-bg',`url('${GOLDEN_MEDIA.images.naples}')`);
-  window.RiftMedia={music,stats,failed,ready:preload(),preview,sound,unlock,images,buffers,get activeEffects(){return fxObjects.length;},get activeVoices(){return voices.size;},get queueRunning(){return queueRunning;}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();ctxAudio?.suspend().catch(()=>{});}else if(unlocked){ctxAudio?.resume().then(ambient).catch(()=>{});}});
+  document.body.style.setProperty('--golden-bg',`url('${GOLDEN_MEDIA.images.naples}')`);
+  window.RiftMedia={music,stats,failed,ready:preload(),preview,sound,unlock,images,buffers,applyPreferences,setSessionActive,get loadProgress(){return {...loadProgress};},get activeEffects(){return fxObjects.length;},get activeVoices(){return voices.size;},get queueRunning(){return queueRunning;}};
   requestAnimationFrame(frame);render();
 })();

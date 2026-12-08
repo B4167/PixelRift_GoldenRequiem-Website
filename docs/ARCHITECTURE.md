@@ -9,16 +9,19 @@
 ```text
 1. src/legacy/data.js         справочники: варианты, множители, миры, данные, стартовые наборы
 2. src/legacy/game.js         ядро: состояние, сохранения, инвентарь, слияния, бой, отрисовка
-3. src/legacy/assets.js       DIO_SHEET (Base64-спрайт-лист DIO)
+3. src/legacy/assets.js       DIO_SHEET из реестра ресурсов
 4. src/legacy/stands.js       стенды, ультимейты, хореография атак
-5. src/legacy/asset-pack.js   RIFT_PACK (Base64: VFX-атласы, звуки, окружение)
-6. src/legacy/golden-media.js GOLDEN_MEDIA (Base64: изображения, музыка, эффекты)
+5. src/legacy/asset-pack.js   RIFT_PACK из реестра ресурсов
+6. src/legacy/golden-media.js GOLDEN_MEDIA из реестра ресурсов
 7. src/legacy/canon.js        CANON: профили JoJo (пассивка, навык, ультимейт)
 8. src/legacy/golden-art.js   HERO_LOOK, отрисовка бойцов и стендов
-9. src/legacy/resonance.js    IIFE: медиаплеер RiftMedia, сцены, экраны, оформление
+9. src/legacy/resonance.js    IIFE: RiftMedia, загрузка, сцены, боевые эффекты
+10. src/front.js             экран загрузки, главное меню, настройки и вход в сессию
 ```
 
-CSS: `styles/style.css` → `styles/resonance.css` → `styles/golden.css` (порядок тоже важен).
+Манифест и загрузчик ресурсов подключаются перед скриптами игры. Стили приложения подключаются в порядке `style.css` → `resonance.css` → `golden.css` → `front.css`.
+
+Загрузка открывает меню по готовности медиа. Меню до начала игры хранит параметры звука и изображения отдельно в `pixel-rift-front-preferences`. При выборе первого бойца параметры переходят в `S.settings`; для существующей игры меню читает и сохраняет именно их.
 
 ## Основные глобальные имена
 
@@ -29,10 +32,10 @@ CSS: `styles/style.css` → `styles/resonance.css` → `styles/golden.css` (по
 | `B` | `game.js` | текущий бой (стороны `a` и `b`, раунд) |
 | `page`, `world`, `group`, `speed` | `game.js` | навигация и скорость боя |
 | `mk`, `initial`, `valid`, `save`, `add`, `owned`, `combat`, `prepare`, `start`, `tick`, `finish`, `hit`, `skill`, `ultimate`, `act` | `game.js` | игровое ядро |
-| `DIO_SHEET` | `assets.js` | Base64-спрайт-лист DIO |
+| `DIO_SHEET` | `assets.js` | спрайт-лист DIO |
 | `STANDS`, `ULT` | `stands.js` | стенды и ультимейты |
-| `RIFT_PACK` | `asset-pack.js` | Base64-атласы VFX, звуки, окружение |
-| `GOLDEN_MEDIA` | `golden-media.js` | Base64-изображения и музыка |
+| `RIFT_PACK` | `asset-pack.js` | атласы VFX, звуки, окружение |
+| `GOLDEN_MEDIA` | `golden-media.js` | изображения и музыка |
 | `CANON` | `canon.js` | профили JoJo |
 | `HERO_LOOK` | `golden-art.js` | внешний вид бойцов |
 | `window.RiftMedia` | `resonance.js` | загрузка и воспроизведение медиа, звуки, музыка |
@@ -47,10 +50,6 @@ CSS: `styles/style.css` → `styles/resonance.css` → `styles/golden.css` (по
 
 ## Ресурсы
 
-`assets/` — исходные материалы версии 1.3: `vfx/` (33 атласа с `.manifest.json`),
-`audio/` (30 mp3), `environment/` (3 фона), `golden/` (пользовательские изображения и GIF),
-`manifest.json` (карта ресурсов).
-
 Во время обычной игры ресурсы читаются из `assets/` через `assets/manifest.js` и `assets/loader.js`; большие Base64-объекты больше не обязательны. `asset-pack.js`, `golden-media.js` и `assets.js` сохраняют прежние глобальные имена как совместимые обёртки. `assets/private/` подключается только через игнорируемый `index.local.html`. Отсутствующие приватные материалы используют fallback. `tools/bundle.py` создаёт Base64 только в игнорируемом `dist/`.
 
 ## Инструменты и тесты
@@ -63,17 +62,10 @@ CSS: `styles/style.css` → `styles/resonance.css` → `styles/golden.css` (по
 | `tests/smoke_test.mjs` | актуальный смоук-тест: Node.js + установленный Chrome через DevTools, без npm | изолированный профиль в `%TEMP%`, артефакты в `tests/artifacts/`; код возврата 0 при успехе |
 | `tests/golden_test.py` | архивный e2e-прогон в Playwright | требует Playwright и `/usr/bin/chromium` (Linux), на Windows не запускается как есть; пишет `test_*.png` и `TEST_REPORT.json` в корень |
 
-`tools/` и `tests/` оставлены как есть: они документируют происхождение ресурсов и логику
-проверок. Адаптация под Windows — отдельная задача.
-
 ## Размер и ограничения
 
-- `src/legacy/golden-media.js` ≈6,6 МБ, `src/legacy/asset-pack.js` ≈1,9 МБ — одна строка
-  с Base64. Читать целиком нельзя, только программно.
-- `game.js` и `resonance.js` — крупные файлы без модулей; разбиение на компоненты
-  запланировано отдельно, сейчас не выполняется.
-- Глобальные имена и порядок загрузки — фактическая архитектура. ES-модули сломают её.
-- Одиночная сборка ≈8,7 МБ: каждый запуск декодирует большой объём Base64.
+- `game.js` и `resonance.js` используют общие глобальные имена. Порядок их загрузки важен.
+- Автономная HTML-сборка встраивает CSS, JS и файлы из манифеста; в обычном запуске они читаются отдельно.
 
 ## Что сознательно не сделано
 

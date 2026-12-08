@@ -1,11 +1,11 @@
 // Pixel Rift — Windows smoke test.
 // Node.js + already installed Chrome via DevTools Protocol. No npm dependencies.
-// Usage:  node tests/smoke_test.mjs [index.html] [artifacts-dir] [port]
+// Usage:  node tests/smoke_test.mjs [index.html or http URL] [artifacts-dir] [port]
 // Defaults: index.html in project root, tests/artifacts/smoke, port 9333.
 // A fresh temporary browser profile is used, so real game saves are never touched.
 // PowerShell: $env:RIFT_AUDIO_SIGNAL='1'; node tests/smoke_test.mjs index.local.html
 // Opt-in PCM capture measures actual tab output, including native file audio.
-// Public fallback is intentionally silent; private originals must produce nonzero PCM.
+// Both soundtracks are audible. Legacy effects still require their local originals.
 import { writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve, dirname } from 'node:path';
@@ -14,9 +14,10 @@ import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const entry = resolve(process.argv[2] || projectRoot + '/index.html');
-if (!existsSync(entry)) { console.error('index.html not found:', entry); process.exit(2); }
-const url = pathToFileURL(entry).href;
+const entry = process.argv[2] || projectRoot + '/index.html';
+const isHttp = /^https?:\/\//i.test(entry);
+if (!isHttp && !existsSync(resolve(entry))) { console.error('index.html not found:', entry); process.exit(2); }
+const url = isHttp ? new URL(entry).href : pathToFileURL(resolve(entry)).href;
 const outDir = resolve(process.argv[3] || projectRoot + '/tests/artifacts/smoke');
 const port = Number(process.argv[4] || 9333);
 // A previous run may still hold the profile; retry briefly, then reuse the folder.
@@ -44,7 +45,6 @@ const child = spawn(chromePath, [
   '--user-data-dir=' + profileDir,
   '--no-first-run',
   '--no-default-browser-check',
-  '--autoplay-policy=no-user-gesture-required',
   '--window-size=1500,1000',
   'about:blank'
 ], { stdio: 'ignore' });
@@ -127,7 +127,7 @@ await send('Log.enable');
 await send('Network.enable');
 
 async function evalJs(expr) {
-  const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true, userGesture: true });
+  const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
   if (r.exceptionDetails) {
     const d = r.exceptionDetails;
     throw new Error('eval failed: ' + (d.exception && d.exception.description ? d.exception.description : d.text));
@@ -138,6 +138,21 @@ async function evalJs(expr) {
 async function shot(name) {
   const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
   writeFileSync(outDir + '/' + name + '.png', Buffer.from(r.data, 'base64'));
+}
+
+async function click(selector) {
+  const box = await evalJs(`(() => {
+    const rect = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();
+    return {x: rect.x + rect.width / 2, y: rect.y + rect.height / 2};
+  })()`);
+  await send('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', clickCount: 1, ...box});
+  await send('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', clickCount: 1, ...box});
+}
+
+async function key(key) {
+  const code = {ArrowDown: 40, Escape: 27, Enter: 13}[key];
+  await send('Input.dispatchKeyEvent', {type: key === 'Enter' ? 'keyDown' : 'rawKeyDown', key, code: key, windowsVirtualKeyCode: code, ...(key === 'Enter' ? {text: '\r'} : {})});
+  await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code: key, windowsVirtualKeyCode: code});
 }
 
 async function waitFor(expr, timeoutMs, label) {
@@ -151,9 +166,26 @@ async function waitFor(expr, timeoutMs, label) {
 
 const report = { url, steps: {}, consoleErrors, consoleWarnings, exceptions, failedRequests };
 
+await send('Emulation.setDeviceMetricsOverride', {width:1600,height:900,deviceScaleFactor:1,mobile:false});
+await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+  window.testAudio = [];
+  window.Audio = new Proxy(Audio, {
+    construct(target, args) {
+      const audio = Reflect.construct(target, args);
+      testAudio.push(audio);
+      return audio;
+    }
+  });
+` });
+const foreground = await send('Target.createTarget', {url:'about:blank'});
 await send('Page.navigate', { url });
 await waitFor('document.readyState === "complete"', 30000, 'document load');
 report.steps.documentLoaded = true;
+await waitFor('document.hidden && document.getElementById("bootBar").position === 1', 30000, 'background boot complete');
+report.steps.hiddenBoot = true;
+await send('Target.closeTarget', {targetId:foreground.targetId});
+await send('Page.bringToFront');
+await waitFor('!document.hidden', 5000, 'foreground');
 if (process.env.RIFT_AUDIO_SIGNAL) {
   report.capture = await send('Runtime.evaluate', {userGesture: true, awaitPromise: true, returnByValue: true, expression: "(async()=>{ try { window.__capture = await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,preferCurrentTab:true}); return __capture.getTracks().map(t=>({kind:t.kind,label:t.label})); } catch(e) { return String(e); } })()"});
   console.log('AUDIO CAPTURE', JSON.stringify(report.capture));
@@ -164,11 +196,37 @@ await waitFor('!!(window.RiftMedia && document.getElementById("bootStart") && !d
 report.steps.bootComplete = true;
 report.media = await evalJs('RiftMedia.ready');
 report.title = await evalJs('document.title');
-await shot('01-boot');
+await sleep(300);
+await shot('01-menu');
+report.steps.menuAppeared = await evalJs(`!document.getElementById("mainMenu").hidden &&
+  document.getElementById("boot").hidden && document.getElementById("bootBar").position === 1 &&
+  document.getElementById("gameShell").inert && RiftMedia.music.paused`);
+const menuPlayer = 'testAudio.find(a => a.loop && a !== RiftMedia.music)';
+await evalJs(`(() => {
+  const tracks = [${menuPlayer}, RiftMedia.music];
+  window.musicOverlap = false;
+  for (const track of tracks) track.addEventListener('play', () => {
+    if (tracks.every(audio => !audio.paused)) window.musicOverlap = true;
+  });
+})()`);
+report.steps.menuAudioInitiallyPaused = await evalJs(menuPlayer + '.paused');
+await key('ArrowDown');
+report.steps.keyboard = await evalJs("document.activeElement.id === 'frontNew'");
+await key('Enter');
+report.steps.confirmBeforeStart = await evalJs("document.getElementById('frontPrompt').open && !S");
+await key('Escape');
+await click('#frontOptions');
+await sleep(220);
+report.steps.options = await evalJs("document.getElementById('frontSettings').open");
+await waitFor(menuPlayer + '.currentTime > 0.1 && ' + menuPlayer + '.volume > 0', 6000, 'menu music after interaction');
+report.steps.menuAudioStarted = true;
+await shot('02-settings');
+await key('Escape');
 
-// 2. Enter the game (user gesture) and 3-4. check music and graphics.
-await evalJs('document.getElementById("bootStart").click()');
+// 2. Enter the game with a mouse click and check music and graphics.
+await click('#bootStart');
 await sleep(900);
+report.steps.menuAudioStopped = await evalJs(menuPlayer + '.paused');
 report.music = await evalJs('({paused: RiftMedia.music.paused, readyState: RiftMedia.music.readyState, hasSrc: !!RiftMedia.music.currentSrc})');
 report.ui = await evalJs('({nav: document.querySelectorAll("#nav > *").length, view: document.querySelectorAll("#view > *").length, squad: document.querySelectorAll("#squad > *").length, hud: document.querySelectorAll("#hud > *").length, worlds: document.querySelectorAll("#worlds > *").length})');
 // Graphics: sprites are painted into <canvas> elements. Every frame canvas must have
@@ -184,7 +242,7 @@ report.graphicsPass = await evalJs(`(() => {
   const imgs = Object.values((window.RiftMedia && RiftMedia.images) || {}).filter(v => typeof v === 'string');
   return { canvases: canvases.length, painted, failedImages: (RiftMedia.ready || {}).failed || [] };
 })()`);
-await shot('02-main');
+await shot('03-entry');
 
 // 5. Starter pick -> battle -> result.
 report.steps.hasStarterButton = await evalJs('!!document.querySelector("[data-action=\\"starter:josuke\\"]")');
@@ -196,6 +254,8 @@ if (report.steps.hasStarterButton) {
   if (report.steps.hasStartButton) {
     await evalJs('speed = 4; render()');
     await evalJs('document.querySelector("[data-action=\\"start\\"]").click()');
+    await waitFor('B && !RiftMedia.music.paused && RiftMedia.music.volume > 0 && RiftMedia.music.volume < S.settings.musicVolume * .7', 3000, 'music ducks during battle');
+    report.steps.battleMusicDucks = true;
     await waitFor('!B && S.wins + S.loss > 0', 40000, 'battle finish');
     report.battle = await evalJs('({wins: S.wins, loss: S.loss, valid: valid(S), units: S.units.length, team: S.team.length})');
     report.steps.battleCompleted = true;
@@ -222,13 +282,16 @@ if (process.env.RIFT_AUDIO_SIGNAL) {
       return {peak,rms:Math.sqrt(sum/count)};
     }
     S.settings.sound=true;S.settings.music=true;S.settings.volume=.55;S.settings.musicVolume=.22;
-    RiftMedia.music.volume=.22;RiftMedia.music.currentTime=8;await RiftMedia.music.play();
+    RiftMedia.music.currentTime=8;
+    page='inventory';render();
+    await new Promise(r=>setTimeout(r,350));
+    const inventory=await sample(500);
     page='settings';render();
     const music=await sample(1500);
     const musicControl=document.getElementById('musicVolume');musicControl.value=0;musicControl.dispatchEvent(new Event('input'));
-    await new Promise(r=>setTimeout(r,400));const musicZero=await sample(400);
+    await new Promise(r=>setTimeout(r,800));const musicZero=await sample(400);
     musicControl.value=22;musicControl.dispatchEvent(new Event('input'));const musicRestored=await sample();
-    document.getElementById('musicOn').click();await new Promise(r=>setTimeout(r,400));
+    document.getElementById('musicOn').click();await new Promise(r=>setTimeout(r,800));
     const silence=await sample(300);
     RiftMedia.sound('click',{gain:1,loop:true});const ui=await sample();
     page='settings';render();document.querySelector('[data-action="setting:sound"]').click();await new Promise(r=>setTimeout(r,600));
@@ -237,13 +300,32 @@ if (process.env.RIFT_AUDIO_SIGNAL) {
     const volumeControl=document.getElementById('mediaVolume');volumeControl.value=0;volumeControl.dispatchEvent(new Event('input'));await new Promise(r=>setTimeout(r,400));const volumeZero=await sample(400);
     volumeControl.value=55;volumeControl.dispatchEvent(new Event('input'));const volumeRestored=await sample();
     document.querySelector('[data-action="setting:sound"]').click();
-    const nonSilent = !GOLDEN_MEDIA.music.includes('silence.wav') && !GOLDEN_MEDIA.music.startsWith('data:audio/wav') && !GOLDEN_MEDIA.music.startsWith('data:audio/x-wav');
-    const ok=nonSilent ? music.peak>0.0001&&musicRestored.peak>0.0001&&musicZero.peak<0.0001&&ui.peak>0.0001&&battle.peak>0.0001&&volumeRestored.peak>0.0001&&muted.peak<0.0001&&volumeZero.peak<0.0001 : music.peak<0.0001&&ui.peak<0.0001&&battle.peak<0.0001;
+    const clickSrc=RIFT_PACK.audio.click.src;
+    const nonSilentEffects=!clickSrc.includes('silence.wav')&&!clickSrc.startsWith('data:audio/wav')&&!clickSrc.startsWith('data:audio/x-wav');
+    const musicOk=[music,musicRestored,inventory].every(m=>m.peak>0.0001)&&musicZero.peak<0.0001&&silence.peak<0.0001;
+    const effectsOk=[ui,battle,volumeRestored].every(m=>nonSilentEffects ? m.peak>0.0001 : m.peak<0.0001)&&muted.peak<0.0001&&volumeZero.peak<0.0001;
+    S.settings.sound=true;S.settings.music=true;RiftFront.syncMusic();
     __capture.getTracks().forEach(t=>t.stop());await ctx.close();
-    return {music,musicZero,musicRestored,silence,ui,battle,muted,volumeZero,volumeRestored,nonSilent,ok};
+    return {inventory,music,musicZero,musicRestored,silence,ui,battle,muted,volumeZero,volumeRestored,nonSilentEffects,ok:musicOk&&effectsOk};
   })()`);
   console.log('PCM SIGNAL', JSON.stringify(report.audioSignal));
 }
+
+// Navigation and save regression in the test profile after the original battle checks.
+await click('#frontReturn');
+await waitFor('RiftMedia.music.paused && !' + menuPlayer + '.paused', 5000, 'return to menu music');
+report.steps.menuReturn = await evalJs("!RiftFront.playing && !document.getElementById('mainMenu').hidden && RiftMedia.music.paused");
+report.steps.noMusicOverlap = await evalJs('window.musicOverlap === false');
+await click('#frontNew');
+await key('Escape');
+report.steps.keepSave = await evalJs("valid(S) && valid(JSON.parse(localStorage.getItem(KEY))) && !RiftFront.playing");
+await click('#frontExit');
+await click('#frontPromptAccept');
+report.steps.exit = await evalJs("!document.getElementById('frontEnded').hidden && !RiftFront.playing && valid(S)");
+await click('#frontResume');
+await click('#frontNew');
+await click('#frontPromptAccept');
+report.steps.reset = await evalJs("!S && !localStorage.getItem(KEY) && !localStorage.getItem(KEY + '-backup') && RiftFront.playing && !!document.querySelector('[data-action^=starter]')");
 
 // 6. Final verdict.
 report.pass = {
@@ -251,8 +333,9 @@ report.pass = {
   winSoundDisabled: report.winSoundDisabled === true,
   documentLoaded: report.steps.documentLoaded === true,
   bootComplete: report.steps.bootComplete === true,
+  menuAndSave: ['hiddenBoot','menuAppeared','keyboard','confirmBeforeStart','options','menuAudioInitiallyPaused','menuAudioStarted','menuAudioStopped','menuReturn','noMusicOverlap','keepSave','exit','reset'].every(key => report.steps[key] === true),
   mediaLoaded: !!(report.media && report.media.images > 0 && report.media.sounds > 0 && report.media.failed.length === 0),
-  musicPlaying: !!(report.music && report.music.paused === false),
+  musicPlaying: !!(report.music && report.music.paused === false && report.steps.battleMusicDucks),
   graphicsVisible: !!(report.graphicsPass && report.graphicsPass.painted > 0 && report.graphicsPass.failedImages.length === 0),
   battleCompleted: report.steps.battleCompleted === true,
   stateValid: !!(report.battle && report.battle.valid),
@@ -262,6 +345,6 @@ report.pass.ok = Object.values(report.pass).every(v => v === true);
 
 // Artifacts (screenshots, report) stay under tests/artifacts, which Git ignores.
 writeFileSync(outDir + '/report.json', JSON.stringify(report, null, 2));
-console.log(JSON.stringify({ url, outDir, pass: report.pass, media: report.media, music: report.music, graphics: report.graphicsPass, battle: report.battle, consoleErrors, exceptions, failedRequests }, null, 2));
+console.log(JSON.stringify({ url, outDir, pass: report.pass, steps: report.steps, media: report.media, music: report.music, graphics: report.graphicsPass, battle: report.battle, consoleErrors, exceptions, failedRequests }, null, 2));
 shutdown(report.pass.ok ? 0 : 1);
 await new Promise(() => {});
