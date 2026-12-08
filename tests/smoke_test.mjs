@@ -448,6 +448,27 @@ report.steps.rosterCopy = await evalJs(`(() => {
   return zero&&single&&preserved&&restored&&self&&distinct&&two.atk===stat(one,'atk')&&two.hp===70&&valid(S);
 })()`);
 
+report.steps.saveRecovery = await evalJs(`(() => {
+  const keys=[KEY,KEY+'-backup'];
+  const previous=keys.map(key=>localStorage.getItem(key));
+  const previousState=S;
+  try {
+    const backup=initial('jotaro');backup.money=37;
+    localStorage.setItem(keys[1],JSON.stringify(backup));
+    localStorage.setItem(keys[0],'{bad JSON');
+    S=loadProgress();
+    if(S?.money!==37)return false;
+    S.money=38;save();
+    if(loadProgress()?.money!==38||parseSave(localStorage.getItem(keys[1]))?.money!==37)return false;
+    localStorage.setItem(keys[0],'[broken');
+    localStorage.setItem(keys[1],'{"v":99}');
+    return loadProgress()===null;
+  } finally {
+    S=previousState;
+    keys.forEach((key,i)=>previous[i]===null?localStorage.removeItem(key):localStorage.setItem(key,previous[i]));
+  }
+})()`);
+
 report.pass = {
   audioSignal: !process.env.RIFT_AUDIO_SIGNAL || report.audioSignal.ok,
   winSoundDisabled: report.winSoundDisabled === true,
@@ -461,6 +482,7 @@ report.pass = {
   moriohInteractions: report.steps.moriohInteractions === true,
   activeRoster: report.steps.activeRoster === true,
   rosterCopy: report.steps.rosterCopy === true,
+  saveRecovery: report.steps.saveRecovery === true,
   stateValid: !!(report.battle && report.battle.valid),
   noConsoleErrors: consoleErrors.length === 0 && exceptions.length === 0
 };
