@@ -1,0 +1,273 @@
+/* The session palette carries the waterfront's slate, ivory and warm brass into the game. */
+body.rift-session {
+  background: #0c151b;
+  color: #eee9dc;
+}
+
+body.rift-session::before {
+  background-image: radial-gradient(ellipse at 75% 0%, #243a4380, transparent 62%);
+}
+
+#gameShell {
+  --ink: #eee9dc;
+  --muted: #aab9ba;
+  --gold: #efc490;
+  --green: #aed4b9;
+  --red: #eba69d;
+  --purple: #c9b3dc;
+  --line: #40545b;
+  --panel: #132129;
+  --surface: #192b34;
+  color-scheme: dark;
+  line-height: 1.5;
+}
+
+#gameShell .page-decor { display: none; }
+
+#gameShell header {
+  padding: 14px clamp(16px, 3vw, 46px);
+  background: #101c23;
+  border-color: #3a4b50;
+  box-shadow: none;
+}
+
+#gameShell .brand b {
+  font: 400 clamp(22px, 2.5vw, 33px)/1 Audex, system-ui, sans-serif;
+  letter-spacing: .045em;
+  text-shadow: none;
+}
+
+#gameShell .brand b span { color: var(--gold); }
+#gameShell .brand small { color: var(--muted); line-height: 1.35; letter-spacing: .14em; }
+#gameShell #hud { gap: 6px; }
+#gameShell #hud span {
+  padding: 5px 10px;
+  color: var(--gold);
+  border-color: #3b4d51;
+  background: #18262d;
+  box-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+
+#gameShell main {
+  width: min(100%, 1760px);
+  grid-template-columns: minmax(155px, .75fr) minmax(0, 3.65fr) minmax(176px, .94fr);
+  gap: clamp(12px, 1.5vw, 24px);
+  padding: clamp(12px, 1.6vw, 26px);
+}
+
+#gameShell :is(main > aside, .panel, .card, .codex-card, .drop-card) {
+  border: 1px solid #354950;
+  border-radius: 9px;
+  background: var(--panel);
+  box-shadow: none;
+  backdrop-filter: none;
+  min-width: 0;
+}
+
+#gameShell main > aside { padding: clamp(12px, 1.2vw, 19px); }
+#gameShell .panel { padding: clamp(15px, 2vw, 28px); }
+#gameShell :is(.card, .codex-card, .drop-card) { padding: clamp(12px, 1.2vw, 18px); background: var(--surface); }
+
+#gameShell .eyebrow {
+  margin: 0 0 9px;
+  color: var(--gold);
+  font-size: .68rem;
+  font-weight: 720;
+  letter-spacing: .15em;
+}
+#gameShell :is(#worlds, #squad) + .eyebrow { border-top: 1px solid #475b5e80; padding-top: 14px; margin-top: 13px; }
+#gameShell :is(nav, #worlds) button {
+  margin-bottom: 4px;
+  padding: 7px 10px;
+  min-height: 35px;
+  width: 100%;
+  color: var(--muted);
+  border-color: transparent;
+  background: transparent;
+  font-size: .82rem;
+}
+#gameShell :is(nav, #worlds) button.active {
+  color: var(--ink);
+  background: #20363f;
+  border-color: #506264;
+}
+#gameShell :is(nav, #worlds) button::after { background: var(--gold); }
+#gameShell #worlds button:disabled:not(.active) { opacity: .68; }
+#gameShell aside > p { margin: 12px 0 0; font-size: .72rem; }
+
+#gameShell #view { min-width: 0; display: grid; gap: 14px; }
+#gameShell :is(h1, h2, h3) { color: var(--ink); text-wrap: pretty; }
+#gameShell h1 { font-size: clamp(25px, 3vw, 39px); font-weight: 720; letter-spacing: -.037em; line-height: 1.08; margin: 0 0 5px; }
+#gameShell h2 { font-size: clamp(16px, 1.5vw, 23px); line-height: 1.2; margin-bottom: 8px; }
+#gameShell h3 { font-size: .98rem; line-height: 1.25; }
+#gameShell .card :is(p, small) { overflow-wrap: anywhere; }
+#gameShell :is(.inventory-grid, .codex-grid) .card small { font-size: .79rem; }
+#gameShell .location-caption { margin: 5px 0 0; color: var(--muted); font-size: .82rem; }
+#gameShell .stack { gap: clamp(10px, 1.2vw, 18px); }
+#gameShell .grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 10px;
+}
+
+#gameShell :is(button, input:not([type=checkbox],[type=range]), select) {
+  max-width: 100%;
+  border: 1px solid #4b6269;
+  border-radius: 5px;
+  color: var(--ink);
+  background: #21353e;
+  box-shadow: none;
+}
+#gameShell button { min-height: 34px; padding: 7px 11px; font-size: .81rem; line-height: 1.3; }
+#gameShell button:hover:not(:disabled) { transform: none; background: #2b444e; border-color: #a28d71; }
+#gameShell button:active:not(:disabled) { background: #172a32; }
+#gameShell button.active { background: #2a434e; border-color: #b4a07e; }
+#gameShell button.primary { color: #201911; background: var(--gold); border-color: #f5d6ac; font-weight: 780; }
+#gameShell button.primary:hover:not(:disabled) { color: #201911; background: #f8d7a8; }
+#gameShell button[data-action^="delete:"] { color: #eab9b1; }
+#gameShell :is(input, select) { accent-color: var(--gold); }
+#gameShell :is(button, input, select):focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+#gameShell #view label { color: var(--muted); }
+
+#gameShell :is(.unitrow, .inventory-tools > .stack, .reward-unit) {
+  background: #14232b;
+  border-color: #3b525a;
+  border-radius: 6px;
+}
+#gameShell .unitrow { margin: 0 0 8px; padding: 6px 8px; min-height: 48px; }
+#gameShell .unitrow b { font-size: .81rem; }
+#gameShell .unitrow small { font-size: .71rem; }
+#gameShell .pill { border-color: #576c70; color: #c7d7d2; }
+#gameShell .inventory-grid .card > .row { align-items: stretch; }
+#gameShell .inventory-grid button { min-height: 31px; font-size: .75rem; }
+#gameShell .inventory-tools > .stack { padding: 13px; }
+#gameShell #search { flex: 1 1 155px; min-width: 0; }
+#gameShell :is(#source, #target) { width: min(100%, 320px); }
+
+#gameShell .arena {
+  border-color: #6a7270;
+  border-radius: 10px;
+  background: #273139 !important;
+  box-shadow: 0 12px 35px #06101666;
+  min-height: 0;
+}
+#gameShell .arena-top { color: var(--ink); background: #132229ee; border-color: #d3b88a55; font-size: .75rem; }
+#gameShell .arena-sub { color: #c7d2d0; }
+#gameShell .res-scenery[data-scene="morioh"] { background-position: center 63%; }
+#gameShell .scene-vignette {
+  background: linear-gradient(180deg, #10202938, transparent 43%, #10202930 70%, #09151c88);
+  box-shadow: none;
+}
+#gameShell .team-captions { color: #f6e5cb; letter-spacing: .12em; }
+#gameShell .field { min-height: clamp(335px, 51vh, 515px); }
+#gameShell .fighter .tag { background: #122026ef; border-color: #78908f88; }
+#gameShell .fighter.turn .tag { border-color: var(--gold); box-shadow: 0 0 0 1px #efc49055; }
+#gameShell .passive-label { color: #c7cbc7; }
+#gameShell .statline .cd { color: #d6c3e3; }
+#gameShell .bar { background: #62414a; }
+#gameShell .ult-meter { background: #273845; border-color: #6b7478; }
+#gameShell .ult-meter i { background: linear-gradient(90deg, #8ca3b2, #efc490); }
+#gameShell .controls .primary { padding-inline: clamp(13px, 2vw, 24px); }
+#gameShell .controls { gap: 7px; }
+#gameShell .group { padding: 12px; }
+#gameShell .group.selected { border-color: #ba9d75; background: #263d46; }
+#gameShell .group:has(button:not(:disabled)):hover { border-color: var(--gold); }
+#gameShell .group button::after { content: ''; position: absolute; inset: 0; }
+#gameShell .encounter-index { color: #bbc8c7; }
+#gameShell #log { font-size: .74rem; color: #b5c3c4; scrollbar-color: #5a7378 transparent; }
+
+#gameShell :is(.codex-hero, .hero-banner) { border-color: #627473; border-radius: 9px; }
+#gameShell .hero-banner { background: linear-gradient(110deg, #243e48, #182a34); }
+#gameShell .hero-banner::before { pointer-events: none; }
+#gameShell [data-page="dex"] .card.locked { opacity: 1; filter: none; background: #16242c; }
+#gameShell [data-page="dex"] .card.locked canvas { opacity: .5; filter: grayscale(1); }
+#gameShell .codex-head { border-color: #66808766; }
+#gameShell .codex-head small, #gameShell .codex-card p { color: var(--muted); }
+#gameShell .music-settings { border-color: #48606a; }
+#gameShell .progress {
+  height: 6px;
+  margin-top: 7px;
+  background: #35474f;
+  border: 0;
+}
+#gameShell .progress i { background: linear-gradient(90deg, #8bb5aa, var(--gold)); }
+
+#gameShell .battle-receipt {
+  padding: 15px 19px;
+  border-radius: 7px;
+  background: #182b31;
+  border-color: #546d6b;
+  border-left: 4px solid #a9cab1;
+}
+#gameShell .battle-receipt.lost { border-left-color: #d59a92; }
+#gameShell .battle-receipt.won h2 { color: #c8e0cb; }
+#gameShell .battle-receipt.lost h2 { color: #f1bbb3; }
+#gameShell .receipt-top > span { font-variant-numeric: tabular-nums; }
+#gameShell .result { background: #21323a; border-radius: 7px; }
+
+@media (min-width: 900px) {
+  #gameShell #view:is([data-page="modes"], [data-page="quests"], [data-page="asc"]) > .panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #gameShell #view:is([data-page="modes"], [data-page="quests"], [data-page="asc"]) > .panel > :not(.card) {
+    grid-column: 1 / -1;
+  }
+}
+
+#gameShell dialog {
+  width: min(560px, calc(100vw - 28px));
+  max-height: calc(100dvh - 32px);
+  padding: clamp(19px, 4vw, 32px);
+  background: #15252e;
+  border: 1px solid #627779;
+  border-radius: 9px;
+  box-shadow: 0 24px 70px #050d13a8;
+}
+#gameShell dialog::backdrop { background: #08131bbb; }
+#gameShell #toast {
+  background: #1d3139;
+  border: 1px solid #947d61;
+  border-radius: 7px;
+  border-left: 3px solid var(--gold);
+}
+
+@keyframes session-in {
+  from { opacity: 0; translate: 0 5px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+body.rift-session #gameShell,
+#gameShell :is(dialog[open], #toast, .battle-receipt) { animation: session-in 190ms ease-out backwards; }
+body.rift-session.quiet #gameShell { animation: none; }
+#gameShell .arena.shake { animation: none; }
+
+@media (max-width: 1180px) {
+  #gameShell main { grid-template-columns: minmax(140px, .8fr) minmax(0, 4fr); }
+  #gameShell .right { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 7px 16px; }
+  #gameShell .right .eyebrow { grid-row: 1; border: 0; padding: 0; margin: 0; }
+  #gameShell :is(#squad, #log) { grid-row: 2; }
+}
+
+@media (max-width: 760px) {
+  #gameShell main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  #gameShell main > aside { margin-bottom: 0; }
+  #gameShell :is(#nav, #worlds) { display: flex; flex-wrap: wrap; gap: 4px; }
+  #gameShell :is(#nav, #worlds) button { width: auto; margin: 0; }
+  #gameShell .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); }
+  #gameShell .arena-top { padding-inline: 8px; }
+  #gameShell .audio-toggle { margin-left: 0; }
+  #gameShell .fighter .tag { padding: 5px 4px; }
+}
+
+@media (max-width: 420px) {
+  #gameShell .session-controls { justify-content: flex-start; }
+  #gameShell .field { grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr); }
+  #gameShell .statline { flex-wrap: wrap; }
+  #gameShell .arena-top { flex-wrap: wrap; gap: 3px 8px; }
+  #gameShell .right { display: block; }
+  #gameShell .right .eyebrow { margin: 9px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #gameShell, #gameShell *, #gameShell *::before, #gameShell *::after { animation: none !important; transition: none !important; }
+}

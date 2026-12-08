@@ -112,11 +112,20 @@ def add(manifest, args):
              "mime": mimetypes.guess_type(str(src))[0] or "application/octet-stream",
              "source": args.origin or "User supplied", "author": args.author or "Unverified", "license": args.license or "UNVERIFIED — local only"}
     if args.private:
-        entry.update(localFile=relative, localSha256=digest)
+        if previous.get("file"):
+            # Keep the provenance of the distributed fallback when adding a local override.
+            for key in ("mime", "source", "author", "license"):
+                if key in previous:
+                    entry[key] = previous[key]
+        entry.update(localFile=relative, localSha256=digest,
+                     localSource=args.origin or "User supplied",
+                     localAuthor=args.author or "Unverified",
+                     localLicense=args.license or "UNVERIFIED — local only")
         entry.setdefault("file", "assets/placeholders/silence.wav" if args.category in {"audio", "music"} else "assets/backgrounds/morioh.png")
     else:
         entry.update(file=relative, sha256=digest)
-        entry.pop("localFile", None); entry.pop("localSha256", None)
+        for key in ("localFile", "localSha256", "localSource", "localAuthor", "localLicense"):
+            entry.pop(key, None)
     entries[args.id] = entry
     write_manifest(manifest)
     if args.private:

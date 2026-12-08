@@ -10,6 +10,13 @@ window.RiftFront = (() => {
   const fullscreen = $('frontFullscreen');
   const settingsStatus = $('frontSettingsStatus');
   const preferenceKey = 'pixel-rift-front-preferences';
+  const menuMusic = createAudio('music.menu');
+  menuMusic.loop = true;
+  menuMusic.volume = 0;
+  const menuCues = {
+    click: createAudio('ui.menu-click'),
+    confirm: createAudio('ui.menu-confirm')
+  };
   const defaults = {
     sound: true, music: true, volume: .55, musicVolume: .22, ambient: false,
     quiet: matchMedia('(prefers-reduced-motion: reduce)').matches, fx: 'high'
@@ -18,6 +25,97 @@ window.RiftFront = (() => {
   try { localPreferences = JSON.parse(localStorage.getItem(preferenceKey)) || {}; } catch {}
   let playing = false;
   let confirmAction;
+  let menuAudioUnlocked = false;
+  let musicFrame;
+  let musicRevision = 0;
+  let cueFrame;
+  let activeCue;
+  let cueRevision = 0;
+
+  function createAudio(id) {
+    const audio = new Audio();
+    audio.preload = 'none';
+    audio.src = RiftAssets.url(id);
+    return audio;
+  }
+
+  function updateMenuMusic(immediate = false) {
+    const revision = ++musicRevision;
+    cancelAnimationFrame(musicFrame);
+    const { sound, music, musicVolume } = preferences();
+    const atMenu = root.dataset.screen === 'menu';
+    const target = menuAudioUnlocked && atMenu && sound && music !== false && !document.hidden
+      ? Math.min(1, Math.max(0, Number(musicVolume) || 0))
+      : 0;
+    if (document.hidden || (target === 0 && (immediate || menuMusic.paused))) {
+      menuMusic.pause();
+      menuMusic.volume = 0;
+      return;
+    }
+
+    const from = menuMusic.volume;
+    let started;
+    const duration = target > from ? 850 : 240;
+    function fade(now) {
+      started ??= now;
+      const progress = Math.min(1, (now - started) / duration);
+      menuMusic.volume = from + (target - from) * progress;
+      if (progress < 1) musicFrame = requestAnimationFrame(fade);
+      else if (target === 0) menuMusic.pause();
+    }
+    if (target > 0) {
+      menuMusic.play().then(() => {
+        if (revision === musicRevision) musicFrame = requestAnimationFrame(fade);
+      }).catch(() => {});
+    } else {
+      musicFrame = requestAnimationFrame(fade);
+    }
+  }
+
+  function unlockMenuAudio(event) {
+    if (!event.isTrusted || root.dataset.screen !== 'menu') return;
+    if (event.type === 'keydown' && !['Enter', ' ', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Tab'].includes(event.key)) return;
+    if (!menuAudioUnlocked || menuMusic.paused) {
+      menuAudioUnlocked = true;
+      updateMenuMusic();
+    }
+  }
+
+  function playMenuCue(event) {
+    const button = event.target.closest('button:not(:disabled)');
+    if (!event.isTrusted || !button || !preferences().sound) return;
+    const kind = button.matches('#bootStart, #frontPromptAccept:not(.front-info-action), #frontResume') ? 'confirm' : 'click';
+    const cue = menuCues[kind];
+    const volume = Number(preferences().volume);
+    if (!(volume > 0)) return;
+    stopMenuCue();
+    activeCue = cue;
+    const revision = cueRevision;
+    const level = Math.min(1, volume) * .46;
+    cue.volume = level;
+    cue.currentTime = 0;
+    // Match Godot's short playback envelope while leaving the source clip intact.
+    const hold = .13;
+    const end = .26;
+    function fadeCue() {
+      if (cue.paused || cue.currentTime >= end) {
+        stopMenuCue();
+        return;
+      }
+      cue.volume = level * Math.min(1, (end - cue.currentTime) / (end - hold));
+      cueFrame = requestAnimationFrame(fadeCue);
+    }
+    cue.play().then(() => {
+      if (revision === cueRevision) cueFrame = requestAnimationFrame(fadeCue);
+    }).catch(() => {});
+  }
+
+  function stopMenuCue() {
+    cueRevision++;
+    cancelAnimationFrame(cueFrame);
+    activeCue?.pause();
+    activeCue = null;
+  }
 
   function preferences() {
     return { ...defaults, ...(S?.settings ?? localPreferences) };
@@ -42,6 +140,7 @@ window.RiftFront = (() => {
     menu.hidden = screen !== 'menu';
     $('frontEnded').hidden = screen !== 'ended';
     updateMotion();
+    updateMenuMusic(screen === 'ended');
     if (screen === 'menu') play.focus({ preventScroll: true });
     if (screen === 'ended') $('frontResume').focus();
   }
@@ -70,6 +169,7 @@ window.RiftFront = (() => {
     $('frontPromptText').textContent = text;
     $('frontPromptAccept').textContent = label;
     confirmAction = action;
+    $('frontPromptAccept').classList.toggle('front-info-action', !action);
     prompt.showModal();
     $('frontPromptClose').focus();
   }
@@ -110,6 +210,7 @@ window.RiftFront = (() => {
     }
     updateMotion();
     RiftMedia.applyPreferences();
+    updateMenuMusic();
   }
 
   function renderProgress({ completed, total }) {
@@ -136,6 +237,13 @@ window.RiftFront = (() => {
   root.addEventListener('click', event => {
     const close = event.target.closest('[data-front-close]');
     if (close) close.closest('dialog').close();
+  });
+  root.addEventListener('click', unlockMenuAudio, true);
+  root.addEventListener('keydown', unlockMenuAudio, true);
+  root.addEventListener('click', playMenuCue, true);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopMenuCue();
+    updateMenuMusic();
   });
   menu.querySelector('.front-nav').addEventListener('keydown', event => {
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
@@ -194,6 +302,7 @@ window.RiftFront = (() => {
     return { preferences, get playing() { return playing; } };
   }
   loadArtwork();
+  document.fonts.add(new FontFace('Audex', `url("${RiftAssets.url('font.audex')}")`, { display: 'swap' }));
   show('loading');
   document.addEventListener('rift:load-progress', event => renderProgress(event.detail));
   renderProgress(media.loadProgress);

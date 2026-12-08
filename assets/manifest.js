@@ -5612,7 +5612,12 @@ const RIFT_ASSETS = {
       "mime": "image/png",
       "source": "Legacy-Fantasy - High Forest 2.0.zip",
       "author": "Anokolisa; project composition",
-      "license": "licenses/Anokolisa_Terms.txt"
+      "license": "licenses/Anokolisa_Terms.txt",
+      "localFile": "assets/private/backgrounds/background-morioh.png",
+      "localSha256": "5edf38b294859ed094273b5d2c73ab62626d653e2af1be85501d5bc045c97795",
+      "localSource": "Godot: assets/art/morioh/cross_street.png",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only"
     },
     "background.training": {
       "group": "environment",
@@ -6352,6 +6357,56 @@ const RIFT_ASSETS = {
       "license": "CC0-1.0",
       "file": "assets/backgrounds/background-front.webp",
       "sha256": "63e77f2640d7ae427d94c9d62a56168e2cb31f6ed0fbf64ba932db5fc4d42a5d"
+    },
+    "font.audex": {
+      "group": "extra",
+      "key": "font.audex",
+      "mime": "application/octet-stream",
+      "source": "https://ggbot.itch.io/audex-font",
+      "author": "GGBotNet",
+      "license": "OFL-1.1",
+      "file": "assets/fonts/font-audex.woff2",
+      "sha256": "14069525493ef14cfbcbf92ec4b62b205037b465a9f83542c931543922567cca"
+    },
+    "music.menu": {
+      "group": "extra",
+      "key": "music.menu",
+      "mime": "audio/ogg",
+      "source": "https://remote.incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100382",
+      "author": "Kevin MacLeod",
+      "license": "CC-BY-4.0",
+      "file": "assets/music/music-menu.ogg",
+      "sha256": "a32ba73dcfd1cc62b1604d690a745fa5d01b65cd203237289091d77c0b451ec7"
+    },
+    "ui.menu-click": {
+      "group": "extra",
+      "key": "ui.menu-click",
+      "mime": "audio/ogg",
+      "source": "https://kenney.nl/assets/interface-sounds#click_001",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "file": "assets/audio/ui-menu-click.ogg",
+      "sha256": "ccfb7fa0cccdd9faec0eb16033c732b1e308d139d80f799161495d58f7adcdb9",
+      "localFile": "assets/private/audio/ui-menu-click.mp3",
+      "localSha256": "748e6d03a559ac909d04b9fa907fca3424c6bf00aa45bcad3f6a07238e58f6cb",
+      "localSource": "Godot: assets/audio/ui/click.mp3",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only"
+    },
+    "ui.menu-confirm": {
+      "group": "extra",
+      "key": "ui.menu-confirm",
+      "mime": "audio/ogg",
+      "source": "https://kenney.nl/assets/interface-sounds#confirmation_001",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "file": "assets/audio/ui-menu-confirm.ogg",
+      "sha256": "063564703b6094d70718a3e787a55cc9141611e4ecd6b6637f8828f79b4a8c3a",
+      "localFile": "assets/private/audio/ui-menu-confirm.mp3",
+      "localSha256": "db4e536b8d99686b46129adf76bdf2ab5a8ad44cb59087963bdf93f6cc3c1b68",
+      "localSource": "Godot: assets/audio/ui/confirm.mp3",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only"
     }
   }
 };

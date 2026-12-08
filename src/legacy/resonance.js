@@ -155,7 +155,6 @@
     if(!document.hidden&&window.RiftFront?.playing!==false){
       const c=getSurface();if(c){const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
         if(!lite()){
-          if(page==='battle'&&!B){drawEffect(g,{key:'dust',x:c.width*.52,y:c.height*.3,scale:2.5,age:t%RIFT_PACK.vfx.dust.duration,ttl:1});}
           if(page==='battle'&&currentScene()==='park')drawEffect(g,{key:'leaves',x:c.width*.2,y:c.height*.16,scale:2.6,age:t%RIFT_PACK.vfx.leaves.duration,ttl:1});
           if(B&&page==='battle')for(const u of [...B.a,...B.b]){if(u.hp<=0)continue;if(u.shield)loopFX('shield',u,1.35);if(u.bomb)loopFX('mark',u,1.3,800);if(u.skip)loopFX('stun',u,1.4);}
         }
@@ -434,7 +433,7 @@
     if(page==='battle'){render();if(drops.length)elementFX('reveal',document.querySelector('.reward-unit'),1.8);if(report.money>0)elementFX('gem',document.querySelector('.receipt-top'),1.3);}
     if(wasRun&&run&&$('modal').open)paint($('modal'));
   };
-  function currentScene(){if(page==='studio')return'training';const selected=options().arena||'auto';return selected==='auto'?(['bridge','bridge','bridge','parkAnime','parkAnime','rome','naples','coast','rome'][group]||'bridge'):selected;}
+  function currentScene(){if(page==='studio')return'training';const selected=options().arena||'auto';return selected==='auto'?(['morioh','morioh','morioh','parkAnime','parkAnime','rome','naples','coast','rome'][group]||'bridge'):selected;}
   const oldScene=scene;scene=function(){if(world!==0&&page!=='studio')return oldScene();const k=currentScene();return `<div class="res-scenery" data-scene="${k}" style="background-image:url('${GOLDEN_MEDIA.images[k]||RIFT_PACK.environment[k]||GOLDEN_MEDIA.images.bridge}')"></div><div class="scene-vignette"></div>`;};
   // Stable DOM nodes during a turn are essential: the effect surface is never replaced by refreshBattle.
   fighter=function(u){
@@ -473,11 +472,30 @@
   }
   const baseRender=render;
   render=function(){
+    const view=$('view');
+    const previousPage=view.dataset.page;
+    const nextPage=S?page:'starter';
+    const focused=document.activeElement?.closest('#nav button[data-action], #worlds button[data-action]')?.dataset.action;
     baseRender();
+    view.dataset.page=nextPage;
+    for(const button of document.querySelectorAll('#nav button.active, #worlds button.active')){
+      button.setAttribute('aria-current',button.closest('#nav')?'page':'true');
+    }
+    if(focused)document.querySelector(`#gameShell button[data-action="${CSS.escape(focused)}"]`)?.focus({preventScroll:true});
+    if(previousPage&&previousPage!==nextPage&&!options().quiet&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      view.getAnimations().forEach(animation=>animation.cancel());
+      view.animate([{opacity:.55},{opacity:1}],{duration:160,easing:'ease-out'});
+    }
     if(!S){$('view').classList.add('starter-view');const title=$('view').querySelector('.eyebrow');if(title)title.textContent='PIXEL RIFT / GOLDEN REQUIEM';return;}
     $('view').classList.remove('starter-view');
     const hdr=document.querySelector('.brand small');if(hdr)hdr.textContent='GOLDEN REQUIEM / CLASSIC AUTO BATTLER';
-    if(page==='studio')$('view').innerHTML=studioUI();if(page==='codex')$('view').innerHTML=codexUI();if(page==='dex')$('view').insertAdjacentHTML('afterbegin',`<div class="codex-hero" style="background-image:linear-gradient(90deg,#181526e8,#18152620),url('${GOLDEN_MEDIA.images.venice}')"><div class="eyebrow">GOLDEN WIND</div><h1>Коллекция разломов</h1></div>`);
+    if(page==='studio')view.innerHTML=studioUI();
+    if(page==='codex')view.innerHTML=codexUI();
+    if(page==='dex'){
+      const heading=view.querySelector('h1');
+      view.insertAdjacentHTML('afterbegin',`<div class="codex-hero" style="background-image:linear-gradient(90deg,#10212bea,#10212b25),url('${GOLDEN_MEDIA.images.venice}')"></div>`);
+      view.firstElementChild.append(heading);
+    }
     if(page==='settings')$('view').insertAdjacentHTML('beforeend',settingsUI());
     if(page==='battle'){
       const top=$('view').querySelector('.row.spread');if(top){const h=top.querySelector('h1');if(h)h.insertAdjacentHTML('afterend',`<p class="location-caption">${RU.single}</p>`);}

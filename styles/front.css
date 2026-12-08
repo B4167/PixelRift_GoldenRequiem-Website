@@ -66,6 +66,13 @@
   color: var(--front-ivory);
   text-shadow: 0 3px 20px #09151b75;
 }
+/* Audex is used for the wordmark. Long interface headings keep the UI typeface. */
+#mainMenu h1, #bootHeading {
+  font-family: Audex, system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: -.025em;
+}
+#mainMenu h1 span, #bootHeading span { font-family: system-ui, sans-serif; }
 .front h1 span {
   display: block;
   color: var(--front-accent);
@@ -240,6 +247,7 @@
 .session-controls { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 13px; }
 #frontReturn { margin: 0; }
 body:not(.rift-session) { overflow: hidden; }
+body:not(.rift-session) #gameShell { display: none; }
 
 @media (min-aspect-ratio: 21/9) {
   .front-menu h1 { font-size: clamp(52px, 13vh, 125px); }
