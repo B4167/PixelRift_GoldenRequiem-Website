@@ -51,8 +51,8 @@
   const voices=new Set(),recent=new Map();
   const recentCombat=new Map();
   const combatGroups={
-    voice:new Set([...STARDUST_PREVIEW.map(id=>id+'-skill'),...Object.keys(moriohCues).flatMap(id=>[id+'-skill',id+'-ultimate']),'dio-barrage','dio-za-warudo','dio-laugh','jotaro-ora','jotaro-time-voice']),
-    impact:new Set(['dio-impact','jotaro-impact','punch1','punch2','punch3','block','heavy','slash','explode']),
+    voice:new Set(['kakyoin-skill','polnareff-skill','avdol-skill',...Object.keys(moriohCues).flatMap(id=>[id+'-skill',id+'-ultimate']),'dio-barrage','dio-za-warudo','dio-laugh','jotaro-ora','jotaro-time-voice']),
+    impact:new Set(['dio-impact','jotaro-impact','punch1','punch2','punch3','block','heavy','slash','explode','stardust-shot']),
     ability:new Set(['dio-freeze','dio-resume','jotaro-freeze','jotaro-resume','time','erase','haste','summon','revive','dispel','stone','legend']),
     detail:new Set(['dash','sweep','dio-clock','heal','shield','tension','ominous','cinematic','riser','page','select','start','lose','rare'])
   };
@@ -468,7 +468,8 @@
       const stardust=stardustCues[e.a.id];
       if(stardust){
         stardustCast(e.a,e.t,1.3,sp);
-        if(e.a.id!=='kakyoin')playStandVoice(e.a.id+'-skill');
+        const voice=e.a.id+'-skill';
+        if(e.a.id!=='kakyoin'&&buffers.has(voice))playStandVoice(voice);
         sound(stardust.sound,{gain:.37});
         return Math.max(100,300/sp);
       }
@@ -495,7 +496,7 @@
       if(stardust){
         announce(e.a,ULT[e.a.id][0],ULT[e.a.id][3]);
         stardustCast(e.a,e.t,1.5,sp);
-        if(e.a.id==='kakyoin')playStandVoice('kakyoin-skill');
+        if(e.a.id==='kakyoin'&&buffers.has('kakyoin-skill'))playStandVoice('kakyoin-skill');
         sound(stardust.sound,{gain:.42});
         return Math.max(180,620/sp);
       }
