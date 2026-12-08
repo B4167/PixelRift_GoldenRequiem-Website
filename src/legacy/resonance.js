@@ -30,8 +30,8 @@
   const featured=new Set(['jotaro','dio','josuke','okuyasu','koichi','kira']);
   const moriohCues={
     josuke:{effect:'bloom',sound:'heal'},
-    okuyasu:{effect:'erasure',sound:'slash'},
-    koichi:{effect:'gravity',sound:'stone'},
+    okuyasu:{effect:'morioh-space',sound:'slash'},
+    koichi:{effect:'morioh-pressure',sound:'stone'},
     kira:{effect:'mark',sound:'tension'}
   };
   const moriohHits={josuke:'punch2',okuyasu:'heavy',koichi:'punch1',kira:'punch3'};
@@ -382,7 +382,13 @@
     const dioHit=e.a?.id==='dio'&&e.amount>0,jotaroHit=e.a?.id==='jotaro'&&e.amount>0;
     const tint=dioHit?dioImpactTint:jotaroHit?jotaroTint:'';
     const dioHitScale=e.combo?1.52:huge?2.26:1.9;
-    unitFX(e.effect||(e.blocked&&!e.amount?'block':huge?'critical':'punch'),target,dioHit?dioHitScale:jotaroHit&&e.combo?1.53:['explosion','bomb'].includes(e.effect)?2.4:2.5,
+    const detonation=(e.a?.id==='kira'&&e.effect==='explosion')||(e.a?.canon&&e.effect==='bomb');
+    if(detonation&&!lite()&&speed<=2){
+      unitFX('shockwave',target,1.05,{ttl:175});
+      unitFX('morioh-smoke',target,1.5,{delay:115,rate:Math.sqrt(speed)});
+    }
+    const effect=detonation?'morioh-detonation':e.effect;
+    unitFX(effect||(e.blocked&&!e.amount?'block':huge?'critical':'punch'),target,dioHit?dioHitScale:jotaroHit&&e.combo?1.53:detonation?1.1:['explosion','bomb'].includes(e.effect)?2.4:2.5,
       {flip:e.a?.side==='enemy',tint,duringStop:!!activeTimeStop});
     if(dioHit&&huge&&!e.combo&&!lite())unitFX('shockwave',target,1.4,{ttl:220,tint:dioImpactTint});
     floating(target,e.amount?'\u2212'+e.amount:RU.shield,e.amount?(dioHit?'dio-damage':jotaroHit?'jotaro-damage':'damage'):'guard');setHealth(target,e.hp,e.shield);
@@ -440,7 +446,7 @@
       if(cue){
         const anchor=e.a.id==='josuke'?(e.ally||e.a):e.t;
         if(e.a.id==='okuyasu')choreography(e.a,e.t,true);
-        unitFX(cue.effect,anchor,2.1);
+        unitFX(cue.effect,anchor,cue.effect.startsWith('morioh-')?1.15:2.1,{rate:Math.sqrt(sp)});
         const voice=e.a.id+'-skill';
         if(buffers.has(voice))playStandVoice(voice);
         sound(cue.sound,{gain:.34});
@@ -460,17 +466,17 @@
         if(buffers.has(id+'-ultimate'))playStandVoice(id+'-ultimate');
         announce(e.a,ULT[id][0],ULT[id][3]);
         if(id==='josuke'){unitFX('bloom',e.a,2);sound('heal',{gain:.38});}
-        if(id==='okuyasu'){choreography(e.a,e.t,true);unitFX('erasure',e.t,2.4);sound('erase',{gain:.42});}
-        if(id==='koichi'){unitFX('gravity',e.t,2.4);sound('stone',{gain:.38});}
+        if(id==='okuyasu'){choreography(e.a,e.t,true);unitFX('morioh-space',e.t,1.3,{rate:Math.sqrt(sp)});sound('erase',{gain:.42});}
+        if(id==='koichi'){unitFX('morioh-pressure',e.t,1.4,{rate:Math.sqrt(sp)});sound('stone',{gain:.38});}
         if(id==='kira'){unitFX('mark',e.t,1.7);sound('tension',{gain:.36});}
         return Math.max(180,620/sp);
       }
       const def=ULT[e.a.id];sound(def[3]==='erase'?'ominous':def[3]==='time'?'tension':def[3]==='rush'?'riser':'cinematic',{gain:.16,rate:Math.min(1.7,Math.sqrt(sp))});announce(e.a,def[0],def[3]);unitFX(ultClips[def[3]]||'aura',['pierce','freeze','blast','book','gravity'].includes(def[3])?e.t:e.a,def[3]==='time'?2.3:2.3,{rate:Math.min(1.4,Math.sqrt(sp))});
       choreography(e.a,e.t,true);sound(({time:'time',blast:'explode',erase:'erase',book:'page',disc:'page',rush:'haste',heal:'heal',zero:'dispel',kars:'slash',gravity:'stone'})[def[3]]||'summon',{gain:.4});return Math.max(220,950/sp);
     }
-    if(e.type==='heal'){unitFX('heal',e.t,1.4);if(!lite())unitFX('bloom',e.t,2.2);floating(e.t,'+'+e.amount,'healing');setHealth(e.t,e.hp,e.shield);sound('heal',{gain:.32});return Math.max(60,180/sp);}
+    if(e.type==='heal'){if(e.source==='josuke')unitFX('morioh-restore',e.t,1.3,{rate:Math.sqrt(sp)});else{unitFX('heal',e.t,1.4);if(!lite())unitFX('bloom',e.t,2.2);}floating(e.t,'+'+e.amount,'healing');setHealth(e.t,e.hp,e.shield);sound('heal',{gain:.32});return Math.max(60,180/sp);}
     if(e.type==='shield'){unitFX('shield',e.t,1.9);floating(e.t,'+'+e.amount,'guard');sound('shield',{gain:.3});return Math.max(50,130/sp);}
-    if(e.type==='status'){unitFX(e.status==='skip'?'stun':e.status==='bomb'?'mark':'silence',e.t,1.9);return 60;}
+    if(e.type==='status'){if(e.source==='koichi'&&e.status==='skip')unitFX('morioh-pressure',e.t,1.1,{rate:Math.sqrt(sp)});else unitFX(e.status==='skip'?'stun':e.status==='bomb'?'mark':'silence',e.t,1.9);return 60;}
     if(e.type==='revive'){unitFX('revive',e.t,2);floating(e.t,'REVIVE','healing');setHealth(e.t,e.hp);sound('heal',{gain:.4});return 240/sp;}
     return 40;
   }
@@ -488,7 +494,7 @@
     if(t.hp===0&&t.revive){t.revive--;t.hp=Math.max(1,Math.floor(t.max*.35));emit({type:'revive',t,hp:t.hp});}
     else if(t.hp===0&&t.id==='reimi'&&B){live(t.side==='ally'?B.a:B.b).forEach(u=>shield(u,u.max*.1));}
   };
-  heal=function(u,n){if(!u||u.hp<=0)return;const val=Math.min(u.max-u.hp,Math.max(1,Math.floor(n)));if(!val)return;u.hp+=val;emit({type:'heal',t:u,amount:val,hp:u.hp,shield:u.shield});log(u.name+' +'+val+' HP');};
+  heal=function(u,n){if(!u||u.hp<=0)return;const val=Math.min(u.max-u.hp,Math.max(1,Math.floor(n)));if(!val)return;u.hp+=val;emit({type:'heal',t:u,amount:val,hp:u.hp,shield:u.shield,source:turnContext?.actor.id});log(u.name+' +'+val+' HP');};
   shield=function(u,n){if(!u||u.hp<=0||!B)return;const val=Math.max(u.shield,Math.max(1,Math.floor(n)));u.shield=val;u.shieldUntil=B.round+1;emit({type:'shield',t:u,amount:val});};
   status=function(u,k){if(!u||u.hp<=0)return;if(u.immune){u.immune--;return;}if(k==='skip'&&u.id==='jotaro'&&!u.timeResist){u.timeResist=true;log(u.name+' / RESIST');return;}u[k]=1;emit({type:'status',t:u,status:k});};
   skill=function(a,x,y){
@@ -562,7 +568,7 @@
     legacyHit(a,t,m,pierce);
     if(a.id==='dio'&&a.hp>0&&before>t.hp)heal(a,Math.max(1,Math.floor((before-t.hp)*.2)));
   };
-  status=function(t,k){if(!t||t.hp<=0)return;if(turnContext&&guard(turnContext.actor,t))return;if(t.immune){t.immune--;return;}if(k==='skip'&&t.controlUntil>=(B?.round||1))return;t[k]=1;if(k==='skip')t.controlUntil=(B?.round||1)+1;emit({type:'status',t,status:k});};
+  status=function(t,k){if(!t||t.hp<=0)return;if(turnContext&&guard(turnContext.actor,t))return;if(t.immune){t.immune--;return;}if(k==='skip'&&t.controlUntil>=(B?.round||1))return;t[k]=1;if(k==='skip')t.controlUntil=(B?.round||1)+1;emit({type:'status',t,status:k,source:turnContext?.actor.id});};
   const timeResistance='STAR PLATINUM / СОПРОТИВЛЕНИЕ';
   function timeStop(a,y,event){
     const ger=live(y).find(u=>u.id==='ger'&&ready(u));

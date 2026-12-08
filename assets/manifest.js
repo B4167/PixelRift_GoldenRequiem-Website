@@ -7070,6 +7070,88 @@ const RIFT_ASSETS = {
           ]
         ]
       }
+    },
+    "vfx.morioh.smoke": {
+      "group": "vfx",
+      "key": "morioh-smoke",
+      "file": "assets/vfx/morioh-smoke.png",
+      "sha256": "afc7df83d8073d7d36cfae06219d25aa1873a88e7688f8fee4882ca4f0085ea8",
+      "mime": "image/png",
+      "source": "https://opengameart.org/content/fire-smoke-animations",
+      "author": "Reactorcore",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          10,
+          10
+        ],
+        "duration": 450,
+        "frames": [
+          [
+            0,
+            0,
+            20,
+            20,
+            50
+          ],
+          [
+            20,
+            0,
+            20,
+            20,
+            50
+          ],
+          [
+            40,
+            0,
+            20,
+            20,
+            50
+          ],
+          [
+            60,
+            0,
+            20,
+            20,
+            50
+          ],
+          [
+            80,
+            0,
+            20,
+            20,
+            50
+          ],
+          [
+            100,
+            0,
+            20,
+            20,
+            50
+          ],
+          [
+            120,
+            0,
+            20,
+            20,
+            50
+          ],
+          [
+            140,
+            0,
+            20,
+            20,
+            50
+          ],
+          [
+            160,
+            0,
+            20,
+            20,
+            50
+          ]
+        ]
+      }
     }
   }
 };
