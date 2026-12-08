@@ -6380,7 +6380,12 @@ const RIFT_ASSETS = {
       "author": "Kevin MacLeod",
       "license": "CC-BY-4.0",
       "file": "assets/music/music-menu.ogg",
-      "sha256": "a32ba73dcfd1cc62b1604d690a745fa5d01b65cd203237289091d77c0b451ec7"
+      "sha256": "a32ba73dcfd1cc62b1604d690a745fa5d01b65cd203237289091d77c0b451ec7",
+      "localFile": "assets/private/music/music-menu.mp3",
+      "localSha256": "37b5f823b7116262051d091cc2b0a738cb92d352854040dfb474163830a6c620",
+      "localSource": "User supplied: A Quiet Life",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only"
     },
     "ui.menu-click": {
       "group": "extra",
