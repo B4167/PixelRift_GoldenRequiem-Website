@@ -124,14 +124,19 @@ python tools/assets.py add "C:\path\portrait.png" --id visual.jotaro.portrait --
 `meta.offsetX` (отступ за спину в долях ширины места бойца) и
 `meta.offsetY` (смещение от линии ног в долях высоты).
 
-В локальной версии DIO использует объединённый спрайт. Параметр
-`visual.dio.body.meta.combined: true` использует этот же файл в карточках
-и отключает отдельную отрисовку стенда в бою. Исходники хранятся под
-`Materials_for_agent/Incoming/Characters/DIO`, обработанные файлы под
-`assets/private/`. Звуки заменяются по ID `sound.dio.impact`,
+В локальной версии оба бойца используют объединённые спрайты. Параметр
+`meta.combined: true` у ресурса тела применяет этот же файл в карточках
+и отключает отдельную отрисовку стенда в бою. Исходники хранятся в
+`Materials_for_agent/Incoming/Characters/`, обработанные файлы в
+`assets/private/`. Звуки DIO заменяются по ID `sound.dio.impact`,
 `sound.dio.barrage`, `sound.dio.za-warudo`, `sound.dio.freeze`,
 `sound.dio.clock`, `sound.dio.resume` и `sound.dio.laugh`.
+У Джотаро это `sound.jotaro.impact`, `sound.jotaro.ora`,
+`sound.jotaro.time-voice`, `sound.jotaro.freeze` и `sound.jotaro.resume`.
+Клипы Джотаро подготовлены как моно Ogg 48 кГц с подрезкой и короткими
+фейдами. Источники указаны в манифесте.
 
-После `python tools/assets.py local` запустите `dio.demo.html` для
-тренировки на Морио с кнопками обычного удара, Muda Muda и ZA WARUDO.
-Тренировка запускается из отдельного режима и не записывает прогресс.
+После `python tools/assets.py local` запустите `dio.demo.html` или
+`jotaro.demo.html` для тренировки на Морио. В чистом клоне можно открыть
+`index.html#dio-demo` или `index.html#jotaro-demo`. Обе тренировки
+запускаются без наград и записи прогресса.

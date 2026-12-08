@@ -6420,7 +6420,22 @@ const RIFT_ASSETS = {
     "visual.jotaro.body": {
       "group": "extra",
       "key": "jotaro.body",
-      "file": null
+      "file": null,
+      "meta": {
+        "combined": true,
+        "facesRight": true,
+        "feetX": 0.75,
+        "feetY": 1
+      },
+      "mime": "image/png",
+      "source": "https://es.pixilart.com/art/jotaro-and-star-platinum-aede10f55f99849",
+      "author": "quinn-the-based",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/characters/visual-jotaro-body.png",
+      "localSha256": "7ac7bed27205c4b9a8abb1e7724124c1f132e28bcbfba0ff79f1cd749ffb683c",
+      "localSource": "https://es.pixilart.com/art/jotaro-and-star-platinum-aede10f55f99849",
+      "localAuthor": "quinn-the-based",
+      "localLicense": "UNVERIFIED — local only"
     },
     "visual.jotaro.stand": {
       "group": "extra",
@@ -6461,6 +6476,76 @@ const RIFT_ASSETS = {
       "group": "extra",
       "key": "dio.portrait",
       "file": null
+    },
+    "sound.jotaro.ora": {
+      "file": null,
+      "group": "audio",
+      "key": "jotaro-ora",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/star-platinum-beats-up-dio-48694/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-jotaro-ora.ogg",
+      "localSha256": "e619c79ef67ab9513713620ec5b7dc65f2353449dd8ab92a30e3e9682709cc77",
+      "localSource": "https://www.myinstants.com/en/instant/star-platinum-beats-up-dio-48694/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only"
+    },
+    "sound.jotaro.impact": {
+      "file": null,
+      "group": "audio",
+      "key": "jotaro-impact",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/jotaros-punching-sound-effects-13896/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-jotaro-impact.ogg",
+      "localSha256": "064fc3174d8ed557b7ff6fcce019de3237210da7e7e6ce4c940b6b77e9a5d185",
+      "localSource": "https://www.myinstants.com/en/instant/jotaros-punching-sound-effects-13896/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only"
+    },
+    "sound.jotaro.time-voice": {
+      "file": null,
+      "group": "audio",
+      "key": "jotaro-time-voice",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/star-platinum-the-world-7588/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-jotaro-time-voice.ogg",
+      "localSha256": "3e15207332936d5f02e609e028e212cf5ebf257ceaa0a9fd99e0486d882ddb94",
+      "localSource": "https://www.myinstants.com/en/instant/star-platinum-the-world-7588/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only"
+    },
+    "sound.jotaro.freeze": {
+      "file": null,
+      "group": "audio",
+      "key": "jotaro-freeze",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/jotaro-time-stop-sound-effect-/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-jotaro-freeze.ogg",
+      "localSha256": "5e9dda353598e873d80a0e8f702516253cec4423b9454294b78635cd0e5fbddc",
+      "localSource": "https://www.myinstants.com/en/instant/jotaro-time-stop-sound-effect-/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only"
+    },
+    "sound.jotaro.resume": {
+      "file": null,
+      "group": "audio",
+      "key": "jotaro-resume",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/jotaros-time-stop-and-resume-2/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-jotaro-resume.ogg",
+      "localSha256": "2797acc84081e99a762d7fc1a4a2fe24e7d5d70f06877d8115b1f744d3406832",
+      "localSource": "https://www.myinstants.com/en/instant/jotaros-time-stop-and-resume-2/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only"
     },
     "sound.dio.impact": {
       "file": null,

@@ -10,7 +10,8 @@ window.RiftFront = (() => {
   const fullscreen = $('frontFullscreen');
   const settingsStatus = $('frontSettingsStatus');
   const preferenceKey = 'pixel-rift-front-preferences';
-  const demoOnly = location.hash === '#dio-demo';
+  const demoFighter = { '#dio-demo': 'dio', '#jotaro-demo': 'jotaro' }[location.hash];
+  const demoOnly = Boolean(demoFighter);
   const menuMusic = createAudio('music.menu');
   menuMusic.loop = true;
   menuMusic.volume = 0;
@@ -210,7 +211,7 @@ window.RiftFront = (() => {
     musicUnlocked = true;
     show('game');
     RiftMedia.setSessionActive(true);
-    if (demoOnly) RiftMedia.openDioDemo();
+    if (demoOnly) RiftMedia.openCharacterDemo(demoFighter);
     window.scrollTo(0, 0);
     const first = $('view').querySelector('[data-action^="starter:"], [data-action="start"], [data-media="demo:hit"]');
     (first && !first.disabled ? first : returnButton).focus({ preventScroll: true });
@@ -221,7 +222,7 @@ window.RiftFront = (() => {
       toast('Остановите автофарм и дождитесь завершения текущего боя.');
       return;
     }
-    if (demoOnly) RiftMedia.closeDioDemo();
+    if (demoOnly) RiftMedia.closeCharacterDemo();
     else if (S) save();
     show('menu');
     RiftMedia.setSessionActive(false);

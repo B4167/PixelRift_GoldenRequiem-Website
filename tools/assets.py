@@ -32,12 +32,14 @@ def local_registry(manifest):
     if html.count(marker) != 1:
         raise ValueError("Local registry insertion marker missing or ambiguous")
     (ROOT / "index.local.html").write_text(html.replace(marker, '  <script src="assets/private/local.js"></script>'), encoding="utf-8")
-    (ROOT / "dio.demo.html").write_text(
-        '<!doctype html><html lang="ru"><meta charset="utf-8">'
-        '<meta http-equiv="refresh" content="0;url=index.local.html#dio-demo">'
-        '<title>Тренировка DIO</title><a href="index.local.html#dio-demo">Открыть тренировку DIO</a></html>',
-        encoding="utf-8",
-    )
+    for ident, name in (("dio", "DIO"), ("jotaro", "Джотаро")):
+        target = f"index.local.html#{ident}-demo"
+        (ROOT / f"{ident}.demo.html").write_text(
+            '<!doctype html><html lang="ru"><meta charset="utf-8">'
+            f'<meta http-equiv="refresh" content="0;url={target}">'
+            f'<title>Тренировка {name}</title><a href="{target}">Открыть тренировку {name}</a></html>',
+            encoding="utf-8",
+        )
     print("Local entry: index.local.html; originals:", len(selected), "/", sum(bool(e.get("localFile")) for e in manifest["entries"].values()))
 
 def verify(manifest):

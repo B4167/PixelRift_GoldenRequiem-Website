@@ -338,13 +338,31 @@ await waitFor('!!document.querySelector(".dio-demo-view .fighter")', 5000, 'stan
 await click('.dio-demo-view [data-media="profile:dio"]');
 report.steps.freshDioDemo = await evalJs("!S && !localStorage.getItem(KEY) && document.getElementById('modal').open && document.querySelector('.dio-profile').textContent.includes('ZA WARUDO')");
 
+demoUrl.searchParams.set('review', 'jotaro');
+demoUrl.hash = 'jotaro-demo';
+await send('Page.navigate', {url: demoUrl.href});
+await waitFor('window.RiftFront?.demo && !document.getElementById("mainMenu").hidden', 10000, 'Jotaro training menu');
+await click('#bootStart');
+await click('.dio-demo-view [data-media="profile:jotaro"]');
+report.steps.freshJotaroDemo = await evalJs("!S && !localStorage.getItem(KEY) && document.getElementById('modal').open && document.querySelector('.dio-profile').textContent.includes('ORA ORA')");
+await click('.dio-profile-close');
+await click('.dio-demo-view [data-media="demo:resist"]');
+await waitFor('!!document.querySelector("[data-dio-time] .time-resisted[data-fighter=previewa]")', 5000, 'Jotaro resists DIO');
+await click('.dio-demo-view [data-media="demo:ult"]');
+await waitFor('!!document.querySelector("[data-jotaro-time] .jotaro-time-owner")', 5000, 'Star Platinum stops time');
+await click('.dio-demo-view [data-media="demo-speed"]');
+report.steps.jotaroTimeStop = await evalJs(`speed===2 && !document.querySelector('[data-dio-time]') &&
+  getComputedStyle(document.querySelector('[data-jotaro-time] .fighter.enemy .actor-wrap')).animationPlayState === 'paused'`);
+await waitFor('!document.querySelector("[data-jotaro-time]")', 5000, 'Star Platinum releases time');
+report.steps.jotaroTrainingNoSave = await evalJs("!localStorage.getItem(KEY) && !localStorage.getItem(KEY + '-backup')");
+
 // 6. Final verdict.
 report.pass = {
   audioSignal: !process.env.RIFT_AUDIO_SIGNAL || report.audioSignal.ok,
   winSoundDisabled: report.winSoundDisabled === true,
   documentLoaded: report.steps.documentLoaded === true,
   bootComplete: report.steps.bootComplete === true,
-  menuAndSave: ['hiddenBoot','menuAppeared','keyboard','confirmBeforeStart','options','menuAudioInitiallyPaused','menuAudioStarted','menuAudioStopped','menuReturn','noMusicOverlap','keepSave','exit','reset','freshDioDemo'].every(key => report.steps[key] === true),
+  menuAndSave: ['hiddenBoot','menuAppeared','keyboard','confirmBeforeStart','options','menuAudioInitiallyPaused','menuAudioStarted','menuAudioStopped','menuReturn','noMusicOverlap','keepSave','exit','reset','freshDioDemo','freshJotaroDemo','jotaroTimeStop','jotaroTrainingNoSave'].every(key => report.steps[key] === true),
   mediaLoaded: !!(report.media && report.media.images > 0 && report.media.sounds > 0 && report.media.failed.length === 0),
   musicPlaying: !!(report.music && report.music.paused === false && report.steps.battleMusicDucks),
   graphicsVisible: !!(report.graphicsPass && report.graphicsPass.painted > 0 && report.graphicsPass.failedImages.length === 0),
