@@ -218,7 +218,9 @@ window.RiftFront = (() => {
     $('bootBar').value = completed;
     $('bootPercent').textContent = Math.floor(total ? completed / total * 100 : 0) + '%';
     // Announce the loading phase rather than flooding assistive tech on every file.
-    if (completed === 1) $('bootStatus').textContent = 'Загрузка графики и звука';
+    const status = $('bootStatus');
+    const loading = 'Загрузка ресурсов';
+    if (completed > 0 && status.textContent !== loading) status.textContent = loading;
   }
 
   function loadArtwork() {
