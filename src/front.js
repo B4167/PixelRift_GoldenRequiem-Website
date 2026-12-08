@@ -10,9 +10,17 @@ window.RiftFront = (() => {
   const fullscreen = $('frontFullscreen');
   const settingsStatus = $('frontSettingsStatus');
   const preferenceKey = 'pixel-rift-front-preferences';
+  const demoOnly = location.hash === '#dio-demo';
   const menuMusic = createAudio('music.menu');
   menuMusic.loop = true;
   menuMusic.volume = 0;
+  const optionalMusic = new Map();
+  for (const id of ['music.battle', 'music.boss']) {
+    if (!RiftAssets.url(id)) continue;
+    const audio = createAudio(id);
+    audio.loop = true;
+    optionalMusic.set(id, audio);
+  }
   const menuCues = {
     click: createAudio('ui.menu-click'),
     confirm: createAudio('ui.menu-confirm')
@@ -45,10 +53,16 @@ window.RiftFront = (() => {
   function syncMusic() {
     const { sound, music, musicVolume } = preferences();
     const level = Math.min(1, Math.max(0, Number(musicVolume) || 0));
-    const volume = playing && page === 'battle' && B ? level * .45 : level;
-    const next = musicUnlocked && sound && music !== false && volume > 0 && !document.hidden
-      ? playing ? RiftMedia.music : root.dataset.screen === 'menu' ? menuMusic : null
-      : null;
+    const inBattle = playing && page === 'battle' && !!B;
+    const kind = B?.config.kind;
+    const isBoss = inBattle && (['raid', 'event'].includes(kind) || (run && run.n % 10 === 0));
+    const trackId = (isBoss && optionalMusic.has('music.boss') && 'music.boss')
+      || (inBattle && optionalMusic.has('music.battle') && 'music.battle') || 'music.main';
+    const gameTrack = playing ? optionalMusic.get(trackId) || RiftMedia.music : null;
+    const levelForBattle = trackId === 'music.main' ? .45 : .78;
+    const volume = inBattle ? level * levelForBattle : level;
+    const allowed = musicUnlocked && sound && music !== false && volume > 0 && !document.hidden;
+    const next = allowed ? gameTrack || (root.dataset.screen === 'menu' ? menuMusic : null) : null;
     const target = next ? volume : 0;
     if (next === requestedMusic && target === requestedVolume && !document.hidden) return;
     requestedMusic = next;
@@ -89,6 +103,12 @@ window.RiftFront = (() => {
       }).catch(error => {
         if (revision === musicRevision) {
           stopMusic(next);
+          if (optionalMusic.has(trackId) && optionalMusic.get(trackId) === next && error.name !== 'NotAllowedError') {
+            optionalMusic.delete(trackId);
+            requestedMusic = undefined;
+            syncMusic();
+            return;
+          }
           const id = next === menuMusic ? 'music.menu' : 'music.main';
           const fallback = new URL(RiftAssets.entries[id].file, document.baseURI).href;
           if (RiftAssets.local.includes(id) && next.src !== fallback && error.name !== 'NotAllowedError') {
@@ -158,11 +178,12 @@ window.RiftFront = (() => {
   }
 
   function preferences() {
-    return { ...defaults, ...(S?.settings ?? localPreferences) };
+    return { ...defaults, ...(!demoOnly && S ? S.settings : localPreferences) };
   }
 
   function storeLocalPreferences(values) {
     localPreferences = Object.fromEntries(Object.keys(defaults).map(key => [key, values[key]]));
+    if (demoOnly) return;
     try { localStorage.setItem(preferenceKey, JSON.stringify(localPreferences)); } catch {}
   }
 
@@ -189,8 +210,9 @@ window.RiftFront = (() => {
     musicUnlocked = true;
     show('game');
     RiftMedia.setSessionActive(true);
+    if (demoOnly) RiftMedia.openDioDemo();
     window.scrollTo(0, 0);
-    const first = $('view').querySelector('[data-action^="starter:"], [data-action="start"]');
+    const first = $('view').querySelector('[data-action^="starter:"], [data-action="start"], [data-media="demo:hit"]');
     (first && !first.disabled ? first : returnButton).focus({ preventScroll: true });
   }
 
@@ -199,7 +221,8 @@ window.RiftFront = (() => {
       toast('Остановите автофарм и дождитесь завершения текущего боя.');
       return;
     }
-    if (S) save();
+    if (demoOnly) RiftMedia.closeDioDemo();
+    else if (S) save();
     show('menu');
     RiftMedia.setSessionActive(false);
     window.scrollTo(0, 0);
@@ -242,7 +265,7 @@ window.RiftFront = (() => {
       value = Number(field.value) / 100;
       settingsDialog.querySelector(`output[for="${field.id}"]`).value = field.value + '%';
     }
-    if (S) {
+    if (S && !demoOnly) {
       S.settings[field.name] = value;
       document.body.classList.toggle('quiet', S.settings.quiet);
       save();
@@ -290,7 +313,7 @@ window.RiftFront = (() => {
   menu.querySelector('.front-nav').addEventListener('keydown', event => {
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const buttons = [...menu.querySelectorAll('button')];
+    const buttons = [...menu.querySelectorAll('button:not([hidden])')];
     const current = buttons.indexOf(document.activeElement);
     const index = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
       : (current + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
@@ -298,6 +321,10 @@ window.RiftFront = (() => {
   });
 
   play.addEventListener('click', enterGame);
+  if (demoOnly) {
+    play.textContent = 'Тренировка DIO';
+    $('frontNew').hidden = true;
+  }
   $('frontNew').addEventListener('click', () => ask('Начать новую игру?',
     S ? 'Текущее сохранение и его резервная копия будут удалены.' : 'Сначала выберите бойца для своего отряда.',
     'Начать', () => {
@@ -355,5 +382,5 @@ window.RiftFront = (() => {
     $('bootStatus').textContent = 'Загрузка прервана. Переоткройте index.html.';
   });
 
-  return { preferences, syncMusic, get playing() { return playing; } };
+  return { preferences, syncMusic, demo: demoOnly, get playing() { return playing; } };
 })();

@@ -353,3 +353,37 @@ body.rift-session.quiet #gameShell { animation: none; }
 @keyframes part-hover {
   50% { translate: 0 -4px; }
 }
+
+#gameShell .dio-combined .actor-body { height: 116%; }
+#gameShell .dio-combined .actor-wrap { transition: opacity .23s ease, filter .23s ease; }
+#gameShell .fighter-portrait .combined-portrait { object-fit: contain; }
+#gameShell .dio-combined.dio-time-owner .actor-body img {
+  filter: drop-shadow(0 2px 2px #0e161c) drop-shadow(0 0 6px #e6bd6596);
+}
+#gameShell .arena[data-dio-time] .res-scenery {
+  filter: saturate(.27) contrast(1.09) brightness(.77);
+}
+#gameShell .arena[data-dio-time] .scene-vignette {
+  background-color: #13293335;
+}
+#gameShell .arena[data-dio-time] .fighter:not(.dio-time-owner) :is(.actor-wrap, .actor-wrap *, .combat-number) {
+  animation-play-state: paused !important;
+}
+#gameShell .ultimate-cut.dio-time {
+  background: linear-gradient(90deg, #111b22ef, #253338ed 72%, #17202600);
+  border-color: #bda070a0;
+  box-shadow: none;
+}
+#gameShell .ultimate-cut.dio-time strong { color: #ffe2a6; }
+#gameShell .scene-vignette { transition: background-color .28s ease; }
+.dio-demo-session #gameShell main {
+  width: min(1120px, 100%);
+  grid-template-columns: minmax(0, 1fr);
+}
+.dio-demo-session #gameShell :is(main > aside, #hud) { display: none; }
+#gameShell .dio-demo-view .field { min-height: clamp(245px, 54vh, 480px); }
+#gameShell .dio-demo-view .controls button { min-height: 42px; }
+
+@media (max-width: 760px) {
+  #gameShell .dio-combined .actor-body { height: 108%; }
+}

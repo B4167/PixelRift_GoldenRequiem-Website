@@ -64,7 +64,14 @@ Remove-Item Env:RIFT_AUDIO_SIGNAL
 ```powershell
 python tools/assets.py add "C:\path\menu.ogg" --id music.menu --category music --private --replace
 python tools/assets.py add "C:\path\gameplay.ogg" --id music.main --category music --private --replace
+python tools/assets.py add "C:\path\battle.ogg" --id music.battle --category music --private --replace
+python tools/assets.py add "C:\path\boss.ogg" --id music.boss --category music --private --replace
 ```
+
+Для рейдов, мировых боссов и боссов волн приоритет у `music.boss`, затем
+у `music.battle`. Пока эти дорожки пусты, в бою продолжает играть
+`music.main` с пониженной громкостью. Одна композиция завершает затухание
+до запуска следующей.
 
 Для оригинальных звуков кнопок используйте аналогично `ui.menu-click` и `ui.menu-confirm` с категорией `audio`. Фоновая загрузка регистрирует файловые звуки без принудительного декодирования. Chrome читает их при воспроизведении, а целостность локальных файлов проверяет `python tools/assets.py verify`.
 
@@ -108,3 +115,15 @@ python tools/assets.py add "C:\path\portrait.png" --id visual.jotaro.portrait --
 Для стенда можно задать `meta.height` (высота относительно тела),
 `meta.offsetX` (отступ за спину в долях ширины места бойца) и
 `meta.offsetY` (смещение от линии ног в долях высоты).
+
+В локальной версии DIO использует объединённый спрайт. Параметр
+`visual.dio.body.meta.combined: true` использует этот же файл в карточках
+и отключает отдельную отрисовку стенда в бою. Исходники хранятся под
+`Materials_for_agent/Incoming/Characters/DIO`, обработанные файлы под
+`assets/private/`. Звуки заменяются по ID `sound.dio.impact`,
+`sound.dio.barrage`, `sound.dio.za-warudo`, `sound.dio.freeze`,
+`sound.dio.clock`, `sound.dio.resume` и `sound.dio.laugh`.
+
+После `python tools/assets.py local` запустите `dio.demo.html` для
+тренировки на Морио с кнопками обычного удара, Muda Muda и ZA WARUDO.
+Тренировка запускается из отдельного режима и не записывает прогресс.
