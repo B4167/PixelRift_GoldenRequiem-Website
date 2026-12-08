@@ -11,6 +11,7 @@ import { pathToFileURL } from 'node:url';
 import { resolve, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { simulateJojoBalance } from './jojo_balance.mjs';
 import { spawn } from 'node:child_process';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -467,6 +468,8 @@ report.steps.saveRecovery = await evalJs(`(() => {
     S=previousState;
     keys.forEach((key,i)=>previous[i]===null?localStorage.removeItem(key):localStorage.setItem(key,previous[i]));
   }
+})()`);
+
 report.steps.stardustCombat = await evalJs(`(() => {
   const make=(id,side)=>Object.assign(combat(mk(id),side),{hp:200,max:200,atk:20});
   const squad=STARDUST_PREVIEW.map(id=>make(id,'ally'));
@@ -513,6 +516,79 @@ report.steps.stardustCombat = await evalJs(`(() => {
   } finally {B=previous;}
 })()`);
 
+report.steps.delayedDamage = await evalJs(`(() => {
+  const make=(id,side)=>Object.assign(combat(mk(id),side),{hp:100,max:100,atk:20});
+  const k=make('kakyoin','ally'), fire=make('avdol','ally'), kira=make('kira','enemy');
+  const josuke=make('josuke','enemy'), dio=make('dio','ally'), foe=make('okuyasu','enemy');
+  const prev=B,previousPage=page;
+  try {
+    B={a:[k,fire,dio],b:[kira,josuke,foe],round:1};page='inventory';
+    ultimate(k,[k],[kira]);kira.hp=4;
+    act(kira,[kira],[k]);
+    const bites=!!k.bomb&&!kira.greenThread&&kira.rewindUsed;
+    k.bomb=null;kira.rewindUsed=false;kira.hp=50;
+    skill(fire,[fire],[kira]);kira.hp=3;
+    act(kira,[kira],[fire]);
+    const burnBites=!!fire.bomb&&!kira.burning&&kira.rewindUsed;
+    fire.bomb=null;skill(fire,[fire],[foe]);ultimate(k,[k],[foe]);
+    ultimate(dio,[dio],[foe]);const stoppedHp=foe.hp;
+    act(foe,[foe],[k]);
+    const stopped=foe.hp===stoppedHp&&foe.greenThread===k&&foe.burning?.left===2;
+    foe.hp=45;skill(josuke,[josuke,foe],[k]);
+    const healOnly=foe.hp===75&&foe.greenThread===k&&foe.burning?.left===2;
+    ultimate(josuke,[josuke,foe],[k]);
+    const cleansed=foe.hp===100&&!foe.greenThread&&!foe.burning;
+    ultimate(k,[k],[foe]);skill(fire,[fire],[foe]);
+    foe.shield=40;foe.shieldUntil=3;k.hp=0;fire.hp=0;const before=foe.hp;
+    act(foe,[foe],[dio]);
+    const shielded=foe.hp===before&&foe.shield===25&&fire.dealt>0;
+    foe.shield=0;
+    act(foe,[foe],[dio]);
+    const persists=foe.hp===before-5&&!foe.burning;
+    return {bites,burnBites,stopped,healOnly,cleansed,shielded,persists};
+  } finally {B=prev;page=previousPage;}
+})()`);
+
+if (process.env.RIFT_JOJO_BALANCE) {
+  const balance = await evalJs(`(${simulateJojoBalance.toString()})()`);
+  writeFileSync(outDir + '/jojo-balance.json', JSON.stringify(balance, null, 2));
+}
+async function labClick(selector) {
+  await evalJs(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'center'})`);
+  await click(selector);
+}
+const labUrl=new URL(url);
+labUrl.searchParams.set('review','jojo-lab');
+labUrl.hash='jojo-lab';
+await send('Page.navigate',{url:labUrl.href});
+await waitFor('window.RiftFront?.demo && !document.getElementById("mainMenu").hidden',10000,'JoJo lab menu');
+const beforeLab=await evalJs('localStorage.getItem(KEY)');
+await labClick('#bootStart');
+await waitFor('B?.lab && B.a.length===1 && B.b.length===1',5000,'JoJo lab');
+for (const side of ['a','b']) {
+  for (let i=0;i<3;i++) {
+    await labClick(`[data-media="lab-add:${side}"]`);
+    await waitFor(`B.${side}.length===${i+2}`,3000,'training slot');
+  }
+}
+const duplicates=await evalJs('B.a.every(u=>u.id==="dio")&&new Set(B.a.map(u=>u.uid)).size===4');
+const options=await evalJs('document.querySelector("[data-lab-slot]").options.length');
+for(let i=0;i<3;i++){
+  await labClick('[data-media="demo-speed"]');
+  await waitFor(`speed===${i+2}`,3000,'training speed');
+}
+await labClick('[data-media^="lab-move:"][data-media$=":hit"]');
+await waitFor('B.a[0].turn===1 && !RiftMedia.queueRunning',8000,'manual hit');
+await labClick('[data-media^="lab-move:"][data-media$=":ult"]');
+await waitFor('B.b.some(u=>u.hp<u.max) && !RiftMedia.queueRunning',8000,'manual ultimate');
+await labClick('[data-media="lab-reset"]');
+await waitFor('[...B.a,...B.b].every(u=>u.hp===u.max)',3000,'training restart');
+await labClick('[data-media="lab-auto"]');
+await waitFor('B.a.some(u=>u.turn>0)',5000,'training automatic');
+await labClick('[data-media="lab-stop"]');
+await waitFor('!RiftMedia.queueRunning && document.querySelector(".dio-demo-view [role=status]").textContent.includes("остановлен")',3000,'training stopped');
+report.steps.fullLab = duplicates && options===10 && beforeLab===await evalJs('localStorage.getItem(KEY)');
+
 report.pass = {
   audioSignal: !process.env.RIFT_AUDIO_SIGNAL || report.audioSignal.ok,
   winSoundDisabled: report.winSoundDisabled === true,
@@ -527,6 +603,8 @@ report.pass = {
   activeRoster: report.steps.activeRoster === true,
   rosterCopy: report.steps.rosterCopy === true,
   saveRecovery: report.steps.saveRecovery === true,
+  fullLab: report.steps.fullLab === true,
+  delayedDamage: Object.values(report.steps.delayedDamage).every(Boolean),
   stardustCombat: Object.values(report.steps.stardustCombat).every(Boolean),
   stateValid: !!(report.battle && report.battle.valid),
   noConsoleErrors: consoleErrors.length === 0 && exceptions.length === 0

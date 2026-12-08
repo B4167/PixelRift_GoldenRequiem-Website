@@ -10,7 +10,7 @@ window.RiftFront = (() => {
   const fullscreen = $('frontFullscreen');
   const settingsStatus = $('frontSettingsStatus');
   const preferenceKey = 'pixel-rift-front-preferences';
-  const demoFighter = { '#stardust-training': 'kakyoin', '#morioh-training': 'josuke', '#dio-demo': 'dio', '#jotaro-demo': 'jotaro' }[location.hash];
+  const demoFighter = { '#jojo-lab': 'dio', '#stardust-training': 'kakyoin', '#morioh-training': 'josuke', '#dio-demo': 'dio', '#jotaro-demo': 'jotaro' }[location.hash];
   const demoOnly = Boolean(demoFighter);
   const menuMusic = createAudio('music.menu');
   menuMusic.loop = true;
@@ -323,7 +323,7 @@ window.RiftFront = (() => {
 
   play.addEventListener('click', enterGame);
   if (demoOnly) {
-    play.textContent = location.hash === '#morioh-training' ? 'Полигон Морио' : 'Тренировка ' + DATA[demoFighter].name;
+    play.textContent = location.hash === '#jojo-lab' ? 'Лаборатория JoJo' : location.hash === '#morioh-training' ? 'Полигон Морио' : 'Тренировка ' + DATA[demoFighter].name;
     $('frontNew').hidden = true;
   }
   $('frontNew').addEventListener('click', () => ask('Начать новую игру?',

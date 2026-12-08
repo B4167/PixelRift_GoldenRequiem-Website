@@ -7247,6 +7247,20 @@ const RIFT_ASSETS = {
       "localLicense": "UNVERIFIED — local only",
       "file": null
     },
+    "sound.holhorse.skill": {
+      "group": "audio",
+      "key": "holhorse-skill",
+      "file": null,
+      "mime": "audio/ogg",
+      "source": "https://www.101soundboards.com/sounds/57307623-v-btl-3hhs01-v-btl-add-3hhs01-07-dan-wan-datsutesutandonandaze",
+      "author": "JoJo All-Star Battle Japanese recording, third-party repost",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-holhorse-skill.ogg",
+      "localSha256": "8bda1bb009c0ea523d96c3041f013b54b4fb59918d0a93c99eeb52ca58e7139a",
+      "localSource": "https://www.101soundboards.com/sounds/57307623-v-btl-3hhs01-v-btl-add-3hhs01-07-dan-wan-datsutesutandonandaze",
+      "localAuthor": "JoJo All-Star Battle Japanese recording, third-party repost",
+      "localLicense": "UNVERIFIED — local only"
+    },
     "sound.kakyoin.skill": {
       "group": "audio",
       "key": "kakyoin-skill",
