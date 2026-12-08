@@ -368,17 +368,23 @@ report.steps.moriohInteractions = await evalJs(`(() => {
     for(const unit of [...squad,...foes])unit.hp=unit.max=180;
     okuyasu.hp=20;skill(josuke,squad,[target]);
     const healed=okuyasu.hp>20 && josuke.hp===180;
+    koichi.hp=60;koichi.skip=1;
+    const beforeUltimate=okuyasu.hp;
+    ultimate(josuke,squad,[target]);
+    const restoredTeam=okuyasu.hp>beforeUltimate && koichi.hp>60 && !koichi.skip && josuke.hp===180;
     target.shield=100;skill(okuyasu,squad,[target]);
     const pierced=target.hp<180 && target.shield>0;
     target.shield=0;skill(koichi,squad,[target]);const turn=target.turn;
     act(target,foes,squad);const skipped=!target.skip && target.turn===turn;
     skill(kira,squad,[target]);const marked=!!target.bomb, prior=other.hp;
-    act(target,foes,squad);const exploded=marked && !target.bomb && other.hp<prior;
+    target.skip=1;
+    act(target,foes,squad);
+    const exploded=marked && !target.bomb && other.hp<prior && !target.skip && target.turn===turn;
     target.hp=1;const after=other.hp;ultimate(okuyasu,squad,[target,other]);
     const retargeted=target.hp===0 && other.hp<after;
     ultimate(dio,foes,[jotaro]);const resisted=jotaro.timeResist && !jotaro.skip;
     B.round++;ultimate(dio,foes,[jotaro]);
-    return healed && pierced && skipped && exploded && retargeted && resisted && jotaro.skip===1;
+    return healed && restoredTeam && pierced && skipped && exploded && retargeted && resisted && jotaro.skip===1;
   } finally {B=previous;}
 })()`);
 
