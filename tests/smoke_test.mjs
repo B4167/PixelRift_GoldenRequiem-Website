@@ -418,6 +418,36 @@ report.steps.activeRoster = await evalJs(`(() => {
   }finally{S=previous.save;world=previous.world;group=previous.group;page=previous.page;prepared=previous.prepared;}
 })()`);
 
+await send('Page.navigate', {url});
+await waitFor('window.RiftFront && !document.getElementById("mainMenu").hidden', 10000, 'roster copy menu');
+await click('#bootStart');
+report.steps.rosterCopy = await evalJs(`(() => {
+  S=initial('rohan');
+  const archived=mk('kars');
+  S.units.push(archived);
+  for(const name of ['battle','inventory','dex','codex','modes','shop','quests','asc','settings']){
+    page=name;render();
+  }
+  page='copy';render();
+  const zero=!$('source')&&!$('target')&&!!$('view').querySelector('[data-action^="recruit:"]');
+  action('copy');action('uncopy');
+  const one=add('josuke');one.atk=17;one.hp=70;
+  render();
+  const single=$('source').options.length===1&&$('target').value===one.uid&&
+    $('view').querySelector('[data-action="copy"]').disabled;
+  action('copy');
+  const preserved=one.atk===17&&one.hp===70;
+  $('copyHp').checked=false;action('uncopy');
+  const restored=one.atk===null&&one.hp===70;
+  const two=add('jotaro');render();
+  $('target').value=one.uid;$('target').onchange();
+  const self=$('view').querySelector('[data-action="copy"]').disabled;
+  $('target').value=two.uid;$('target').onchange();
+  const distinct=!$('view').querySelector('[data-action="copy"]').disabled;
+  action('copy');
+  return zero&&single&&preserved&&restored&&self&&distinct&&two.atk===stat(one,'atk')&&two.hp===70&&valid(S);
+})()`);
+
 report.pass = {
   audioSignal: !process.env.RIFT_AUDIO_SIGNAL || report.audioSignal.ok,
   winSoundDisabled: report.winSoundDisabled === true,
@@ -430,6 +460,7 @@ report.pass = {
   battleCompleted: report.steps.battleCompleted === true,
   moriohInteractions: report.steps.moriohInteractions === true,
   activeRoster: report.steps.activeRoster === true,
+  rosterCopy: report.steps.rosterCopy === true,
   stateValid: !!(report.battle && report.battle.valid),
   noConsoleErrors: consoleErrors.length === 0 && exceptions.length === 0
 };
