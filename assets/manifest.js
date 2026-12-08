@@ -6420,22 +6420,18 @@ const RIFT_ASSETS = {
     "visual.jotaro.body": {
       "group": "extra",
       "key": "jotaro.body",
-      "file": null,
+      "file": "assets/characters/pixelrift-jotaro.png",
       "meta": {
         "combined": true,
-        "facesRight": true,
-        "feetX": 0.75,
+        "facesRight": false,
+        "feetX": 0.321,
         "feetY": 1
       },
       "mime": "image/png",
-      "source": "https://es.pixilart.com/art/jotaro-and-star-platinum-aede10f55f99849",
-      "author": "quinn-the-based",
-      "license": "UNVERIFIED — local only",
-      "localFile": "assets/private/characters/visual-jotaro-body.png",
-      "localSha256": "7ac7bed27205c4b9a8abb1e7724124c1f132e28bcbfba0ff79f1cd749ffb683c",
-      "localSource": "https://es.pixilart.com/art/jotaro-and-star-platinum-aede10f55f99849",
-      "localAuthor": "quinn-the-based",
-      "localLicense": "UNVERIFIED — local only"
+      "source": "User-approved Gemini sprite, LibreSprite and Pillow",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "sha256": "bb2c310d5d789fbbb2220d17bf50824437b0e1b580a56ecb2c034234d8e56d98"
     },
     "visual.jotaro.stand": {
       "group": "extra",
