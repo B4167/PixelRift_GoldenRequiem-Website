@@ -6411,6 +6411,36 @@ const RIFT_ASSETS = {
       "localSource": "Godot: assets/audio/ui/confirm.mp3",
       "localAuthor": "Unverified",
       "localLicense": "UNVERIFIED — local only"
+    },
+    "visual.jotaro.body": {
+      "group": "extra",
+      "key": "jotaro.body",
+      "file": null
+    },
+    "visual.jotaro.stand": {
+      "group": "extra",
+      "key": "jotaro.stand",
+      "file": null
+    },
+    "visual.jotaro.portrait": {
+      "group": "extra",
+      "key": "jotaro.portrait",
+      "file": null
+    },
+    "visual.dio.body": {
+      "group": "extra",
+      "key": "dio.body",
+      "file": null
+    },
+    "visual.dio.stand": {
+      "group": "extra",
+      "key": "dio.stand",
+      "file": null
+    },
+    "visual.dio.portrait": {
+      "group": "extra",
+      "key": "dio.portrait",
+      "file": null
     }
   }
 };

@@ -27,6 +27,8 @@
   const music=new Audio(GOLDEN_MEDIA.music);music.loop=true;music.preload='none';let musicAllowed=false;
   function syncMusic(){window.RiftFront?.syncMusic();}
   const images=new Map(),buffers=new Map(),failed=[];
+  const featured=new Set(['jotaro','dio']);
+  const visualLayers=['body','stand','portrait'];
   const stats={images:0,sounds:0,played:0,fx:0,maxVoices:0};
   let ctxAudio=null,master=null,unlocked=false,ambientVoice=null,visualSeed=97;
   const voices=new Set(),recent=new Map();
@@ -101,6 +103,45 @@
     if(should&&!ambientVoice)ambientVoice=sound('wind',{gain:.12,loop:true});
   }
   function loadImage(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('image decode'));i.src=src;});}
+  function visualId(id,layer){return `visual.${id}.${layer}`;}
+  function visualAsset(id,layer){
+    const key=visualId(id,layer);
+    const image=images.get(key);
+    return image?{image,meta:RiftAssets.entries[key].meta||{}}:null;
+  }
+  function visualScale(meta,enemy){
+    return (meta.facesRight!==false)===!enemy?1:-1;
+  }
+  function standVisual(id,enemy){
+    const art=visualAsset(id,'stand');
+    if(!art)return standArt(id);
+    return `<img class="stand-image" src="${art.image.src}" alt="" style="scale:${visualScale(art.meta,enemy)} 1">`;
+  }
+  function standLayer(u,name,enemy){
+    const art=visualAsset(u.id,'stand');
+    let style='';
+    if(art){
+      const {meta,image}=art;
+      const x=Number.isFinite(meta.offsetX)?meta.offsetX:.2;
+      const y=Number.isFinite(meta.offsetY)?meta.offsetY:-.04;
+      const height=Number.isFinite(meta.height)?meta.height:1.04;
+      style=`style="--stand-x:${(enemy?x:-x)*100}%;--stand-y:${y*100}%;--stand-height:${height*100}%;--stand-ratio:${image.naturalWidth}/${image.naturalHeight}"`;
+    }
+    return `<div class="stand-ghost ${art?'part-stand':''}" title="${name}" ${style}>${standVisual(u.id,enemy)}</div>`;
+  }
+  function bodyVisual(u){
+    const art=visualAsset(u.id,'body');
+    if(!art)return pic(u,'sprite');
+    const {image,meta}=art, flip=visualScale(meta,u.side==='enemy');
+    const x=Number.isFinite(meta.feetX)?meta.feetX:.5;
+    const y=Number.isFinite(meta.feetY)?meta.feetY:1;
+    return `<span class="actor-body" style="--foot-x:${(flip===1?x:1-x)*100}%;--foot-y:${y*100}%;--body-ratio:${image.naturalWidth}/${image.naturalHeight}"><img src="${image.src}" alt="" style="scale:${flip} 1"></span>`;
+  }
+  const previousPic=pic;
+  pic=function(u,cls='mini'){
+    const portrait=cls==='mini'&&featured.has(u.id)?visualAsset(u.id,'portrait'):null;
+    return portrait?`<img class="mini part-portrait" src="${portrait.image.src}" alt="">`:previousPic(u,cls);
+  };
   const loadProgress={completed:0,total:0};
   async function preload(){
     const tasks=[];
@@ -112,6 +153,12 @@
     for(const [k,v]of Object.entries(RIFT_PACK.vfx))tasks.push(loadImage(v.src).then(i=>{images.set(k,i);stats.images++;}).catch(()=>failed.push(k)).finally(step));
     for(const [k,v]of Object.entries(RIFT_PACK.environment))tasks.push(loadImage(v).then(i=>{images.set('env:'+k,i);stats.images++;}).catch(()=>failed.push(k)).finally(step));
     for(const [k,v]of Object.entries(GOLDEN_MEDIA.images))tasks.push(loadImage(v).then(i=>{images.set('gold:'+k,i);stats.images++;}).catch(()=>failed.push('gold:'+k)).finally(step));
+    for(const id of featured)for(const layer of visualLayers){
+      const key=visualId(id,layer),src=RiftAssets.url(key);
+      if(!src)continue;
+      loadProgress.total++;
+      tasks.push(loadImage(src).then(i=>{images.set(key,i);stats.images++;}).catch(()=>failed.push(key)).finally(step));
+    }
     const c=audioInit();
     for(const [k,v]of Object.entries(RIFT_PACK.audio)){
       if(v.src.startsWith('data:')){
@@ -131,7 +178,7 @@
   }
   function position(u,feet=false){
     const arena=document.querySelector('.arena'),el=u&&document.querySelector(`[data-fighter="${u.uid}"]`);if(!arena||!el)return null;
-    const a=arena.getBoundingClientRect(),r=el.getBoundingClientRect(),c=el.querySelector('canvas'),s=c?.getBoundingClientRect()||r;
+    const a=arena.getBoundingClientRect(),r=el.getBoundingClientRect(),c=el.querySelector('.actor-body, .actor-wrap > canvas'),s=c?.getBoundingClientRect()||r;
     return{x:s.left-a.left+s.width/2,y:s.top-a.top+s.height*(feet?.92:.55)};
   }
   function fx(key,p,scale=2.2,{delay=0,ttl=0,flip=false,rate=1}={}){
@@ -196,7 +243,7 @@
     const ghost=document.createElement('div');ghost.className='stand-flight'+(a.side==='enemy'?' reverse':'');
     const duration=Math.max(170,(ult?650:470)/speed);
     ghost.style.cssText=`left:${p.x}px;top:${p.y}px;--dx:${(q.x-p.x)*.91}px;--dy:${q.y-p.y}px;--duration:${duration}ms;`;
-    if(STANDS[a.id])ghost.innerHTML=standArt(a.id);else {const c=el?.querySelector('canvas');if(c){const cc=document.createElement('canvas');cc.width=c.width;cc.height=c.height;cc.getContext('2d').drawImage(c,0,0);ghost.append(cc);}}
+    if(STANDS[a.id])ghost.innerHTML=standVisual(a.id,a.side==='enemy');else {const c=el?.querySelector('canvas');if(c){const cc=document.createElement('canvas');cc.width=c.width;cc.height=c.height;cc.getContext('2d').drawImage(c,0,0);ghost.append(cc);}}
     arena.append(ghost);el?.classList.add('summoning');el?.classList.add('attack');
     setTimeout(()=>{ghost.remove();el?.classList.remove('summoning','attack');},duration+30);
   };
@@ -208,6 +255,11 @@
     floating(target,e.amount?'\u2212'+e.amount:RU.shield,e.amount?'damage':'guard');setHealth(target,e.hp,e.shield);
     sound(e.blocked&&!e.amount?'block':['explosion','bomb'].includes(e.effect)?'explode':huge?'heavy':['punch1','punch2','punch3'][Math.floor(rnd()*3)],{gain:e.effect==='explosion'?.5:.48,pan:target.side==='enemy'?.18:-.18,rate:.95+rnd()*.1});
     const el=document.querySelector(`[data-fighter="${target.uid}"]`);el?.classList.add('hit');setTimeout(()=>el?.classList.remove('hit'),160);
+    if(e.amount&&featured.has(target.id)&&!lite()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const actor=el?.querySelector('.actor-wrap');
+      const push=target.side==='enemy'?1:-1;
+      actor?.animate([{translate:'none'},{translate:`${push*(huge?7:4)}px 1px`,offset:.3},{translate:'none'}],{duration:huge?190:145,easing:'ease-out'});
+    }
     if(dead)unitFX('death',target,2.4,{delay:100});
   }
   const skillClips={heal:'bloom',pierce:'erasure',stun:'gravity',ora:'barrage',world:'time',silence:'silence',bomb:'mark',shield:'shield',bind:'vines',harvest:'harvest',adapt:'shield',teamheal:'bloom',life:'life',cancel:'cleanse',extra:'haste',regen:'bloom',evade:'blink',aoe:'shockwave',rage:'aura'};
@@ -437,8 +489,23 @@
   const oldScene=scene;scene=function(){if(world!==0&&page!=='studio')return oldScene();const k=currentScene();return `<div class="res-scenery" data-scene="${k}" style="background-image:url('${GOLDEN_MEDIA.images[k]||RIFT_PACK.environment[k]||GOLDEN_MEDIA.images.bridge}')"></div><div class="scene-vignette"></div>`;};
   // Stable DOM nodes during a turn are essential: the effect surface is never replaced by refreshBattle.
   fighter=function(u){
-    const d=ULT[u.id],s=STANDS[u.id];
-    return `<div class="fighter ${u.side==='enemy'?'enemy':''} ${u.hp<=0?'dead':''}" data-fighter="${u.uid}" style="--unit-accent:${s?s[1]:DATA[u.id].color}"><div class="actor-wrap"><div class="unit-shadow"></div>${s?`<div class="stand-ghost" title="${s[0]}">${standArt(u.id)}</div>`:''}${pic(u,'sprite')}</div><div class="tag"><b>${u.name}</b>${u.v?`<span class="variant-label">${VARIANTS[u.v]}</span>`:''}<div class="bar"><i style="width:${100*Math.max(0,u.hp)/u.max}%"></i></div><div class="statline"><span class="hp">${u.hp}/${u.max}</span><span class="red">${u.atk} ATK</span><span class="cd">${u.period-u.turn%u.period}</span></div>${d?`<div class="ult-meter" title="${d[0]}"><i style="width:${100*(u.charge||0)/d[1]}%"></i><span>ULT ${u.charge||0}/${d[1]}</span></div>`:''}<div class="statusline"></div>${CANON[u.id]?`<small class="passive-label" title="${CANON[u.id][1]}">${CANON[u.id][0]}</small>`:''}<span class="shield-value">${u.shield?RU.shield+' '+u.shield:''}</span></div></div>`;
+    const d=ULT[u.id],s=STANDS[u.id],isFeatured=featured.has(u.id);
+    const enemy=u.side==='enemy';
+    const head=isFeatured
+      ? `<div class="fighter-identity"><span class="fighter-portrait">${pic(u)}</span><b>${u.name}</b></div>`
+      : `<b>${u.name}</b>`;
+    const stand=s?standLayer(u,s[0],enemy):'';
+    return `<div class="fighter ${isFeatured?'part-three':''} ${enemy?'enemy':''} ${u.hp<=0?'dead':''}" data-fighter="${u.uid}" style="--unit-accent:${s?s[1]:DATA[u.id].color}">
+      <div class="actor-wrap"><div class="unit-shadow"></div>${stand}${isFeatured?bodyVisual(u):pic(u,'sprite')}</div>
+      <div class="tag">${head}${u.v?`<span class="variant-label">${VARIANTS[u.v]}</span>`:''}
+        <div class="bar"><i style="width:${100*Math.max(0,u.hp)/u.max}%"></i></div>
+        <div class="statline"><span class="hp">${u.hp}/${u.max}</span><span class="red">${u.atk} ATK</span><span class="cd">${u.period-u.turn%u.period}</span></div>
+        ${d?`<div class="ult-meter" title="${d[0]}"><i style="width:${100*(u.charge||0)/d[1]}%"></i><span>ULT ${u.charge||0}/${d[1]}</span></div>`:''}
+        <div class="statusline"></div>
+        ${CANON[u.id]?`<small class="passive-label" title="${CANON[u.id][1]}">${CANON[u.id][0]}</small>`:''}
+        <span class="shield-value">${u.shield?RU.shield+' '+u.shield:''}</span>
+      </div>
+    </div>`;
   };
   const originalRefresh=refreshBattle;refreshBattle=function(){originalRefresh();if(B)for(const u of [...B.a,...B.b]){const e=document.querySelector(`[data-fighter="${u.uid}"] .shield-value`);if(e)e.textContent=u.shield?RU.shield+' '+u.shield:'';const l=document.querySelector(`[data-fighter="${u.uid}"] .passive-label`);if(l){l.classList.toggle('proc',!!u.passiveCount);l.textContent=u.id==='mih'?`TIME ACCELERATION ${u.accel||0}/4`:CANON[u.id][0]+(u.passiveCount?' · '+u.passiveCount:'');}}};
   pages.push(['studio',RU.studio],['codex','Архив стендов']);

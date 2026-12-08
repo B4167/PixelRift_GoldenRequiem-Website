@@ -271,3 +271,85 @@ body.rift-session.quiet #gameShell { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   #gameShell, #gameShell *, #gameShell *::before, #gameShell *::after { animation: none !important; transition: none !important; }
 }
+
+/* Character layers share a foot line. Only the artwork is mirrored. */
+#gameShell .part-three .actor-wrap { align-items: flex-end; }
+#gameShell .actor-body {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  height: 100%;
+  aspect-ratio: var(--body-ratio);
+  translate: calc(-1 * var(--foot-x)) calc(-1 * var(--foot-y));
+  pointer-events: none;
+}
+#gameShell :is(.actor-body img, .stand-image) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+#gameShell .actor-body img { filter: drop-shadow(0 3px 1px #111b22ae); }
+#gameShell .part-three.attack .actor-body img { animation: part-lunge .28s ease-out; }
+#gameShell .part-three.enemy.attack .actor-body img { --advance: -9px; }
+#gameShell .part-three .stand-ghost {
+  transition: opacity .16s ease, filter .16s ease;
+}
+#gameShell .part-three .part-stand,
+#gameShell .part-three.enemy .part-stand {
+  left: calc(50% + var(--stand-x));
+  top: calc(100% + var(--stand-y));
+  right: auto;
+  width: auto;
+  height: var(--stand-height);
+  aspect-ratio: var(--stand-ratio);
+  translate: -50% -100%;
+  transform: none;
+  animation: none;
+}
+#gameShell .part-three:not(.dead) .part-stand img { animation: part-hover 2.8s ease-in-out infinite; }
+#gameShell .part-three .fighter-identity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 25px;
+}
+#gameShell .fighter-identity b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#gameShell .fighter-portrait {
+  display: block;
+  flex: 0 0 24px;
+  height: 25px;
+  overflow: hidden;
+  border: 1px solid #64808588;
+  border-radius: 4px;
+  background: #29424c;
+}
+#gameShell .fighter-portrait .mini {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  filter: none;
+  transform: none;
+  animation: none;
+}
+#gameShell .fighter-portrait canvas {
+  object-fit: cover;
+  object-position: center 16%;
+  scale: 1.65;
+  transform-origin: 50% 12%;
+}
+#gameShell .fighter-portrait img { object-fit: cover; }
+
+@keyframes part-lunge {
+  45% { translate: var(--advance, 9px) -2px; }
+}
+@keyframes part-hover {
+  50% { translate: 0 -4px; }
+}

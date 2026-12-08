@@ -85,3 +85,26 @@ python tools/assets.py add "C:\path\menu.webp" --id background.front --category 
 
 Запускайте `index.local.html`. Изменения локального манифеста после этой команды храните
 в своей копии, если они относятся к приватному оригиналу.
+
+## Джотаро, DIO и их стенды
+
+У каждого бойца есть три независимых ресурса: `visual.jotaro.body`,
+`visual.jotaro.stand`, `visual.jotaro.portrait` и те же суффиксы под
+`visual.dio.*`. Стойку и стенд лучше готовить отдельными прозрачными PNG
+с равномерным масштабом и минимальными полями. Портрет можно подготовить
+отдельным квадратным изображением.
+
+```powershell
+python tools/assets.py add "C:\path\body.png" --id visual.jotaro.body --category characters --private --replace
+python tools/assets.py add "C:\path\stand.png" --id visual.jotaro.stand --category stands --private --replace
+python tools/assets.py add "C:\path\portrait.png" --id visual.jotaro.portrait --category portraits --private --replace
+```
+
+Для тела настройте `meta.feetX` и `meta.feetY` в манифесте, если ступни
+смещены от нижней середины исходника. Это доли ширины и высоты от верхнего
+левого угла. Для тела и стенда `meta.facesRight: false` обозначает исходник,
+смотрящий влево. Размер PNG может отличаться между материалами. Существующее
+изображение остаётся запасным для каждого незаполненного слоя.
+Для стенда можно задать `meta.height` (высота относительно тела),
+`meta.offsetX` (отступ за спину в долях ширины места бойца) и
+`meta.offsetY` (смещение от линии ног в долях высоты).
