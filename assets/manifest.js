@@ -6654,6 +6654,138 @@ const RIFT_ASSETS = {
       "group": "extra",
       "key": "music.boss",
       "file": null
+    },
+    "sound.josuke.skill": {
+      "group": "audio",
+      "key": "josuke-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/crazy-diamond-summon-51539/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-josuke-skill.ogg",
+      "localSha256": "783697b582014c997af4e4dc6717c98f06de1c3386e41e761953516f0eef3489",
+      "localSource": "https://www.myinstants.com/en/instant/crazy-diamond-summon-51539/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "sound.koichi.skill": {
+      "group": "audio",
+      "key": "koichi-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/echoes-act-3-three-freeze-16718/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-koichi-skill.ogg",
+      "localSha256": "c3018dacbd40891aca3b9e9110ab2ae5d73445134191f82250acd42c9e796a7e",
+      "localSource": "https://www.myinstants.com/en/instant/echoes-act-3-three-freeze-16718/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "sound.okuyasu.skill": {
+      "group": "audio",
+      "key": "okuyasu-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/okuyasu-za-hando-sfx-20918/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-okuyasu-skill.ogg",
+      "localSha256": "11b2f01b3d8e722c49515a03a9979f890dad87207f2b7c98e269ebbb88115020",
+      "localSource": "https://www.myinstants.com/en/instant/okuyasu-za-hando-sfx-20918/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "sound.kira.skill": {
+      "group": "audio",
+      "key": "kira-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/killer-queen-kira-yoshikage-41/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-kira-skill.ogg",
+      "localSha256": "9b5baec85bc40aa6b94afc3efd4321e1096ed8bf2be34f16c4c5f7df5339bda9",
+      "localSource": "https://www.myinstants.com/en/instant/killer-queen-kira-yoshikage-41/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "visual.josuke.body": {
+      "group": "extra",
+      "key": "visual.josuke.body",
+      "mime": "image/png",
+      "source": "JoJo Wiki / Pitter-Patter Pop! Josuke and Stand",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/characters/visual-josuke-body.png",
+      "localSha256": "4b29f9f80ee587081c18f81ee35c96e7cc4e9b4033c51a1a7ab20bd9c45bfbb2",
+      "localSource": "JoJo Wiki / Pitter-Patter Pop! Josuke and Stand",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null,
+      "meta": {
+        "combined": true,
+        "feetX": 0.32,
+        "facesRight": true
+      }
+    },
+    "visual.okuyasu.body": {
+      "group": "extra",
+      "key": "visual.okuyasu.body",
+      "mime": "image/png",
+      "source": "JoJo Wiki / Pitter-Patter Pop! Okuyasu and Stand",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/characters/visual-okuyasu-body.png",
+      "localSha256": "22fd708f32900dafc375fe7721df351c65418901351be8f591de1281dcba84f5",
+      "localSource": "JoJo Wiki / Pitter-Patter Pop! Okuyasu and Stand",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null,
+      "meta": {
+        "combined": true,
+        "feetX": 0.32,
+        "facesRight": true
+      }
+    },
+    "visual.koichi.body": {
+      "group": "extra",
+      "key": "visual.koichi.body",
+      "mime": "image/png",
+      "source": "JoJo Wiki / Pitter-Patter Pop! Koichi3 and Stand",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/characters/visual-koichi-body.png",
+      "localSha256": "7a48561c9dcb36b8a1f6fadaed5abb0e42df3986b963d163a3add08173fb5761",
+      "localSource": "JoJo Wiki / Pitter-Patter Pop! Koichi3 and Stand",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null,
+      "meta": {
+        "combined": true,
+        "feetX": 0.32,
+        "facesRight": true
+      }
+    },
+    "visual.kira.body": {
+      "group": "extra",
+      "key": "visual.kira.body",
+      "mime": "image/png",
+      "source": "JoJo Wiki / Pitter-Patter Pop! Kira and Stand",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/characters/visual-kira-body.png",
+      "localSha256": "6db01dfc865b25fc0f1dc6209378d2ff3a7020336a488030dcb109714992400d",
+      "localSource": "JoJo Wiki / Pitter-Patter Pop! Kira and Stand",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null,
+      "meta": {
+        "combined": true,
+        "feetX": 0.32,
+        "facesRight": true
+      }
     }
   }
 };

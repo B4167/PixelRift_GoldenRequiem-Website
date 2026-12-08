@@ -68,3 +68,4 @@ test_*.png
 
 # macOS.
 .DS_Store
+/morioh.demo.html

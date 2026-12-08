@@ -27,7 +27,14 @@
   const music=new Audio(GOLDEN_MEDIA.music);music.loop=true;music.preload='none';let musicAllowed=false;
   function syncMusic(){window.RiftFront?.syncMusic();}
   const images=new Map(),buffers=new Map(),failed=[];
-  const featured=new Set(['jotaro','dio']);
+  const featured=new Set(['jotaro','dio','josuke','okuyasu','koichi','kira']);
+  const moriohCues={
+    josuke:{effect:'bloom',sound:'heal'},
+    okuyasu:{effect:'erasure',sound:'slash'},
+    koichi:{effect:'gravity',sound:'stone'},
+    kira:{effect:'mark',sound:'tension'}
+  };
+  const moriohHits={josuke:'punch2',okuyasu:'heavy',koichi:'punch1',kira:'punch3'};
   const visualLayers=['body','stand','portrait'];
   const dioImpactTint='sepia(.44) saturate(1.25)';
   const dioTimeTint='sepia(.54) hue-rotate(52deg) saturate(.7)';
@@ -38,7 +45,7 @@
   const voices=new Set(),recent=new Map();
   const recentCombat=new Map();
   const combatGroups={
-    voice:new Set(['dio-barrage','dio-za-warudo','dio-laugh','jotaro-ora','jotaro-time-voice']),
+    voice:new Set([...Object.keys(moriohCues).map(id=>id+'-skill'),'dio-barrage','dio-za-warudo','dio-laugh','jotaro-ora','jotaro-time-voice']),
     impact:new Set(['dio-impact','jotaro-impact','punch1','punch2','punch3','block','heavy','slash','explode']),
     ability:new Set(['dio-freeze','dio-resume','jotaro-freeze','jotaro-resume','time','erase','haste','summon','revive','dispel','stone','legend']),
     detail:new Set(['dash','sweep','dio-clock','heal','shield','tension','ominous','cinematic','riser','page','select','start','lose','rare'])
@@ -186,7 +193,7 @@
     for(const [k,v]of Object.entries(RIFT_PACK.environment))tasks.push(loadImage(v).then(i=>{images.set('env:'+k,i);stats.images++;}).catch(()=>failed.push(k)).finally(step));
     for(const [k,v]of Object.entries(GOLDEN_MEDIA.images))tasks.push(loadImage(v).then(i=>{images.set('gold:'+k,i);stats.images++;}).catch(()=>failed.push('gold:'+k)).finally(step));
     for(const id of featured)for(const layer of visualLayers){
-      const key=visualId(id,layer),src=RiftAssets.url(key);
+      const key=visualId(id,layer),src=RiftAssets.entries[key]&&RiftAssets.url(key);
       if(!src)continue;
       loadProgress.total++;
       tasks.push(loadImage(src).then(i=>{images.set(key,i);stats.images++;}).catch(()=>failed.push(key)).finally(step));
@@ -381,7 +388,7 @@
     if(bespoke)sound('dio-impact',{gain:.63});
     else if(jotaroHit&&!e.combo&&buffers.has('jotaro-impact'))sound('jotaro-impact',{gain:.58});
     else if(!(dioHit&&e.combo&&!activeTimeStop&&dioVoice)){
-      sound(e.blocked&&!e.amount?'block':['explosion','bomb'].includes(e.effect)?'explode':huge?'heavy':['punch1','punch2','punch3'][Math.floor(rnd()*3)],
+      sound(e.blocked&&!e.amount?'block':['explosion','bomb'].includes(e.effect)?'explode':huge?'heavy':moriohHits[e.a?.id]||['punch1','punch2','punch3'][Math.floor(rnd()*3)],
         {gain:e.combo&&(dioHit||jotaroHit)?.26:e.effect==='explosion'?.5:.48,pan:target.side==='enemy'?.18:-.18,rate:(jotaroHit?1.08:.95)+rnd()*.1});
     }
     const el=document.querySelector(`[data-fighter="${target.uid}"]`);el?.classList.add('hit');setTimeout(()=>el?.classList.remove('hit'),160);
@@ -427,14 +434,33 @@
         if(!playJotaroVoice('jotaro-ora'))sound('sweep',{gain:.28,rate:1.17});
         return Math.max(100,230/sp);
       }
+      const cue=moriohCues[e.a.id];
+      if(cue){
+        const anchor=e.a.id==='josuke'?(e.ally||e.a):e.t;
+        if(e.a.id==='okuyasu')choreography(e.a,e.t,true);
+        unitFX(cue.effect,anchor,2.1);
+        const voice=e.a.id+'-skill';
+        if(buffers.has(voice))playJotaroVoice(voice);
+        sound(cue.sound,{gain:.34});
+        return Math.max(100,300/sp);
+      }
       const clip=skillClips[e.a.type]||'aura';const anchor=['ora','pierce','stun','silence','bomb','bind','evade'].includes(e.a.type)?e.t:e.a;
       unitFX(clip,anchor,clip==='time'?3.2:2.1,{rate:Math.min(1.7,Math.sqrt(sp))});
       sound(e.a.type==='world'?'time':e.a.type==='silence'?'page':'sweep',{gain:.23});return Math.max(100,230/sp);
     }
     if(e.type==='ultimate'){
-      if(featured.has(e.a.id)){
+      if(e.a.id==='dio'||e.a.id==='jotaro'){
         beginTimeStop(e,sp);
         return Math.max(220,950/sp);
+      }
+      if(moriohCues[e.a.id]){
+        const id=e.a.id;
+        announce(e.a,ULT[id][0],ULT[id][3]);
+        if(id==='josuke'){unitFX('bloom',e.a,2);sound('heal',{gain:.38});}
+        if(id==='okuyasu'){choreography(e.a,e.t,true);unitFX('erasure',e.t,2.4);sound('erase',{gain:.42});}
+        if(id==='koichi'){unitFX('gravity',e.t,2.4);sound('stone',{gain:.38});}
+        if(id==='kira'){unitFX('mark',e.t,1.7);sound('tension',{gain:.36});}
+        return Math.max(180,620/sp);
       }
       const def=ULT[e.a.id];sound(def[3]==='erase'?'ominous':def[3]==='time'?'tension':def[3]==='rush'?'riser':'cinematic',{gain:.16,rate:Math.min(1.7,Math.sqrt(sp))});announce(e.a,def[0],def[3]);unitFX(ultClips[def[3]]||'aura',['pierce','freeze','blast','book','gravity'].includes(def[3])?e.t:e.a,def[3]==='time'?2.3:2.3,{rate:Math.min(1.4,Math.sqrt(sp))});
       choreography(e.a,e.t,true);sound(({time:'time',blast:'explode',erase:'erase',book:'page',disc:'page',rush:'haste',heal:'heal',zero:'dispel',kars:'slash',gravity:'stone'})[def[3]]||'summon',{gain:.4});return Math.max(220,950/sp);
@@ -551,7 +577,7 @@
   function targetFor(a,y){const l=live(y);if(a.id==='kira')return l.sort((a,b)=>b.atk-a.atk)[0];if(['okuyasu','shigechi','diavolo'].includes(a.id))return weak(l);if(['rohan','pucci'].includes(a.id))return l.sort((a,b)=>(b.charge||0)-(a.charge||0))[0];return pick(l);}
   function strikeMany(a,y,n,m,t,p=false){for(let i=0;i<n&&!turnContext?.cancelled;i++){const u=t?.hp>0?t:targetFor(a,y);if(!u)break;hit(a,u,m,p);}}
   function mark(a,t){if(!t||t.hp<=0||guard(a,t))return;t.bomb={atk:a.atk,name:a.name,side:a.side,uid:a.uid,isBomb:true,canon:true};emit({type:'status',t,status:'bomb'});}
-  skill=function(a,x,y){if(!CANON[a.id])return legacySkill(a,x,y);const t=targetFor(a,y);if(!t||turnContext?.cancelled)return;emit({type:'skill',a,t});log(a.name+' / '+a.skill);const h=weak(x),other=weak(x.filter(u=>u!==a));const strike=(m,p=false)=>hit(a,t,m,p);inCombo=true;try{switch(a.id){
+  skill=function(a,x,y){if(!CANON[a.id])return legacySkill(a,x,y);const t=targetFor(a,y);if(!t||turnContext?.cancelled)return;const h=weak(x),other=weak(x.filter(u=>u!==a));emit({type:'skill',a,t,ally:other});log(a.name+' / '+a.skill);const strike=(m,p=false)=>hit(a,t,m,p);inCombo=true;try{switch(a.id){
     case'josuke':if(other)heal(other,other.max*.3);else strike(1.3);break;
     case'okuyasu':strike(1.45,true);drain(t);break;
     case'koichi':strike(.65);status(t,'skip');break;
@@ -704,6 +730,10 @@
   };
   pages.push(['studio',RU.studio],['codex','Архив стендов']);
   const biographies={
+    josuke:'Джоске Хигашиката защищает родной Морио. Crazy Diamond возвращает разбитым вещам прежнюю форму и залечивает чужие раны. Собственные раны Джоске остаются его слабым местом.',
+    okuyasu:'Окуясу Ниджимура начинает со столкновения с Джоске и становится его другом. Правая ладонь The Hand стирает пространство. Когда края разрыва сходятся, даже далёкая цель оказывается рядом.',
+    koichi:'Коичи Хиросэ постепенно обретает уверенность вместе со своим стендом. Echoes ACT 3 концентрирует тяжесть на цели. В бою с Кирой это позволяет прижать к земле даже автономную бомбу.',
+    kira:'Ёсикагэ Кира скрывается среди жителей Морио. Killer Queen превращает предметы в бомбы одним прикосновением. Обычная вещь рядом с целью становится опаснее открытого удара.',
     dio:'Спустя почти век под водой Дио Брандо возвращается в теле Джонатана Джостара. Из укрытия в Каире он посылает владельцев стендов против семьи Джостаров, пока сам осваивает силу The World — возможность остановить время.',
     jotaro:'Семнадцатилетний Джотаро отправляется из Японии в Египет, чтобы спасти мать. Star Platinum сочетает силу с ювелирной точностью. В Каире Джотаро скрывает от DIO, что может двигаться в остановленном времени, и ждёт момента для ответного удара.'
   };
@@ -717,8 +747,8 @@
       <div class="dio-profile-hero">
         <figure>${art?`<img src="${art.image.src}" alt="${data.name} и ${stand}">`:pic(mk(id))}<figcaption>${stand}</figcaption></figure>
         <div>
-          <div class="eyebrow">JoJo’s Bizarre Adventure · Часть 3</div>
-          <h3>Stardust Crusaders</h3>
+          <div class="eyebrow">JoJo’s Bizarre Adventure · Часть ${['dio','jotaro'].includes(id)?3:4}</div>
+          <h3>${['dio','jotaro'].includes(id)?'Stardust Crusaders':'Diamond is Unbreakable'}</h3>
           <p>${biographies[id]}</p>
           <dl class="dio-profile-stats" aria-label="${unit?'Характеристики бойца':'Базовые характеристики'}"><div><dt>ОЗ</dt><dd>${hp}</dd></div><div><dt>Атака</dt><dd>${atk}</dd></div><div><dt>Заряд ульты</dt><dd>${canon[5]}</dd></div></dl>
         </div>
@@ -760,17 +790,18 @@
     const {a,b,ally}=studioFighters();
     const dio=demoId==='dio';
     if(characterDemo)return `<div class="stack dio-demo-view">
-      <div><h1>${dio?'DIO · The World':'Джотаро Куджо · Star Platinum'}</h1><p class="location-caption">Тренировка на арене Морио без наград и изменений прогресса</p></div>
+      <div><h1>${dio?'DIO · The World':DATA[demoId].name+' · '+STANDS[demoId][0]}</h1><p class="location-caption">Тренировка на арене Морио без наград и изменений прогресса</p></div>
       <div class="arena studio-arena">${scene()}<div class="arena-top"><span>Морио</span><span>Тренировка</span></div>
-        <div class="field"><div class="side">${fighter(a)}</div><div class="vs">VS</div><div class="side">${fighter(b)}</div></div>
+        <div class="field"><div class="side">${fighter(a)}${demoId==='josuke'?fighter(ally):''}</div><div class="vs">VS</div><div class="side">${fighter(b)}</div></div>
       </div>
       <div class="row controls">
+        <select id="trainingHero" aria-label="Боец полигона">${[...featured].map(id=>`<option value="${id}" ${id===demoId?'selected':''}>${DATA[id].name}</option>`).join('')}</select>
         <button data-media="demo:hit">Обычный удар</button>
-        <button data-media="demo:skill">${dio?'Muda Muda':'ORA ORA'}</button>
+        <button data-media="demo:skill">${dio?'Muda Muda':CANON[demoId][2]}</button>
         <button data-media="demo:ult" class="primary">${dio?'ZA WARUDO':ULT[demoId][0]}</button>
         ${profileButton(demoId)}
         ${dio?(buffers.has('dio-laugh')?'<button data-media="demo:laugh">Смех DIO</button>':''):
-          `<button data-media="demo:resist">Сопротивление ZA WARUDO</button><button data-media="demo-speed">Скорость ×${speed}</button>`}
+          `${demoId==='jotaro'?'<button data-media="demo:resist">Сопротивление ZA WARUDO</button>':''}<button data-media="demo-speed">Скорость ×${speed}</button>`}
       </div>
     </div>`;
     return `<div class="stack"><div class="row spread"><div><div class="eyebrow">STAND LAB / NO REWARDS</div><h1>${RU.studio}</h1></div><span class="pill">33 VFX / 42 SFX</span></div><p class="muted">${RU.safe}</p><div class="arena studio-arena">${scene()}<div class="arena-top"><span>STAND LAB</span><span>${STANDS[demoId]?.[0]||DATA[demoId].skill}</span></div><div class="field"><div class="side">${fighter(a)}${fighter(ally)}</div><div class="vs">VS</div><div class="side">${fighter(b)}</div></div></div><div class="panel stack"><div class="row"><select id="demoHero">${Object.keys(ULT).map(id=>`<option value="${id}" ${id===demoId?'selected':''}>${DATA[id].name}</option>`).join('')}</select><button data-media="demo:hit">${RU.impact}</button><button data-media="demo:skill">Способность</button><button class="primary" data-media="demo:ult">${RU.ult}</button><button data-media="demo:heal">${RU.heal}</button><button data-media="demo:shield">${RU.shield}</button><button data-media="autodemo" class="${demoAuto?'active':''}">AUTO ${demoAuto?RU.on:RU.off}</button></div><h2>${ULT[demoId][0]}</h2><p class="muted">${ULT[demoId][2]}</p><h3>${CANON[demoId][0]}</h3><p>${CANON[demoId][1]}</p></div></div>`;
@@ -791,11 +822,14 @@
     if(type==='laugh'){playDioVoice('dio-laugh');return;}
     const {a,b,ally}=studioFighters(), startHp=a.hp;
     a.turn=4;b.guardAt=99;b.rewindUsed=true;
-    const before=B;B={a:characterDemo?[a]:[a,ally],b:[b],round:1};queue=[];let events;
+    const before=B;B={a:characterDemo&&demoId!=='josuke'?[a]:[a,ally],b:[b],round:1};queue=[];let events;
     try{
       if(type==='resist')ultimate(b,B.b,B.a);
       else if(type==='ult')ultimate(a,B.a,B.b);
-      else if(type==='skill')skill(a,B.a,B.b);
+      else if(type==='skill'){
+        skill(a,B.a,B.b);
+        if(characterDemo&&(a.id==='kira'||a.id==='koichi'))act(b,B.b,B.a);
+      }
       else if(type==='hit')hit(a,b);
       else if(type==='shield')shield(a,a.max*.3);
       else heal(a,a.max*.3);
@@ -827,6 +861,8 @@
     if(characterDemo){
       view.innerHTML=studioUI();
       view.dataset.page='studio';
+      const selector=view.querySelector('#trainingHero');
+      if(selector)selector.onchange=()=>{previewSerial++;clearJobs();demoId=selector.value;render();};
       paint();getSurface();
       return;
     }
