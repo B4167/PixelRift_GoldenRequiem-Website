@@ -708,8 +708,8 @@
     try{
       a.rewindHP=a.hp;if(a.shieldUntil<B.round)a.shield=0;
       if(a.bomb){const bomb={...a.bomb,isBomb:true};a.bomb=null;hit(bomb,a,bomb.canon?1.45:1.2);live(x).filter(u=>u!==a).forEach(u=>hit(bomb,u,bomb.canon?.25:.3));if(a.hp<=0)return;}
-      resolveStardust(a);if(a.hp<=0)return;
       if(a.skip){a.skip=0;a.bound=0;log(a.name+' / STOP');emit({type:'status',t:a,status:'skip'});return;}
+      resolveStardust(a);if(a.hp<=0)return;
       const sil=a.silence;a.silence=0;a.turn++;if(a.id==='kars')heal(a,a.max*.08);if(a.id==='mih')a.accel=Math.min(4,(a.accel||0)+1);
       const t=targetFor(a,y);if(!t)return;let m=a.bound?.65:1;a.bound=0;
       if(a.id==='jotaro'&&a.turn%3===0){m*=1.45;proc(a,'ТОЧНОСТЬ');}if(a.id==='koichi'&&a.turn%3===0){m*=1.3;proc(a,'ECHOES');}

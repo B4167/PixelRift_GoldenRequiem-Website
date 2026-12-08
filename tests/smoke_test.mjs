@@ -486,10 +486,15 @@ report.steps.stardustCombat = await evalJs(`(() => {
     const shed=polnareff.unarmored&&polnareff.hp===163;
     second.greenThread=null;
     skill(avdol,squad,[second]);const burned=second.hp;
+    second.skip=1;act(second,[second],[avdol]);
+    const skippedTick=second.hp===burned&&second.burning?.left===2;
     act(second,[second],[avdol]);const firstTick=second.hp===burned-5;
-    act(second,[second],[avdol]);const secondTick=second.hp===burned-10;
+    skill(avdol,squad,[second]);const refreshed=second.burning?.left===2;
+    const refreshedHp=second.hp;
+    act(second,[second],[avdol]);const refreshedFirst=second.hp===refreshedHp-5;
+    act(second,[second],[avdol]);const secondTick=second.hp===refreshedHp-10;
     act(second,[second],[avdol]);
-    const ticks=firstTick&&secondTick&&!second.burning&&second.hp===burned-10;
+    const ticks=skippedTick&&firstTick&&refreshed&&refreshedFirst&&secondTick&&!second.burning&&second.hp===refreshedHp-10;
     first.hp=40;second.hp=100;
     skill(holhorse,squad,[second,first]);
     const redirected=first.hp===21&&second.hp===86;
