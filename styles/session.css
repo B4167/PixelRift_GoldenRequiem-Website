@@ -354,7 +354,8 @@ body.rift-session.quiet #gameShell { animation: none; }
   50% { translate: 0 -4px; }
 }
 
-#gameShell :is(.dio-combined, .jotaro-combined) .actor-body { height: 116%; }
+#gameShell :is(.dio-combined, .jotaro-combined, .josuke-combined, .okuyasu-combined, .kira-combined) .actor-body { height: 116%; }
+#gameShell .koichi-combined .actor-body { height: 99%; }
 #gameShell :is(.dio-combined, .jotaro-combined) .actor-wrap { transition: opacity .23s ease, filter .23s ease; }
 #gameShell .fighter-portrait .combined-portrait { object-fit: contain; }
 #gameShell .dio-combined.dio-time-owner .actor-body img {
@@ -403,7 +404,8 @@ body.rift-session.quiet #gameShell { animation: none; }
 #gameShell .dio-demo-view .controls button { min-height: 42px; }
 
 @media (max-width: 760px) {
-  #gameShell :is(.dio-combined, .jotaro-combined) .actor-body { height: 108%; }
+  #gameShell :is(.dio-combined, .jotaro-combined, .josuke-combined, .okuyasu-combined, .kira-combined) .actor-body { height: 108%; }
+  #gameShell .koichi-combined .actor-body { height: 92%; }
 }
 
 #gameShell dialog:has(.dio-profile) { width: min(700px, calc(100vw - 28px)); }
