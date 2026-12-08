@@ -389,6 +389,35 @@ report.steps.moriohInteractions = await evalJs(`(() => {
 })()`);
 
 // 6. Final verdict.
+report.steps.activeRoster = await evalJs(`(() => {
+  const previous={save:S,world,group,page,prepared};
+  try{
+    const active=[...ACTIVE_JOJO];
+    S=initial('rohan');
+    const archived=S.units[0];
+    const archivedSnapshot=JSON.stringify(archived);
+    const retained=valid(S)&&!teamReady()&&bestTeam().length===0;
+    action('recruit:josuke');
+    const recruited=S.units.length===2&&JSON.stringify(archived)===archivedSnapshot&&valid(S)&&!teamReady();
+    action('bestteam');
+    const recovered=teamReady()&&S.team.length===1&&owned(S.team[0]).id==='josuke'&&S.dex.rohan.length===1;
+    S.money=9999;S.wins=30;
+    const dio=add('dio');dio.wins=30;
+    action('evo:'+dio.uid);
+    action('buy:heaven');
+    const gated=dio.id==='dio'&&S.money===9999&&!S.dex.heaven&&add('heaven')===null;
+    const stages=WORLDS[0].groups.every((stage,i)=>{group=i;return prepare().length>0&&prepared.every(u=>ACTIVE_JOJO.has(u.id));});
+    const stillLocked=S.opened===0;
+    for(const id of active)if(!S.dex[id])add(id);
+    const konoha=S.opened===1&&count(0)===6&&mainIds(0).length===6;
+    for(const id of mainIds(1))add(id);
+    const namek=S.opened===2;
+    S=initial('rohan');S.opened=2;advanceWorlds();
+    return retained&&recruited&&recovered&&gated&&stages&&stillLocked&&konoha&&namek&&
+      S.opened===2&&START.every(activeFighter)&&WORLDS[0].groups.length===9;
+  }finally{S=previous.save;world=previous.world;group=previous.group;page=previous.page;prepared=previous.prepared;}
+})()`);
+
 report.pass = {
   audioSignal: !process.env.RIFT_AUDIO_SIGNAL || report.audioSignal.ok,
   winSoundDisabled: report.winSoundDisabled === true,
@@ -400,6 +429,7 @@ report.pass = {
   graphicsVisible: !!(report.graphicsPass && report.graphicsPass.painted > 0 && report.graphicsPass.failedImages.length === 0),
   battleCompleted: report.steps.battleCompleted === true,
   moriohInteractions: report.steps.moriohInteractions === true,
+  activeRoster: report.steps.activeRoster === true,
   stateValid: !!(report.battle && report.battle.valid),
   noConsoleErrors: consoleErrors.length === 0 && exceptions.length === 0
 };
