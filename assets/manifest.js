@@ -6715,77 +6715,61 @@ const RIFT_ASSETS = {
       "group": "extra",
       "key": "visual.josuke.body",
       "mime": "image/png",
-      "source": "JoJo Wiki / Pitter-Patter Pop! Josuke and Stand",
-      "author": "Unverified",
-      "license": "UNVERIFIED — local only",
-      "localFile": "assets/private/characters/visual-josuke-body.png",
-      "localSha256": "4b29f9f80ee587081c18f81ee35c96e7cc4e9b4033c51a1a7ab20bd9c45bfbb2",
-      "localSource": "JoJo Wiki / Pitter-Patter Pop! Josuke and Stand",
-      "localAuthor": "Unverified",
-      "localLicense": "UNVERIFIED — local only",
-      "file": null,
+      "source": "Pixel Rift HERO_LOOK and STANDS pixel adaptation",
+      "author": "Pixel Rift",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "file": "assets/characters/pixelrift-josuke.png",
       "meta": {
         "combined": true,
         "feetX": 0.32,
         "facesRight": true
-      }
+      },
+      "sha256": "db15b63e00e1a50d81b5fea5b2417f3b22c070b56b3234202115eb37e9311597"
     },
     "visual.okuyasu.body": {
       "group": "extra",
       "key": "visual.okuyasu.body",
       "mime": "image/png",
-      "source": "JoJo Wiki / Pitter-Patter Pop! Okuyasu and Stand",
-      "author": "Unverified",
-      "license": "UNVERIFIED — local only",
-      "localFile": "assets/private/characters/visual-okuyasu-body.png",
-      "localSha256": "22fd708f32900dafc375fe7721df351c65418901351be8f591de1281dcba84f5",
-      "localSource": "JoJo Wiki / Pitter-Patter Pop! Okuyasu and Stand",
-      "localAuthor": "Unverified",
-      "localLicense": "UNVERIFIED — local only",
-      "file": null,
+      "source": "Pixel Rift HERO_LOOK and STANDS pixel adaptation",
+      "author": "Pixel Rift",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "file": "assets/characters/pixelrift-okuyasu.png",
       "meta": {
         "combined": true,
         "feetX": 0.32,
         "facesRight": true
-      }
+      },
+      "sha256": "f6c81f48bd8a797ef6822d9b670da2e118f677fdea5eb9b84787955b45fca6bb"
     },
     "visual.koichi.body": {
       "group": "extra",
       "key": "visual.koichi.body",
       "mime": "image/png",
-      "source": "JoJo Wiki / Pitter-Patter Pop! Koichi3 and Stand",
-      "author": "Unverified",
-      "license": "UNVERIFIED — local only",
-      "localFile": "assets/private/characters/visual-koichi-body.png",
-      "localSha256": "7a48561c9dcb36b8a1f6fadaed5abb0e42df3986b963d163a3add08173fb5761",
-      "localSource": "JoJo Wiki / Pitter-Patter Pop! Koichi3 and Stand",
-      "localAuthor": "Unverified",
-      "localLicense": "UNVERIFIED — local only",
-      "file": null,
+      "source": "Pixel Rift HERO_LOOK and STANDS pixel adaptation",
+      "author": "Pixel Rift",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "file": "assets/characters/pixelrift-koichi.png",
       "meta": {
         "combined": true,
-        "feetX": 0.32,
+        "feetX": 0.28,
         "facesRight": true
-      }
+      },
+      "sha256": "98f08f507ed561a3d6b8c8be0d1fc02fb905faf4aabe4b5387516ebc021f8ae1"
     },
     "visual.kira.body": {
       "group": "extra",
       "key": "visual.kira.body",
       "mime": "image/png",
-      "source": "JoJo Wiki / Pitter-Patter Pop! Kira and Stand",
-      "author": "Unverified",
-      "license": "UNVERIFIED — local only",
-      "localFile": "assets/private/characters/visual-kira-body.png",
-      "localSha256": "6db01dfc865b25fc0f1dc6209378d2ff3a7020336a488030dcb109714992400d",
-      "localSource": "JoJo Wiki / Pitter-Patter Pop! Kira and Stand",
-      "localAuthor": "Unverified",
-      "localLicense": "UNVERIFIED — local only",
-      "file": null,
+      "source": "Pixel Rift HERO_LOOK and STANDS pixel adaptation",
+      "author": "Pixel Rift",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "file": "assets/characters/pixelrift-kira.png",
       "meta": {
         "combined": true,
         "feetX": 0.32,
         "facesRight": true
-      }
+      },
+      "sha256": "bc55cf9aced3f35092ff722652764c3d733fa673a81782c97163988a9d5163f8"
     },
     "sound.josuke.ultimate": {
       "group": "audio",
