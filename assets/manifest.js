@@ -6715,77 +6715,61 @@ const RIFT_ASSETS = {
       "group": "extra",
       "key": "visual.josuke.body",
       "mime": "image/png",
-      "source": "JoJo Wiki / Pitter-Patter Pop! Josuke and Stand",
-      "author": "Unverified",
-      "license": "UNVERIFIED — local only",
-      "localFile": "assets/private/characters/visual-josuke-body.png",
-      "localSha256": "4b29f9f80ee587081c18f81ee35c96e7cc4e9b4033c51a1a7ab20bd9c45bfbb2",
-      "localSource": "JoJo Wiki / Pitter-Patter Pop! Josuke and Stand",
-      "localAuthor": "Unverified",
-      "localLicense": "UNVERIFIED — local only",
-      "file": null,
+      "source": "User-approved Gemini sprite, alpha cleanup and pixel-grid resampling",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "file": "assets/characters/pixelrift-josuke.png",
       "meta": {
         "combined": true,
-        "feetX": 0.32,
-        "facesRight": true
-      }
+        "feetX": 0.271,
+        "facesRight": false
+      },
+      "sha256": "3fdc9c8daeb82d5a55279790b65a53d55538635726b64b06c0d0c2027138a655"
     },
     "visual.okuyasu.body": {
       "group": "extra",
       "key": "visual.okuyasu.body",
       "mime": "image/png",
-      "source": "JoJo Wiki / Pitter-Patter Pop! Okuyasu and Stand",
-      "author": "Unverified",
-      "license": "UNVERIFIED — local only",
-      "localFile": "assets/private/characters/visual-okuyasu-body.png",
-      "localSha256": "22fd708f32900dafc375fe7721df351c65418901351be8f591de1281dcba84f5",
-      "localSource": "JoJo Wiki / Pitter-Patter Pop! Okuyasu and Stand",
-      "localAuthor": "Unverified",
-      "localLicense": "UNVERIFIED — local only",
-      "file": null,
+      "source": "User-approved Gemini sprite, alpha cleanup and pixel-grid resampling",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "file": "assets/characters/pixelrift-okuyasu.png",
       "meta": {
         "combined": true,
-        "feetX": 0.32,
+        "feetX": 0.681,
         "facesRight": true
-      }
+      },
+      "sha256": "2f067f274163af06b56d17140254fb4ecea60a302573d1494b7ce9db331e6f35"
     },
     "visual.koichi.body": {
       "group": "extra",
       "key": "visual.koichi.body",
       "mime": "image/png",
-      "source": "JoJo Wiki / Pitter-Patter Pop! Koichi3 and Stand",
-      "author": "Unverified",
-      "license": "UNVERIFIED — local only",
-      "localFile": "assets/private/characters/visual-koichi-body.png",
-      "localSha256": "7a48561c9dcb36b8a1f6fadaed5abb0e42df3986b963d163a3add08173fb5761",
-      "localSource": "JoJo Wiki / Pitter-Patter Pop! Koichi3 and Stand",
-      "localAuthor": "Unverified",
-      "localLicense": "UNVERIFIED — local only",
-      "file": null,
+      "source": "User-approved Gemini sprite, alpha cleanup and pixel-grid resampling",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "file": "assets/characters/pixelrift-koichi.png",
       "meta": {
         "combined": true,
-        "feetX": 0.32,
-        "facesRight": true
-      }
+        "feetX": 0.301,
+        "facesRight": false
+      },
+      "sha256": "2b1a405c06ada421887b6f58d6239e4bc928257f985199c9e94baae3a50ea9e2"
     },
     "visual.kira.body": {
       "group": "extra",
       "key": "visual.kira.body",
       "mime": "image/png",
-      "source": "JoJo Wiki / Pitter-Patter Pop! Kira and Stand",
-      "author": "Unverified",
-      "license": "UNVERIFIED — local only",
-      "localFile": "assets/private/characters/visual-kira-body.png",
-      "localSha256": "6db01dfc865b25fc0f1dc6209378d2ff3a7020336a488030dcb109714992400d",
-      "localSource": "JoJo Wiki / Pitter-Patter Pop! Kira and Stand",
-      "localAuthor": "Unverified",
-      "localLicense": "UNVERIFIED — local only",
-      "file": null,
+      "source": "User-approved Gemini sprite, alpha cleanup and pixel-grid resampling",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "file": "assets/characters/pixelrift-kira.png",
       "meta": {
         "combined": true,
-        "feetX": 0.32,
-        "facesRight": true
-      }
+        "feetX": 0.285,
+        "facesRight": false
+      },
+      "sha256": "54dc35deb9143ee229f079b5b34c6e6aaa81e1e6e58330f6ab52bd3c326b6b50"
     },
     "sound.josuke.ultimate": {
       "group": "audio",
@@ -6842,6 +6826,250 @@ const RIFT_ASSETS = {
       "localAuthor": "Unverified",
       "localLicense": "UNVERIFIED — local only",
       "file": null
+    },
+    "vfx.morioh.restore": {
+      "group": "vfx",
+      "key": "morioh-restore",
+      "file": "assets/vfx/morioh-restore.png",
+      "sha256": "ed422efafad2dfca555ac5f71c949c555556dd369011411558dedcc8568d9bbc",
+      "mime": "image/png",
+      "source": "Pixel Rift original pixel effects",
+      "author": "Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          32,
+          32
+        ],
+        "duration": 360,
+        "frames": [
+          [
+            0,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            64,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            128,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            192,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            256,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            320,
+            0,
+            64,
+            64,
+            60
+          ]
+        ]
+      }
+    },
+    "vfx.morioh.space": {
+      "group": "vfx",
+      "key": "morioh-space",
+      "file": "assets/vfx/morioh-space.png",
+      "sha256": "f55075309d8a9ceb9c223f0f0816a52d567a2dbc706da2d83c6d494d341e2283",
+      "mime": "image/png",
+      "source": "Pixel Rift original pixel effects",
+      "author": "Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          32,
+          32
+        ],
+        "duration": 360,
+        "frames": [
+          [
+            0,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            64,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            128,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            192,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            256,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            320,
+            0,
+            64,
+            64,
+            60
+          ]
+        ]
+      }
+    },
+    "vfx.morioh.pressure": {
+      "group": "vfx",
+      "key": "morioh-pressure",
+      "file": "assets/vfx/morioh-pressure.png",
+      "sha256": "7666641f7bc7f1b1817b9c8ddb595d6e1b054686e21d15cc7c36cfa4d39f5677",
+      "mime": "image/png",
+      "source": "Pixel Rift original pixel effects",
+      "author": "Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          32,
+          32
+        ],
+        "duration": 360,
+        "frames": [
+          [
+            0,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            64,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            128,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            192,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            256,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            320,
+            0,
+            64,
+            64,
+            60
+          ]
+        ]
+      }
+    },
+    "vfx.morioh.detonation": {
+      "group": "vfx",
+      "key": "morioh-detonation",
+      "file": "assets/vfx/morioh-detonation.png",
+      "sha256": "fd0e0300324ecc2501485e2efd80426d401a1cf20b131e95a086c5d2b1f6880e",
+      "mime": "image/png",
+      "source": "Pixel Rift original pixel effects",
+      "author": "Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          32,
+          32
+        ],
+        "duration": 360,
+        "frames": [
+          [
+            0,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            64,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            128,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            192,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            256,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            320,
+            0,
+            64,
+            64,
+            60
+          ]
+        ]
+      }
     }
   }
 };
