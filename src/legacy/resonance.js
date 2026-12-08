@@ -30,11 +30,24 @@
   const featured=new Set(['jotaro','dio']);
   const visualLayers=['body','stand','portrait'];
   const dioImpactTint='sepia(.44) saturate(1.25)';
-  const dioTimeTint='sepia(.25) hue-rotate(27deg) saturate(.82)';
+  const dioTimeTint='sepia(.54) hue-rotate(52deg) saturate(.7)';
   let dioStop=null, dioVoice=null, dioDemo=false;
   const stats={images:0,sounds:0,played:0,fx:0,maxVoices:0};
   let ctxAudio=null,master=null,unlocked=false,ambientVoice=null,visualSeed=97;
   const voices=new Set(),recent=new Map();
+  const recentCombat=new Map();
+  const combatGroups={
+    voice:new Set(['dio-barrage','dio-za-warudo','dio-laugh']),
+    impact:new Set(['dio-impact','punch1','punch2','punch3','block','heavy','slash','explode']),
+    ability:new Set(['dio-freeze','dio-resume','time','erase','haste','summon','revive','dispel','stone','legend']),
+    detail:new Set(['dash','sweep','dio-clock','heal','shield','tension','ominous','cinematic','riser','page','select','start','lose','rare'])
+  };
+  const combatMix=[
+    null,null,
+    {voice:[.58,1600],impact:[.80,170],ability:[.78,260],detail:[.55,430]},
+    {impact:[.62,300],ability:[.68,420]},
+    {impact:[.46,520],ability:[.55,760]}
+  ];
   let demoId='dio', demoAuto=false, demoNext=0, report=null, queue=null, queueRunning=false, epoch=0;
   const jobs=new Set();
   let fxObjects=[],localFX=[],surface=null,surfaceArena=null,frameLast=0,ambAt=0;
@@ -77,10 +90,22 @@
     try{await c.resume();unlocked=c.state==='running';master.gain.setTargetAtTime(vol(),c.currentTime,.02);for(const v of voices)if(v.player)v.player.volume=v.gain*vol();return unlocked;}catch{return false;}
   }
   function hush(){for(const v of voices){try{v.stop();}catch{}}voices.clear();ambientVoice=null;}
-  function sound(key,{gain=.6,rate=1,pan=0,loop=false,bypass=false}={}){
+  function sound(key,{gain=.6,rate=1,pan=0,loop=false,bypass=false,battleCue=false}={}){
     if(!musicAllowed||(!options().sound&&!bypass)||!unlocked||!ctxAudio||document.hidden)return null;
     if(!buffers.has(key))return null;
-    const now=performance.now();if(!loop&&now-(recent.get(key)||0)<45)return null;recent.set(key,now);
+    const now=performance.now();
+    const group=Object.keys(combatGroups).find(name=>combatGroups[name].has(key));
+    if(group==='voice')rate=1;
+    const mix=group&&!loop&&options().adaptiveAudio!==false&&(battleCue||B||queueRunning||page==='studio')?combatMix[speed]:null;
+    if(mix){
+      const rule=mix[group];
+      // Onset and release are distinct cues even when close together at ×4.
+      const bucket=['dio-za-warudo','dio-freeze','dio-resume'].includes(key)?key:group;
+      if(!rule||now-(recentCombat.get(bucket)??-Infinity)<rule[1])return null;
+      gain*=rule[0];
+      recentCombat.set(bucket,now);
+    }
+    if(!loop&&now-(recent.get(key)??-Infinity)<45)return null;recent.set(key,now);
     if(voices.size>=10)return null;
     const buffer=buffers.get(key);
     if(buffer instanceof HTMLAudioElement){
@@ -145,7 +170,7 @@
   pic=function(u,cls='mini'){
     if(cls!=='mini'||!featured.has(u.id))return previousPic(u,cls);
     const combined=hasCombinedDio(u.id),art=visualAsset(u.id,combined?'body':'portrait');
-    return art?`<img class="mini part-portrait ${combined?'combined-portrait':''}" src="${art.image.src}" alt="">`:previousPic(u,cls);
+    return art?`<img class="mini part-portrait ${combined?'combined-portrait':''}" data-character="${u.id}" src="${art.image.src}" alt="">`:previousPic(u,cls);
   };
   const loadProgress={completed:0,total:0};
   async function preload(){
@@ -231,15 +256,16 @@
   }
   function setHealth(u,hp,shieldValue=0){
     const el=u&&document.querySelector(`[data-fighter="${u.uid}"]`);if(!el)return;
-    const b=el.querySelector('.bar i'),v=el.querySelector('.hp');if(b)b.style.width=100*Math.max(0,hp)/u.max+'%';if(v)v.textContent=Math.max(0,hp)+'/'+u.max;
+    const b=el.querySelector('.bar i'),v=el.querySelector('.hp');if(b){b.style.width=100*Math.max(0,hp)/u.max+'%';b.parentElement.setAttribute('aria-valuenow',Math.max(0,hp));}if(v)v.textContent=Math.max(0,hp)+'/'+u.max;
     el.classList.toggle('dead',hp<=0);const sh=el.querySelector('.shield-value');if(sh)sh.textContent=shieldValue?RU.shield+' '+shieldValue:'';
   }
   function announce(a,title,type){
     if(page!=='battle'&&page!=='studio')return;const arena=document.querySelector('.arena');if(!arena)return;
     arena.querySelector('.ultimate-cut')?.remove();const b=document.createElement('div');b.className='ultimate-cut '+type;
     const name=document.createElement('small');name.textContent=a.name+' // '+RU.ult;const h=document.createElement('strong');h.textContent=title;b.append(name,h);arena.append(b);
-    setTimeout(()=>b.remove(),Math.max(700,1500/speed));
+    if(type!=='dio-time')setTimeout(()=>b.remove(),Math.max(700,1500/speed));
     if(['time','erase','zero','gravity'].includes(type)){const cls=type==='time'?'time-stop':type==='erase'?'time-erase':type==='zero'?'zero-field':'gravity-field';arena.classList.remove('time-stop','time-erase','zero-field','gravity-field');arena.classList.add(cls);const tag=String(performance.now());arena.dataset.stopTag=tag;setTimeout(()=>{if(arena.dataset.stopTag===tag)arena.classList.remove(cls);},Math.max(500,2100/speed));}
+    return b;
   }
   function stopDioVoice(){
     try{dioVoice?.stop();}catch{}
@@ -256,13 +282,12 @@
     endDioTime(false);
     dioStop={arena,uid:a.uid,started:performance.now()};
     const active=dioStop;
-    arena.dataset.dioTime='stopped';
-    arena.querySelector(`[data-fighter="${a.uid}"]`)?.classList.add('dio-time-owner');
-    announce(a,ULT.dio[0],'dio-time');
-    unitFX('time',a,2.4,{tint:dioTimeTint,duringStop:true});
+    active.banner=announce(a,ULT.dio[0],'dio-time');
+    paintDioTime(arena);
+    unitFX('time',a,lite()?1.65:2.08,{tint:dioTimeTint,duringStop:true,ttl:Math.max(260,860/sp)});
     const voice=playDioVoice('dio-za-warudo');
     const freezeSound=()=>{
-      if(dioStop===active&&!sound('dio-freeze',{gain:.34}))sound('time',{gain:.38});
+      if(dioStop===active)sound(buffers.has('dio-freeze')?'dio-freeze':'time',{gain:.36});
     };
     if(voice)wait(freezeSound,Math.max(80,350/sp));
     else freezeSound();
@@ -271,6 +296,13 @@
       sound('dio-clock',{gain:.32});
       choreography(a,t,true);
     },Math.max(200,850/sp));
+  }
+  function paintDioTime(arena){
+    if(!dioStop||!arena)return;
+    dioStop.arena=arena;
+    arena.dataset.dioTime='stopped';
+    arena.querySelector(`[data-fighter="${dioStop.uid}"]`)?.classList.add('dio-time-owner');
+    if(dioStop.banner)arena.append(dioStop.banner);
   }
   function endDioTime(resume){
     if(!dioStop)return;
@@ -318,11 +350,14 @@
     const target=e.t;if(!target)return;const dead=e.hp===0,huge=e.amount>=Math.max(8,target.max*.25);
     if(e.dodged){unitFX(e.dodged==='erase'?'blink':'cleanse',target,2);floating(target,e.dodged==='erase'?'MISS':'ZERO','guard');sound(e.dodged==='erase'?'erase':'dispel',{gain:.33});return;}
     const dioHit=e.a?.id==='dio'&&e.amount>0;
-    unitFX(e.effect||(e.blocked&&!e.amount?'block':huge?'critical':'punch'),target,dioHit?2.12:['explosion','bomb'].includes(e.effect)?2.4:2.5,
+    const dioHitScale=e.combo?1.52:huge?2.26:1.9;
+    unitFX(e.effect||(e.blocked&&!e.amount?'block':huge?'critical':'punch'),target,dioHit?dioHitScale:['explosion','bomb'].includes(e.effect)?2.4:2.5,
       {flip:e.a?.side==='enemy',tint:dioHit?dioImpactTint:'',duringStop:dioHit});
-    floating(target,e.amount?'\u2212'+e.amount:RU.shield,e.amount?'damage':'guard');setHealth(target,e.hp,e.shield);
-    const bespoke=dioHit&&!e.combo&&sound('dio-impact',{gain:.63});
-    if(!bespoke&&!(dioHit&&e.combo&&!dioStop&&dioVoice)){
+    if(dioHit&&huge&&!e.combo&&!lite())unitFX('shockwave',target,1.4,{ttl:220,tint:dioImpactTint});
+    floating(target,e.amount?'\u2212'+e.amount:RU.shield,e.amount?(dioHit?'dio-damage':'damage'):'guard');setHealth(target,e.hp,e.shield);
+    const bespoke=dioHit&&!e.combo&&buffers.has('dio-impact');
+    if(bespoke)sound('dio-impact',{gain:.63});
+    else if(!(dioHit&&e.combo&&!dioStop&&dioVoice)){
       sound(e.blocked&&!e.amount?'block':['explosion','bomb'].includes(e.effect)?'explode':huge?'heavy':['punch1','punch2','punch3'][Math.floor(rnd()*3)],
         {gain:dioHit&&e.combo?.26:e.effect==='explosion'?.5:.48,pan:target.side==='enemy'?.18:-.18,rate:.95+rnd()*.1});
     }
@@ -349,7 +384,7 @@
     if(e.type==='skill'){
       if(e.a.id==='dio'){
         choreography(e.a,e.t,true);
-        unitFX('barrage',e.t,1.9,{tint:dioImpactTint});
+        unitFX('barrage',e.t,lite()?1.25:1.72,{ttl:Math.max(160,450/sp),tint:dioImpactTint});
         playDioVoice('dio-barrage');
         return Math.max(100,230/sp);
       }
@@ -564,7 +599,9 @@
     if(!B||B.done)return;const battle=B,money=S.money,before=new Set(S.units.map(u=>u.uid)),known=new Set(Object.keys(S.dex)),turns=B.round,wasRun=!!run;
     clearJobs();fxObjects=[];originalFinish(win);
     const drops=S.units.filter(u=>!before.has(u.uid));report={win,turns,money:S.money-money,drops:drops.map(u=>({...u,fresh:!known.has(u.id)})),name:battle.config.name,kind:battle.config.kind};
-    if(!win)sound('lose',{gain:.33});else if(drops.length)sound(drops.some(u=>u.v>=3)?'legend':'rare',{gain:.4});else sound('levelup',{gain:.3});syncMusic();
+    if(!win)sound('lose',{gain:.33,battleCue:true});
+    else if(drops.length)sound(drops.some(u=>u.v>=3)?'legend':'rare',{gain:.4,battleCue:true});
+    syncMusic();
     if(page==='battle'){render();if(drops.length)elementFX('reveal',document.querySelector('.reward-unit'),1.8);if(report.money>0)elementFX('gem',document.querySelector('.receipt-top'),1.3);}
     if(wasRun&&run&&$('modal').open)paint($('modal'));
   };
@@ -575,25 +612,79 @@
     const d=ULT[u.id],s=STANDS[u.id],isFeatured=featured.has(u.id);
     const enemy=u.side==='enemy';
     const head=isFeatured
-      ? `<div class="fighter-identity"><span class="fighter-portrait">${pic(u)}</span><b>${u.name}</b></div>`
+      ? `<div class="fighter-identity"><span class="fighter-portrait">${pic(u)}</span><b>${u.name}</b>${u.id==='dio'?dioProfileButton:''}</div>`
       : `<b>${u.name}</b>`;
     const combined=hasCombinedDio(u.id),stand=s&&!combined?standLayer(u,s[0],enemy):'';
     return `<div class="fighter ${isFeatured?'part-three':''} ${combined?'dio-combined':''} ${enemy?'enemy':''} ${u.hp<=0?'dead':''}" data-fighter="${u.uid}" style="--unit-accent:${s?s[1]:DATA[u.id].color}">
       <div class="actor-wrap"><div class="unit-shadow"></div>${stand}${isFeatured?bodyVisual(u):pic(u,'sprite')}</div>
       <div class="tag">${head}${u.v?`<span class="variant-label">${VARIANTS[u.v]}</span>`:''}
-        <div class="bar"><i style="width:${100*Math.max(0,u.hp)/u.max}%"></i></div>
+        <div class="bar" role="progressbar" aria-label="Здоровье" aria-valuenow="${Math.max(0,u.hp)}" aria-valuemax="${u.max}"><i style="width:${100*Math.max(0,u.hp)/u.max}%"></i></div>
         <div class="statline"><span class="hp">${u.hp}/${u.max}</span><span class="red">${u.atk} ATK</span><span class="cd">${u.period-u.turn%u.period}</span></div>
-        ${d?`<div class="ult-meter" title="${d[0]}"><i style="width:${100*(u.charge||0)/d[1]}%"></i><span>ULT ${u.charge||0}/${d[1]}</span></div>`:''}
+        ${d?`<div class="ult-meter" title="${d[0]}" role="progressbar" aria-label="Заряд ультимейта" aria-valuenow="${u.charge||0}" aria-valuemax="${d[1]}"><i style="width:${100*(u.charge||0)/d[1]}%"></i><span>ULT ${u.charge||0}/${d[1]}</span></div>`:''}
         <div class="statusline"></div>
         ${CANON[u.id]?`<small class="passive-label" title="${CANON[u.id][1]}">${CANON[u.id][0]}</small>`:''}
         <span class="shield-value">${u.shield?RU.shield+' '+u.shield:''}</span>
       </div>
     </div>`;
   };
-  const originalRefresh=refreshBattle;refreshBattle=function(){originalRefresh();if(B)for(const u of [...B.a,...B.b]){const e=document.querySelector(`[data-fighter="${u.uid}"] .shield-value`);if(e)e.textContent=u.shield?RU.shield+' '+u.shield:'';const l=document.querySelector(`[data-fighter="${u.uid}"] .passive-label`);if(l){l.classList.toggle('proc',!!u.passiveCount);l.textContent=u.id==='mih'?`TIME ACCELERATION ${u.accel||0}/4`:CANON[u.id][0]+(u.passiveCount?' · '+u.passiveCount:'');}}};
+  const originalRefresh=refreshBattle;refreshBattle=function(){
+    originalRefresh();
+    if(!B||page!=='battle')return;
+    for(const u of [...B.a,...B.b]){
+      const fighterEl=document.querySelector(`[data-fighter="${u.uid}"]`);
+      if(!fighterEl)continue;
+      fighterEl.querySelector('.bar').setAttribute('aria-valuenow',Math.max(0,u.hp));
+      const meter=fighterEl.querySelector('.ult-meter');
+      if(meter){
+        const charge=u.charge||0,max=ULT[u.id][1];
+        meter.querySelector('i').style.width=100*charge/max+'%';
+        meter.querySelector('span').textContent=`ULT ${charge}/${max}`;
+        meter.setAttribute('aria-valuenow',charge);
+      }
+      const shield=fighterEl.querySelector('.shield-value');
+      if(shield)shield.textContent=u.shield?RU.shield+' '+u.shield:'';
+      const label=fighterEl.querySelector('.passive-label');
+      if(label){
+        label.classList.toggle('proc',!!u.passiveCount);
+        label.textContent=u.id==='mih'?`TIME ACCELERATION ${u.accel||0}/4`:CANON[u.id][0]+(u.passiveCount?' · '+u.passiveCount:'');
+      }
+    }
+  };
   pages.push(['studio',RU.studio],['codex','Архив стендов']);
+  function showDioProfile(unit){
+    const data=DATA.dio, canon=CANON.dio;
+    const hp=unit?stat(unit,'hp'):data.hp;
+    const atk=unit?stat(unit,'atk'):data.atk;
+    const art=hasCombinedDio('dio')?visualAsset('dio','body'):null;
+    modal(data.name,`<article class="dio-profile">
+      <button class="dio-profile-close" type="button" aria-label="Закрыть досье" data-action="close">×</button>
+      <div class="dio-profile-hero">
+        <figure>${art?`<img src="${art.image.src}" alt="DIO и The World">`:pic(mk('dio'))}<figcaption>The World</figcaption></figure>
+        <div>
+          <div class="eyebrow">JoJo’s Bizarre Adventure · Часть 3</div>
+          <h3>Stardust Crusaders</h3>
+          <p>Спустя почти век под водой Дио Брандо возвращается в теле Джонатана Джостара. Из укрытия в Каире он посылает владельцев стендов против семьи Джостаров, пока сам осваивает силу The World — возможность остановить время.</p>
+          <dl class="dio-profile-stats" aria-label="${unit?'Характеристики бойца':'Базовые характеристики'}"><div><dt>ОЗ</dt><dd>${hp}</dd></div><div><dt>Атака</dt><dd>${atk}</dd></div><div><dt>Заряд ульты</dt><dd>${canon[5]}</dd></div></dl>
+        </div>
+      </div>
+      <div class="dio-profile-skills">
+        <section><small>Пассивная</small><h3>${canon[0]}</h3><p>${canon[1]}</p></section>
+        <section><small>Каждое ${data.period}-е личное действие</small><h3>${canon[2]}</h3><p>${canon[3]} Срабатывает после обычной атаки, если DIO может применять способности.</p></section>
+        <section><small>Автоматически при ${canon[5]}/${canon[5]} заряда</small><h3>ZA WARUDO</h3><p>${canon[6]} Заряд растёт после обычной атаки. Запрет способностей откладывает ульту.</p></section>
+      </div>
+    </article>`);
+  }
+  const dioProfileButton='<button type="button" class="dio-profile-button" data-media="profile:dio" aria-label="Открыть досье DIO">Досье</button>';
+  function addDioProfileLinks(view){
+    const dioArt='[data-character="dio"],[data-art="dio"]';
+    const units=$('squad').querySelectorAll(`.unitrow:has(${dioArt})`);
+    for(const row of units)row.insertAdjacentHTML('beforeend',dioProfileButton);
+    for(const card of view.querySelectorAll(`.codex-head:has(${dioArt}), .card:not(.locked):has(${dioArt})`)){
+      if(page==='dex'||page==='codex')card.insertAdjacentHTML('beforeend',dioProfileButton);
+    }
+  }
   function codexUI(){return `<div class="stack"><div class="codex-hero" style="background-image:linear-gradient(90deg,#181526e8,#18152640),url('${GOLDEN_MEDIA.images.stand}')"><div class="eyebrow">STAND ARCHIVE / 21 PROFILES</div><h1>Архив стендов</h1><p>Пассивка · способность · автоматическая ульта</p></div><div class="codex-grid">${Object.entries(CANON).map(([id,d])=>`<article class="codex-card"><div class="codex-head">${pic(mk(id),'mini')}<div><small>${STANDS[id]?.[0]||'Без стенда'}</small><h3>${DATA[id].name}</h3></div>${STANDS[id]?`<div class="codex-stand">${standArt(id)}</div>`:''}</div><b class="gold">${d[0]}</b><p>${d[1]}</p><b>${d[2]}</b><p>${d[3]}</p><b class="gold">${d[4]}</b><p>${d[6]}</p><button data-media="lab:${id}">Испытать в лаборатории</button></article>`).join('')}</div></div>`;}
-  function settingsUI(){return `<div class="panel stack media-panel"><h2>${RU.settings}</h2><label>${RU.volume} <output id="volumeOutput">${Math.round(vol()*100)}%</output><input id="mediaVolume" type="range" min="0" max="100" value="${Math.round(vol()*100)}"></label><div class="row"><label>${RU.quality} <select id="fxQuality"><option value="high" ${options().fx!=='low'?'selected':''}>${RU.high}</option><option value="low" ${options().fx==='low'?'selected':''}>${RU.low}</option></select></label><label><input id="ambienceSetting" type="checkbox" ${options().ambient?'checked':''}> ${RU.ambient}</label><button data-media="testsound">${RU.trySound}</button></div><div class="music-settings"><label><input id="musicOn" type="checkbox" ${options().music!==false?'checked':''}> Музыка игры</label><label>Громкость музыки <output id="musicOutput">${Math.round((options().musicVolume??.22)*100)}%</output><input id="musicVolume" type="range" min="0" max="100" value="${Math.round((options().musicVolume??.22)*100)}"></label></div><p class="muted">Музыка работает офлайн и тише во время боя.</p><small>PVFX Foundry / 33 VFX / 42 SFX</small></div>`;}
+  function settingsUI(){return `<div class="panel stack media-panel"><h2>${RU.settings}</h2><label>${RU.volume} <output id="volumeOutput">${Math.round(vol()*100)}%</output><input id="mediaVolume" type="range" min="0" max="100" value="${Math.round(vol()*100)}"></label><div class="row"><label>${RU.quality} <select id="fxQuality"><option value="high" ${options().fx!=='low'?'selected':''}>${RU.high}</option><option value="low" ${options().fx==='low'?'selected':''}>${RU.low}</option></select></label><label><input id="ambienceSetting" type="checkbox" ${options().ambient?'checked':''}> ${RU.ambient}</label><button data-media="testsound">${RU.trySound}</button></div><label><input id="adaptiveAudio" type="checkbox" ${options().adaptiveAudio!==false?'checked':''}> Уменьшать повтор звуков в ускоренном бою</label><div class="music-settings"><label><input id="musicOn" type="checkbox" ${options().music!==false?'checked':''}> Музыка игры</label><label>Громкость музыки <output id="musicOutput">${Math.round((options().musicVolume??.22)*100)}%</output><input id="musicVolume" type="range" min="0" max="100" value="${Math.round((options().musicVolume??.22)*100)}"></label></div><p class="muted">Музыка сохраняет темп на любой скорости боя.</p><small>PVFX Foundry · ${images.size} изображений · ${buffers.size} звуков</small></div>`;}
   function studioUI(){
     if(busy())return `<div class="panel"><h1>${RU.studio}</h1><p>${RU.pending}</p>${btn(RU.back,'page:battle')}</div>`;
     const a=combat(mk(demoId),'ally'),b=combat(mk(demoId==='jotaro'?'dio':'jotaro'),'enemy',4),ally=combat(mk('okuyasu'),'ally');a.uid='previewa';b.uid='previewb';ally.uid='previewc';ally.hp=Math.floor(ally.max*.3);a.hp=Math.floor(a.max*.6);a.charge=3;
@@ -605,7 +696,8 @@
       <div class="row controls">
         <button data-media="demo:hit">Обычный удар</button>
         <button data-media="demo:skill">Muda Muda</button>
-        <button data-media="demo:ult" class="primary">ZA WARUDO</button>
+          <button data-media="demo:ult" class="primary">ZA WARUDO</button>
+          ${dioProfileButton}
         ${buffers.has('dio-laugh')?'<button data-media="demo:laugh">Смех DIO</button>':''}
       </div>
     </div>`;
@@ -638,6 +730,7 @@
     };step();
   }
   function attachControls(){
+    if($('adaptiveAudio'))$('adaptiveAudio').onchange=e=>{S.settings.adaptiveAudio=e.target.checked;save();};
     if($('musicOn'))$('musicOn').onchange=e=>{S.settings.music=e.target.checked;syncMusic();save();};
     if($('musicVolume'))$('musicVolume').oninput=e=>{S.settings.musicVolume=+e.target.value/100;$('musicOutput').textContent=e.target.value+'%';syncMusic();save();};
     if($('mediaVolume'))$('mediaVolume').oninput=e=>{S.settings.volume=+e.target.value/100;$('volumeOutput').textContent=e.target.value+'%';applyPreferences();save();};
@@ -687,13 +780,30 @@
       const controls=$('view').querySelector('.controls');if(controls)controls.insertAdjacentHTML('beforeend',`<button data-media="audio" class="audio-toggle">${RU.audio}: ${options().sound?RU.on:RU.off}</button>${world===0?`<label class="scene-control">${RU.stage}<select id="sceneChoice"><option value="auto">${RU.auto}</option><option value="morioh">${RU.city}</option><option value="park">${RU.park} (pixel)</option><option value="bridge">Мост Морио</option><option value="parkAnime">Парк Морио</option><option value="naples">Неаполь</option><option value="rome">Рим · закат</option><option value="coast">Побережье</option><option value="oceanLoop">Океан · GIF</option></select></label>`:''}`);
       if($('sceneChoice'))$('sceneChoice').value=options().arena||'auto';
       const ar=$('view').querySelector('.arena');if(ar){ar.insertAdjacentHTML('afterbegin',`<div class="team-captions"><span>${RU.yourTeam}</span><span>${RU.enemy}</span></div>`);}
+      paintDioTime(ar);
       if(report){const r=$('view').querySelector('.result');if(r)r.outerHTML=resultUI();else controls?.insertAdjacentHTML('afterend',resultUI());}
       document.querySelectorAll('.group').forEach((el,i)=>{const bar=document.createElement('div');bar.className='encounter-strip';for(const id of WORLDS[world].groups[i][1])bar.insertAdjacentHTML('beforeend',pic(mk(id)));el.prepend(bar);const label=el.querySelector('b');if(label)label.insertAdjacentHTML('beforebegin',`<small class="encounter-index">${String(i+1).padStart(2,'0')}</small>`);});
     }
+    addDioProfileLinks(view);
     paint();attachControls();getSurface();ambient();syncMusic();
   };
   const baseAction=action;
   action=function(a,confirmed=false){
+    if(a==='close'&&$('modal').querySelector('.dio-profile')){
+      $('modal').close();
+      return;
+    }
+    if(a.startsWith('detail:')&&S){
+      const unit=owned(a.slice('detail:'.length));
+      if(unit?.id==='dio'){showDioProfile(unit);return;}
+    }
+    if(a==='speed'&&B){
+      speed=speed%4+1;
+      if(speed>=3&&options().adaptiveAudio!==false)stopDioVoice();
+      const control=$('view').querySelector('[data-action="speed"]');
+      if(control)control.textContent='Скорость ×'+speed;
+      return;
+    }
     const beforeFusion=S?.fusions||0,wasSound=options().sound;
     if(a==='reset'){
       if(busy()||(!confirmed&&!confirm('Удалить прогресс и начать сначала?')))return;
@@ -711,7 +821,9 @@
   document.addEventListener('click',async e=>{
     const b=e.target.closest('button');if(!b||b.disabled)return;
     if(!b.dataset.media){if(b.dataset.action)sound('click',{gain:.15});return;}
-    const a=b.dataset.media;await unlock();
+    const a=b.dataset.media;
+    if(a==='profile:dio'){showDioProfile();return;}
+    await unlock();
     if(a==='audio'){S.settings.sound=!S.settings.sound;if(!S.settings.sound)hush();save();render();syncMusic();}
     if(a.startsWith('lab:')&&!busy()){demoId=a.split(':')[1];page='studio';render();}
     if(a==='testsound'){if(!S.settings.sound){S.settings.sound=true;save();render();}sound('shield',{gain:.55});}

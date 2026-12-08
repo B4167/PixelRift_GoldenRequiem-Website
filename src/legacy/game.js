@@ -10,7 +10,7 @@ function log(t){let d=document.createElement('div');d.textContent=t;$('log').pre
 function tone(type){if(!S?.settings.sound)return;try{audio??=new AudioContext();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value={hit:160,heal:560,skill:380,win:740}[type]||220;g.gain.setValueAtTime(.035,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.13)}catch{}}
 const owned=id=>S.units.find(u=>u.uid===id), mainIds=w=>Object.values(DATA).filter(c=>c.w===w&&c.main).map(c=>c.id), count=w=>mainIds(w).filter(id=>S.dex[id]).length, unique=()=>Object.keys(S.dex).length, busy=()=>!!B||!!run||!!next;
 function dex(u){S.dex[u.id]??=[];if(!S.dex[u.id].includes(u.v))S.dex[u.id].push(u.v);while(S.opened<WORLDS.length-1&&count(S.opened)===mainIds(S.opened).length){S.opened++;toast('Открыт мир: '+WORLDS[S.opened].name)}}
-function stat(u,k,original=false){let c=DATA[u.id];return !original&&S.settings.copy&&u[k]!=null?u[k]:Math.max(1,Math.floor(c[k]*MULT[u.v]))}
+function stat(u,k,original=false){let c=DATA[u.id];return !original&&S?.settings.copy&&u[k]!=null?u[k]:Math.max(1,Math.floor(c[k]*MULT[u.v]))}
 // Inventory automation: the save schema and existing protection rules are unchanged.
 let teamOrder='balanced', includeTitan=false;
 const fusionOpen=()=>S.opened>=2||S.challenge>=100||S.bosses>=100||S.wins>=20;
