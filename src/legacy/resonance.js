@@ -40,14 +40,14 @@
   function wait(fn,ms){const id=setTimeout(()=>{jobs.delete(id);fn();},ms);jobs.add(id);return id;}
   function clearJobs(){for(const id of jobs)clearTimeout(id);jobs.clear();queueRunning=false;epoch++;}
   function bytes(uri){return Uint8Array.from(atob(uri.split(',')[1]),c=>c.charCodeAt(0)).buffer;}
-  // file:// cannot fetch binary audio. HTMLAudioElement loads files without a server.
+  // Chromium defers native media preload in hidden windows. Register file-backed
+  // voices immediately and let the native player load them when they are used.
   const audioFiles=new Map();
   function loadAudioFile(src){
-    if(!audioFiles.has(src))audioFiles.set(src,new Promise((ok,no)=>{
-      const audio=new Audio();audio.preload='auto';
-      audio.oncanplaythrough=()=>{audio.oncanplaythrough=null;audio.onerror=null;ok(audio);};
-      audio.onerror=()=>no(Error('audio decode'));audio.src=src;audio.load();
-    }));
+    if(!audioFiles.has(src)){
+      const audio=new Audio();audio.preload='none';audio.src=src;
+      audioFiles.set(src,audio);
+    }
     return audioFiles.get(src);
   }
   function applyPreferences(){
@@ -113,7 +113,13 @@
     for(const [k,v]of Object.entries(RIFT_PACK.environment))tasks.push(loadImage(v).then(i=>{images.set('env:'+k,i);stats.images++;}).catch(()=>failed.push(k)).finally(step));
     for(const [k,v]of Object.entries(GOLDEN_MEDIA.images))tasks.push(loadImage(v).then(i=>{images.set('gold:'+k,i);stats.images++;}).catch(()=>failed.push('gold:'+k)).finally(step));
     const c=audioInit();
-    for(const [k,v]of Object.entries(RIFT_PACK.audio))tasks.push((v.src.startsWith('data:')?(c?c.decodeAudioData(bytes(v.src)):Promise.reject()):loadAudioFile(v.src)).then(b=>{buffers.set(k,b);stats.sounds++;}).catch(()=>failed.push('audio:'+k)).finally(step));
+    for(const [k,v]of Object.entries(RIFT_PACK.audio)){
+      if(v.src.startsWith('data:')){
+        tasks.push((c?c.decodeAudioData(bytes(v.src)):Promise.reject()).then(b=>{buffers.set(k,b);stats.sounds++;}).catch(()=>failed.push('audio:'+k)).finally(step));
+      }else{
+        buffers.set(k,loadAudioFile(v.src));stats.sounds++;step();
+      }
+    }
     await Promise.all(tasks);
     return {images:images.size,sounds:buffers.size,failed};
   }
