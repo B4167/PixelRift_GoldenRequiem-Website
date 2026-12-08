@@ -10,7 +10,7 @@ window.RiftFront = (() => {
   const fullscreen = $('frontFullscreen');
   const settingsStatus = $('frontSettingsStatus');
   const preferenceKey = 'pixel-rift-front-preferences';
-  const demoFighter = { '#morioh-training': 'josuke', '#dio-demo': 'dio', '#jotaro-demo': 'jotaro' }[location.hash];
+  const demoFighter = { '#stardust-training': 'kakyoin', '#morioh-training': 'josuke', '#dio-demo': 'dio', '#jotaro-demo': 'jotaro' }[location.hash];
   const demoOnly = Boolean(demoFighter);
   const menuMusic = createAudio('music.menu');
   menuMusic.loop = true;

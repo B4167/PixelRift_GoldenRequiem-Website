@@ -27,7 +27,13 @@
   const music=new Audio(GOLDEN_MEDIA.music);music.loop=true;music.preload='none';let musicAllowed=false;
   function syncMusic(){window.RiftFront?.syncMusic();}
   const images=new Map(),buffers=new Map(),failed=[];
-  const featured=new Set(['jotaro','dio','josuke','okuyasu','koichi','kira']);
+  const featured=new Set(['jotaro','dio','josuke','okuyasu','koichi','kira',...STARDUST_PREVIEW]);
+  const stardustCues={
+    kakyoin:{effect:'stardust-emerald',sound:'sweep',tint:''},
+    polnareff:{effect:'slash',sound:'slash',tint:''},
+    avdol:{effect:'stardust-fire',sound:'explode',tint:''},
+    holhorse:{effect:'stardust-emperor',sound:'stardust-shot',tint:''}
+  };
   const moriohCues={
     josuke:{effect:'bloom',sound:'heal'},
     okuyasu:{effect:'morioh-space',sound:'slash'},
@@ -45,7 +51,7 @@
   const voices=new Set(),recent=new Map();
   const recentCombat=new Map();
   const combatGroups={
-    voice:new Set([...Object.keys(moriohCues).flatMap(id=>[id+'-skill',id+'-ultimate']),'dio-barrage','dio-za-warudo','dio-laugh','jotaro-ora','jotaro-time-voice']),
+    voice:new Set([...STARDUST_PREVIEW.map(id=>id+'-skill'),...Object.keys(moriohCues).flatMap(id=>[id+'-skill',id+'-ultimate']),'dio-barrage','dio-za-warudo','dio-laugh','jotaro-ora','jotaro-time-voice']),
     impact:new Set(['dio-impact','jotaro-impact','punch1','punch2','punch3','block','heavy','slash','explode']),
     ability:new Set(['dio-freeze','dio-resume','jotaro-freeze','jotaro-resume','time','erase','haste','summon','revive','dispel','stone','legend']),
     detail:new Set(['dash','sweep','dio-clock','heal','shield','tension','ominous','cinematic','riser','page','select','start','lose','rare'])
@@ -220,12 +226,22 @@
     const a=arena.getBoundingClientRect(),r=el.getBoundingClientRect(),c=el.querySelector('.actor-body, .actor-wrap > canvas'),s=c?.getBoundingClientRect()||r;
     return{x:s.left-a.left+s.width/2,y:s.top-a.top+s.height*(feet?.92:.55)};
   }
-  function fx(key,p,scale=2.2,{delay=0,ttl=0,flip=false,rate=1,tint='',duringStop=false}={}){
+  function fx(key,p,scale=2.2,{delay=0,ttl=0,flip=false,rate=1,tint='',duringStop=false,to=null,bend=0}={}){
     if(!p||!images.has(key)||!getSurface()||document.hidden)return;
     if(fxObjects.length>=(lite()?16:56))fxObjects.shift();
-    const def=RIFT_PACK.vfx[key];fxObjects.push({key,x:p.x,y:p.y,scale:scale*(surface.width<600?.8:1),age:-delay,ttl:ttl||def.duration,rate,flip,tint,duringStop});stats.fx++;
+    const def=RIFT_PACK.vfx[key];fxObjects.push({key,x:p.x,y:p.y,scale:scale*(surface.width<600?.8:1),age:-delay,ttl:ttl||def.duration,rate,flip,tint,duringStop,to,bend});stats.fx++;
   }
   function unitFX(key,u,scale=2.2,opts={}){fx(key,position(u,['heal','bloom','summon','revive','fusion','life'].includes(key)),scale,opts);}
+  function stardustCast(a,target,scale,speed){
+    const cue=stardustCues[a.id];
+    if(a.id==='polnareff'){
+      choreography(a,target,true);
+      unitFX(cue.effect,target,scale,{rate:Math.sqrt(speed)});
+      return;
+    }
+    const from=position(a),to=position(target);
+    if(from&&to)fx(cue.effect,from,scale*.65,{to,bend:a.id==='holhorse'?45:0,ttl:Math.max(90,240/speed)});
+  }
   function loopFX(key,u,scale,phase=0){
     if(!images.has(key))return;const p=position(u);if(!p)return;
     const def=RIFT_PACK.vfx[key];drawEffect(surface.getContext('2d'),{key,x:p.x,y:p.y,scale,age:((activeTimeStop?.started??performance.now())+phase)%def.duration,ttl:def.duration,flip:false});
@@ -233,7 +249,10 @@
   function drawEffect(c,e){
     const def=RIFT_PACK.vfx[e.key],img=images.get(e.key);if(!img||!def)return;
     let t=e.age%def.duration;if(t<0)return;let f=def.frames[def.frames.length-1];for(const fr of def.frames){f=fr;if(t<fr[4])break;t-=fr[4];}
-    const p=def.pivot;c.save();c.translate(Math.round(e.x),Math.round(e.y));c.scale(e.flip?-e.scale:e.scale,e.scale);c.imageSmoothingEnabled=false;c.globalAlpha=lite()?.7:1;
+    const fraction=e.to?e.age/e.ttl:0;
+    const x=e.to?e.x+(e.to.x-e.x)*fraction:e.x;
+    const y=e.to?e.y+(e.to.y-e.y)*fraction-Math.sin(Math.PI*fraction)*e.bend:e.y;
+    const p=def.pivot;c.save();c.translate(Math.round(x),Math.round(y));c.scale(e.flip?-e.scale:e.scale,e.scale);c.imageSmoothingEnabled=false;c.globalAlpha=lite()?.7:1;
     if(e.tint)c.filter=e.tint;
     c.drawImage(img,f[0],f[1],f[2],f[3],-p[0],-p[1],f[2],f[3]);c.restore();
   }
@@ -353,6 +372,7 @@
   choreography=function(a,t,ult=false){
     if(!a||!t||options().quiet||!['battle','studio'].includes(page))return;
     const arena=document.querySelector('.arena'),p=position(a),q=position(t),el=document.querySelector(`[data-fighter="${a.uid}"]`);if(!arena||!p||!q)return;
+    if(stardustCues[a.id]&&a.id!=='polnareff')return;
     if(a.id==='jotaro'||hasCombinedBody(a.id)){
       if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
       const actor=el?.querySelector('.actor-wrap');
@@ -387,8 +407,8 @@
       unitFX('shockwave',target,1.05,{ttl:175});
       unitFX('morioh-smoke',target,1.5,{delay:115,rate:Math.sqrt(speed)});
     }
-    const effect=detonation?'morioh-detonation':e.effect;
-    unitFX(effect||(e.blocked&&!e.amount?'block':huge?'critical':'punch'),target,dioHit?dioHitScale:jotaroHit&&e.combo?1.53:detonation?1.1:['explosion','bomb'].includes(e.effect)?2.4:2.5,
+    const effect=detonation?'morioh-detonation':e.effect||stardustCues[e.a?.id]?.effect;
+    unitFX(effect||(e.blocked&&!e.amount?'block':huge?'critical':'punch'),target,dioHit?dioHitScale:jotaroHit&&e.combo?1.53:detonation||stardustCues[e.a?.id]?1.1:['explosion','bomb'].includes(e.effect)?2.4:2.5,
       {flip:e.a?.side==='enemy',tint,duringStop:!!activeTimeStop});
     if(dioHit&&huge&&!e.combo&&!lite())unitFX('shockwave',target,1.4,{ttl:220,tint:dioImpactTint});
     floating(target,e.amount?'\u2212'+e.amount:RU.shield,e.amount?(dioHit?'dio-damage':jotaroHit?'jotaro-damage':'damage'):'guard');setHealth(target,e.hp,e.shield);
@@ -396,8 +416,8 @@
     if(bespoke)sound('dio-impact',{gain:.63});
     else if(jotaroHit&&!e.combo&&buffers.has('jotaro-impact'))sound('jotaro-impact',{gain:.58});
     else if(!(dioHit&&e.combo&&!activeTimeStop&&dioVoice)){
-      sound(e.blocked&&!e.amount?'block':['explosion','bomb'].includes(e.effect)?'explode':huge?'heavy':moriohHits[e.a?.id]||['punch1','punch2','punch3'][Math.floor(rnd()*3)],
-        {gain:e.combo&&(dioHit||jotaroHit)?.26:e.effect==='explosion'?.5:.48,pan:target.side==='enemy'?.18:-.18,rate:(jotaroHit?1.08:.95)+rnd()*.1});
+      sound(e.blocked&&!e.amount?'block':['explosion','bomb'].includes(e.effect)?'explode':huge?'heavy':moriohHits[e.a?.id]||stardustCues[e.a?.id]?.sound||['punch1','punch2','punch3'][Math.floor(rnd()*3)],
+        {gain:e.combo&&(dioHit||jotaroHit||stardustCues[e.a?.id])?.26:e.effect==='explosion'?.5:.48,pan:target.side==='enemy'?.18:-.18,rate:(jotaroHit?1.08:.95)+rnd()*.1});
     }
     const el=document.querySelector(`[data-fighter="${target.uid}"]`);el?.classList.add('hit');setTimeout(()=>el?.classList.remove('hit'),160);
     if(e.amount&&!activeTimeStop&&featured.has(target.id)&&!lite()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -424,7 +444,10 @@
       if(e.label==='BITES THE DUST')sound('ominous',{gain:.25});if(e.label==='RETURN TO ZERO')sound('dispel',{gain:.45});unitFX(e.label.includes('ZERO')?'cleanse':e.label.includes('TIME')?'time':'aura',e.t,1.8);floating(e.t,e.label,'guard');sound('select',{gain:.27});return Math.max(100,300/sp);
     }
     if(e.type==='attack'){
-      if(!e.effect&&!e.dodged&&!e.combo){choreography(e.a,e.t);sound('dash',{gain:.18,rate:1.12});}
+      if(!e.effect&&!e.dodged&&!e.combo&&!e.a?.stardustDot){
+        if(stardustCues[e.a?.id]&&e.a.id!=='polnareff')stardustCast(e.a,e.t,.95,sp);
+        else{choreography(e.a,e.t);sound('dash',{gain:.18,rate:1.12});}
+      }
       const delay=e.effect||e.combo?0:Math.max(50,170/sp),ep=epoch;
       wait(()=>{if(ep===epoch)impact(e);},delay);return e.combo?Math.max(65,150/sp):Math.max(100,400/sp);
     }
@@ -441,6 +464,13 @@
         floating(e.a,'ORA ORA','guard');
         if(!playStandVoice('jotaro-ora'))sound('sweep',{gain:.28,rate:1.17});
         return Math.max(100,230/sp);
+      }
+      const stardust=stardustCues[e.a.id];
+      if(stardust){
+        stardustCast(e.a,e.t,1.3,sp);
+        if(e.a.id!=='kakyoin')playStandVoice(e.a.id+'-skill');
+        sound(stardust.sound,{gain:.37});
+        return Math.max(100,300/sp);
       }
       const cue=moriohCues[e.a.id];
       if(cue){
@@ -461,6 +491,14 @@
         beginTimeStop(e,sp);
         return Math.max(220,950/sp);
       }
+      const stardust=stardustCues[e.a.id];
+      if(stardust){
+        announce(e.a,ULT[e.a.id][0],ULT[e.a.id][3]);
+        stardustCast(e.a,e.t,1.5,sp);
+        if(e.a.id==='kakyoin')playStandVoice('kakyoin-skill');
+        sound(stardust.sound,{gain:.42});
+        return Math.max(180,620/sp);
+      }
       if(moriohCues[e.a.id]){
         const id=e.a.id;
         if(buffers.has(id+'-ultimate'))playStandVoice(id+'-ultimate');
@@ -476,7 +514,12 @@
     }
     if(e.type==='heal'){if(e.source==='josuke')unitFX('morioh-restore',e.t,1.3,{rate:Math.sqrt(sp)});else{unitFX('heal',e.t,1.4);if(!lite())unitFX('bloom',e.t,2.2);}floating(e.t,'+'+e.amount,'healing');setHealth(e.t,e.hp,e.shield);sound('heal',{gain:.32});return Math.max(60,180/sp);}
     if(e.type==='shield'){unitFX('shield',e.t,1.9);floating(e.t,'+'+e.amount,'guard');sound('shield',{gain:.3});return Math.max(50,130/sp);}
-    if(e.type==='status'){if(e.source==='koichi'&&e.status==='skip')unitFX('morioh-pressure',e.t,1.1,{rate:Math.sqrt(sp)});else unitFX(e.status==='skip'?'stun':e.status==='bomb'?'mark':'silence',e.t,1.9);return 60;}
+    if(e.type==='status'){
+      if(e.status==='green-thread'||e.status==='burning'){
+        unitFX(e.status==='green-thread'?'vines':'stardust-fire',e.t,1.15,{rate:Math.sqrt(sp)});
+        return 60;
+      }
+      if(e.source==='koichi'&&e.status==='skip')unitFX('morioh-pressure',e.t,1.1,{rate:Math.sqrt(sp)});else unitFX(e.status==='skip'?'stun':e.status==='bomb'?'mark':'silence',e.t,1.9);return 60;}
     if(e.type==='revive'){unitFX('revive',e.t,2);floating(e.t,'REVIVE','healing');setHealth(e.t,e.hp);sound('heal',{gain:.4});return 240/sp;}
     return 40;
   }
@@ -537,7 +580,7 @@
   function ready(a){return (a.turn||0)>=(a.guardAt||0);}
   function cooldown(a,n=3){a.guardAt=(a.turn||0)+n;}
   function drain(t,n=1){if(t?.hp>0&&!turnContext?.cancelled&&!turnContext?.blocked.has(t.uid))t.charge=Math.max(0,(t.charge||0)-n);}
-  function cleanse(t){if(!t)return;t.skip=0;t.silence=0;t.bomb=null;t.bound=0;}
+  function cleanse(t){if(!t)return;t.skip=0;t.silence=0;t.bomb=null;t.bound=0;t.greenThread=null;t.burning=null;}
   function opposing(a){return B?(a.side==='ally'?B.b:B.a):[];}
   function guard(a,t){
     if(!a||!t||a.side===t.side)return false;
@@ -555,6 +598,7 @@
     if(!a||!t||t.hp<=0||guard(a,t))return;
     if(a.id==='yukako'&&t.bound)m*=1.35;
     if(t.id==='joseph'&&ready(t)){cooldown(t);m*=.4;proc(t,'ПРЕДУГАДАЛ УДАР');}
+    if(t.id==='polnareff'&&!t.unarmored&&!a.stardustDot)m*=.85;
     if(t.id==='cmoon'&&t.gravityRound!==(B?.round||1)){t.gravityRound=B?.round||1;m*=.75;proc(t,'ГРАВИТАЦИЯ');}
     if(t.id==='kars'){const k=a.uid||a.id;t.adaptHits??={};const n=t.adaptHits[k]||0;t.adaptHits[k]=n+1;m*=1-Math.min(.3,n*.1);if(n===3)proc(t,'АДАПТАЦИЯ');}
     if(t.id==='heaven'&&!t.rewriteUsed){t.rewriteUsed=true;proc(t,'REALITY OVERWRITE');return;}
@@ -583,10 +627,33 @@
       status(t,'skip');
     }
   }
-  function targetFor(a,y){const l=live(y);if(a.id==='kira')return l.sort((a,b)=>b.atk-a.atk)[0];if(['okuyasu','shigechi','diavolo'].includes(a.id))return weak(l);if(['rohan','pucci'].includes(a.id))return l.sort((a,b)=>(b.charge||0)-(a.charge||0))[0];return pick(l);}
+  function targetFor(a,y){const l=live(y);if(a.id==='holhorse')return l.sort((a,b)=>a.hp-b.hp)[0];if(a.id==='kira')return l.sort((a,b)=>b.atk-a.atk)[0];if(['okuyasu','shigechi','diavolo'].includes(a.id))return weak(l);if(['rohan','pucci'].includes(a.id))return l.sort((a,b)=>(b.charge||0)-(a.charge||0))[0];return pick(l);}
+  function markStardust(source,target,key){
+    if(!target||target.hp<=0||guard(source,target))return;
+    if(key==='green-thread')target.greenThread=source;
+    else target.burning={source,left:2};
+    emit({type:'status',t:target,status:key});
+  }
+  function resolveStardust(target){
+    if(target.greenThread){
+      const source=target.greenThread;target.greenThread=null;
+      const before=target.hp+(target.shield||0);
+      hit({...source,stardustDot:true},target,.5);
+      if(target.hp>0&&target.hp+(target.shield||0)<before)target.bound=1;
+    }
+    if(target.hp>0&&target.burning){
+      const {source}=target.burning;
+      if(--target.burning.left<=0)target.burning=null;
+      hit({...source,stardustDot:true},target,.25);
+    }
+  }
   function strikeMany(a,y,n,m,t,p=false){for(let i=0;i<n&&!turnContext?.cancelled;i++){const u=t?.hp>0?t:targetFor(a,y);if(!u)break;hit(a,u,m,p);}}
   function mark(a,t){if(!t||t.hp<=0||guard(a,t))return;t.bomb={atk:a.atk,name:a.name,side:a.side,uid:a.uid,isBomb:true,canon:true};emit({type:'status',t,status:'bomb'});}
   skill=function(a,x,y){if(!CANON[a.id])return legacySkill(a,x,y);const t=targetFor(a,y);if(!t||turnContext?.cancelled)return;const h=weak(x),other=weak(x.filter(u=>u!==a));emit({type:'skill',a,t,ally:other});log(a.name+' / '+a.skill);const strike=(m,p=false)=>hit(a,t,m,p);inCombo=true;try{switch(a.id){
+    case'kakyoin':strikeMany(a,y,3,.45,t);break;
+    case'polnareff':strikeMany(a,y,3,.4,t);break;
+    case'avdol':strike(1.3);markStardust(a,t,'burning');break;
+    case'holhorse':strike(.95);{const other=targetFor(a,y.filter(u=>u!==t));if(other)hit(a,other,.7);}break;
     case'josuke':if(other)heal(other,other.max*.3);else strike(1.3);break;
     case'okuyasu':strike(1.45,true);drain(t);break;
     case'koichi':strike(.65);status(t,'skip');break;
@@ -610,6 +677,10 @@
     case'diavolo':if(!live(y).some(u=>u.id==='ger'))a.dodge=1;strike(1.45);break;
   }}finally{inCombo=false;}};
   ultimate=function(a,x,y){if(!CANON[a.id])return legacyUlt(a,x,y);const t=targetFor(a,y);if(!t||turnContext?.cancelled)return;const event={type:'ultimate',a,t,resisted:[]};emit(event);log('◆ УЛЬТА: '+a.name+' · '+ULT[a.id][0]);const h=weak(x);inCombo=true;try{switch(a.id){
+    case'kakyoin':live(y).forEach(u=>markStardust(a,u,'green-thread'));break;
+    case'polnareff':a.unarmored=true;strikeMany(a,y,5,.35,t);break;
+    case'avdol':live(y).forEach(u=>{hit(a,u,.75);markStardust(a,u,'burning');});break;
+    case'holhorse':strikeMany(a,y,3,.65,t);break;
     case'josuke':{const others=live(x).filter(u=>u!==a);if(others.length)others.forEach(u=>{cleanse(u);heal(u,u.max*.4);});else strikeMany(a,y,3,.6,t);break;}
     case'okuyasu':strikeMany(a,y,2,1.25,t,true);drain(t,2);break;
     case'koichi':live(y).slice(0,2).forEach(u=>{hit(a,u,.75);status(u,'skip');});break;
@@ -637,12 +708,20 @@
     try{
       a.rewindHP=a.hp;if(a.shieldUntil<B.round)a.shield=0;
       if(a.bomb){const bomb={...a.bomb,isBomb:true};a.bomb=null;hit(bomb,a,bomb.canon?1.45:1.2);live(x).filter(u=>u!==a).forEach(u=>hit(bomb,u,bomb.canon?.25:.3));if(a.hp<=0)return;}
+      resolveStardust(a);if(a.hp<=0)return;
       if(a.skip){a.skip=0;a.bound=0;log(a.name+' / STOP');emit({type:'status',t:a,status:'skip'});return;}
       const sil=a.silence;a.silence=0;a.turn++;if(a.id==='kars')heal(a,a.max*.08);if(a.id==='mih')a.accel=Math.min(4,(a.accel||0)+1);
       const t=targetFor(a,y);if(!t)return;let m=a.bound?.65:1;a.bound=0;
       if(a.id==='jotaro'&&a.turn%3===0){m*=1.45;proc(a,'ТОЧНОСТЬ');}if(a.id==='koichi'&&a.turn%3===0){m*=1.3;proc(a,'ECHOES');}
       if(['rohan','pucci'].includes(a.id)&&!a.readTargets.has(t.uid)){a.readTargets.add(t.uid);if(!guard(a,t))drain(t);}
+      if(a.id==='polnareff'&&!a.unarmored&&a.hp*2<=a.max){a.unarmored=true;proc(a,'СНЯТИЕ БРОНИ');}
+      const before=t.hp;
       hit(a,t,m);if(turnContext.cancelled)return;
+      if(a.id==='kakyoin'&&!a.firstThread&&t.hp<before&&t.hp>0){a.firstThread=true;markStardust(a,t,'green-thread');}
+      if(a.id==='avdol'&&a.turn%3===0&&t.hp<before)markStardust(a,t,'burning');
+      if(a.id==='polnareff'&&a.unarmored){
+        inCombo=true;try{strikeMany(a,y,1,.35,t);}finally{inCombo=false;}
+      }
       if(a.id==='josuke'){const h=weak(x.filter(u=>u!==a));if(h)heal(h,h.max*.07);}if(a.id==='giorno'){const h=weak(x);if(h)heal(h,h.max*.08);}
       if(a.id==='shigechi')strikeMany(a,y,1,.22);if(a.id==='mih'&&a.accel>=2){proc(a,'TIME ACCELERATION ×'+(1+Math.floor(a.accel/2)));inCombo=true;try{strikeMany(a,y,Math.floor(a.accel/2),.45,t);}finally{inCombo=false;}}
       if(a.turn%a.period===0&&!sil&&live(y).length&&!turnContext.cancelled)skill(a,x,y);
@@ -739,6 +818,11 @@
   };
   pages.push(['studio',RU.studio],['codex','Архив стендов']);
   const biographies={
+    kakyoin:'Какёин присоединяется к Джостарам после освобождения от власти DIO. Hierophant Green расплетает тело в нити и атакует издалека изумрудными снарядами.',
+    polnareff:'Польнарефф отправляется в Египет в поисках убийцы сестры. Его Silver Chariot фехтует рапирой и может сбросить броню ради скорости.',
+    avdol:'Абдул — опытный владелец стенда и проводник группы Джостаров. Magician’s Red управляет пламенем и посылает огненные кресты.',
+    holhorse:'Хол Хорс полагается на партнёров и предпочитает держаться на расстоянии. Emperor выглядит как револьвер. Его пули остаются частью стенда и могут менять направление.',
+
     josuke:'Джоске Хигашиката защищает родной Морио. Crazy Diamond возвращает разбитым вещам прежнюю форму и залечивает чужие раны. Собственные раны Джоске остаются его слабым местом.',
     okuyasu:'Окуясу Ниджимура начинает со столкновения с Джоске и становится его другом. Правая ладонь The Hand стирает пространство. Когда края разрыва сходятся, даже далёкая цель оказывается рядом.',
     koichi:'Коичи Хиросэ постепенно обретает уверенность вместе со своим стендом. Echoes ACT 3 концентрирует тяжесть на цели. В бою с Кирой это позволяет прижать к земле даже автономную бомбу.',
@@ -756,8 +840,8 @@
       <div class="dio-profile-hero">
         <figure>${art?`<img src="${art.image.src}" alt="${data.name} и ${stand}">`:pic(mk(id))}<figcaption>${stand}</figcaption></figure>
         <div>
-          <div class="eyebrow">JoJo’s Bizarre Adventure · Часть ${['dio','jotaro'].includes(id)?3:4}</div>
-          <h3>${['dio','jotaro'].includes(id)?'Stardust Crusaders':'Diamond is Unbreakable'}</h3>
+          <div class="eyebrow">JoJo’s Bizarre Adventure · Часть ${['dio','jotaro',...STARDUST_PREVIEW].includes(id)?3:4}</div>
+          <h3>${['dio','jotaro',...STARDUST_PREVIEW].includes(id)?'Stardust Crusaders':'Diamond is Unbreakable'}</h3>
           <p>${biographies[id]}</p>
           <dl class="dio-profile-stats" aria-label="${unit?'Характеристики бойца':'Базовые характеристики'}"><div><dt>ОЗ</dt><dd>${hp}</dd></div><div><dt>Атака</dt><dd>${atk}</dd></div><div><dt>Заряд ульты</dt><dd>${canon[5]}</dd></div></dl>
         </div>
@@ -781,30 +865,33 @@
       }
     }
   }
-  function codexUI(){return `<div class="stack"><div class="codex-hero" style="background-image:linear-gradient(90deg,#181526e8,#18152640),url('${GOLDEN_MEDIA.images.stand}')"><div class="eyebrow">STAND ARCHIVE / ${Object.keys(CANON).length} PROFILES</div><h1>Архив стендов</h1><p>Пассивка · способность · автоматическая ульта</p></div><div class="codex-grid">${Object.entries(CANON).map(([id,d])=>`<article class="codex-card"><div class="codex-head">${pic(mk(id),'mini')}<div><small>${STANDS[id]?.[0]||'Без стенда'}</small><h3>${DATA[id].name}</h3></div>${STANDS[id]?`<div class="codex-stand">${standArt(id)}</div>`:''}</div><b class="gold">${d[0]}</b><p>${d[1]}</p><b>${d[2]}</b><p>${d[3]}</p><b class="gold">${d[4]}</b><p>${d[6]}</p>${activeFighter(id)?`<button data-media="lab:${id}">Испытать в лаборатории</button>`:`<small>Архив · вариантов: ${S?.dex[id]?.length||0} · экземпляров: ${S?.units.filter(u=>u.id===id).length||0}</small>`}</article>`).join('')}</div></div>`;}
+  function codexUI(){return `<div class="stack"><div class="codex-hero" style="background-image:linear-gradient(90deg,#181526e8,#18152640),url('${GOLDEN_MEDIA.images.stand}')"><div class="eyebrow">STAND ARCHIVE / ${Object.keys(CANON).length} PROFILES</div><h1>Архив стендов</h1><p>Пассивка · способность · автоматическая ульта</p></div><div class="codex-grid">${Object.entries(CANON).map(([id,d])=>`<article class="codex-card"><div class="codex-head">${pic(mk(id),'mini')}<div><small>${STANDS[id]?.[0]||'Без стенда'}</small><h3>${DATA[id].name}</h3></div>${STANDS[id]&&id!=='holhorse'?`<div class="codex-stand">${standArt(id)}</div>`:''}</div><b class="gold">${d[0]}</b><p>${d[1]}</p><b>${d[2]}</b><p>${d[3]}</p><b class="gold">${d[4]}</b><p>${d[6]}</p>${activeFighter(id)?`<button data-media="lab:${id}">Испытать в лаборатории</button>`:`<small>Архив · вариантов: ${S?.dex[id]?.length||0} · экземпляров: ${S?.units.filter(u=>u.id===id).length||0}</small>`}</article>`).join('')}</div></div>`;}
   function settingsUI(){return `<div class="panel stack media-panel"><h2>${RU.settings}</h2><label>${RU.volume} <output id="volumeOutput">${Math.round(vol()*100)}%</output><input id="mediaVolume" type="range" min="0" max="100" value="${Math.round(vol()*100)}"></label><div class="row"><label>${RU.quality} <select id="fxQuality"><option value="high" ${options().fx!=='low'?'selected':''}>${RU.high}</option><option value="low" ${options().fx==='low'?'selected':''}>${RU.low}</option></select></label><label><input id="ambienceSetting" type="checkbox" ${options().ambient?'checked':''}> ${RU.ambient}</label><button data-media="testsound">${RU.trySound}</button></div><label><input id="adaptiveAudio" type="checkbox" ${options().adaptiveAudio!==false?'checked':''}> Уменьшать повтор звуков в ускоренном бою</label><div class="music-settings"><label><input id="musicOn" type="checkbox" ${options().music!==false?'checked':''}> Музыка игры</label><label>Громкость музыки <output id="musicOutput">${Math.round((options().musicVolume??.22)*100)}%</output><input id="musicVolume" type="range" min="0" max="100" value="${Math.round((options().musicVolume??.22)*100)}"></label></div><p class="muted">Музыка сохраняет темп на любой скорости боя.</p><small>PVFX Foundry · ${images.size} изображений · ${buffers.size} звуков</small></div>`;}
   function studioFighters(){
     const duel=characterDemo&&demoId==='jotaro';
     const a=combat(mk(demoId),'ally');
-    const b=combat(mk(demoId==='jotaro'?'dio':'jotaro'),'enemy',duel?1:4);
+    const quartet=characterDemo&&STARDUST_PREVIEW.includes(demoId);
+    const b=combat(mk(quartet?'okuyasu':demoId==='jotaro'?'dio':'jotaro'),'enemy',duel?1:4);
     const ally=combat(mk('okuyasu'),'ally');
     a.uid='previewa';b.uid='previewb';ally.uid='previewc';
     a.hp=duel?a.max:Math.floor(a.max*.6);
     a.charge=3;
     ally.hp=Math.floor(ally.max*.3);
-    return {a,b,ally};
+    const extra=quartet?combat(mk('josuke'),'enemy',4):null;
+    if(extra)extra.uid='previewd';
+    return {a,b,ally,extra};
   }
   function studioUI(){
     if(busy())return `<div class="panel"><h1>${RU.studio}</h1><p>${RU.pending}</p>${btn(RU.back,'page:battle')}</div>`;
-    const {a,b,ally}=studioFighters();
+    const {a,b,ally,extra}=studioFighters();
     const dio=demoId==='dio';
     if(characterDemo)return `<div class="stack dio-demo-view">
       <div><h1>${dio?'DIO · The World':DATA[demoId].name+' · '+STANDS[demoId][0]}</h1><p class="location-caption">Тренировка на арене Морио без наград и изменений прогресса</p></div>
       <div class="arena studio-arena">${scene()}<div class="arena-top"><span>Морио</span><span>Тренировка</span></div>
-        <div class="field"><div class="side">${fighter(a)}${demoId==='josuke'?fighter(ally):''}</div><div class="vs">VS</div><div class="side">${fighter(b)}</div></div>
+        <div class="field"><div class="side">${fighter(a)}${demoId==='josuke'?fighter(ally):''}</div><div class="vs">VS</div><div class="side">${fighter(b)}${extra?fighter(extra):''}</div></div>
       </div>
       <div class="row controls">
-        <select id="trainingHero" aria-label="Боец полигона">${[...featured].map(id=>`<option value="${id}" ${id===demoId?'selected':''}>${DATA[id].name}</option>`).join('')}</select>
+        <select id="trainingHero" aria-label="Боец полигона">${[...featured].filter(id=>activeFighter(id)||location.hash==='#stardust-training').map(id=>`<option value="${id}" ${id===demoId?'selected':''}>${DATA[id].name}</option>`).join('')}</select>
         <button data-media="demo:hit">Обычный удар</button>
         <button data-media="demo:skill">${dio?'Muda Muda':CANON[demoId][2]}</button>
         <button data-media="demo:ult" class="primary">${dio?'ZA WARUDO':ULT[demoId][0]}</button>
@@ -829,9 +916,9 @@
     if(page!=='studio'||busy())return;const serial=++previewSerial;
     clearJobs();fxObjects=[];
     if(type==='laugh'){playDioVoice('dio-laugh');return;}
-    const {a,b,ally}=studioFighters(), startHp=a.hp, allyStartHp=ally.hp;
+    const {a,b,ally,extra}=studioFighters(), startHp=a.hp, allyStartHp=ally.hp;
     a.turn=4;b.guardAt=99;b.rewindUsed=true;
-    const before=B;B={a:characterDemo&&demoId!=='josuke'?[a]:[a,ally],b:[b],round:1};queue=[];let events;
+    const before=B;B={a:characterDemo&&demoId!=='josuke'?[a]:[a,ally],b:extra?[b,extra]:[b],round:1};queue=[];let events;
     try{
       if(type==='resist')ultimate(b,B.b,B.a);
       else if(type==='ult')ultimate(a,B.a,B.b);
@@ -839,11 +926,12 @@
         skill(a,B.a,B.b);
         if(characterDemo&&(a.id==='kira'||a.id==='koichi'))act(b,B.b,B.a);
       }
-      else if(type==='hit')hit(a,b);
+      else if(type==='hit'){if(extra)act(a,B.a,B.b);else hit(a,b);}
       else if(type==='shield')shield(a,a.max*.3);
       else heal(a,a.max*.3);
+      if(extra)B.b.forEach(target=>{if(target.hp>0)resolveStardust(target);});
     }finally{events=queue;queue=null;B=before;}
-    setHealth(a,startHp);setHealth(b,b.max);setHealth(ally,allyStartHp);
+    setHealth(a,startHp);setHealth(b,b.max);if(extra)setHealth(extra,extra.max);setHealth(ally,allyStartHp);
     let i=0;const step=()=>{
       if(serial!==previewSerial||page!=='studio')return;
       if(window.RiftFront?.playing===false){endTimeStop(false);return;}

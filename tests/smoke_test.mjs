@@ -467,6 +467,45 @@ report.steps.saveRecovery = await evalJs(`(() => {
     S=previousState;
     keys.forEach((key,i)=>previous[i]===null?localStorage.removeItem(key):localStorage.setItem(key,previous[i]));
   }
+report.steps.stardustCombat = await evalJs(`(() => {
+  const make=(id,side)=>Object.assign(combat(mk(id),side),{hp:200,max:200,atk:20});
+  const squad=STARDUST_PREVIEW.map(id=>make(id,'ally'));
+  const [kakyoin,polnareff,avdol,holhorse]=squad;
+  const first=make('josuke','enemy'), second=make('okuyasu','enemy');
+  const previous=B;
+  try {
+    B={a:squad,b:[first,second],round:1};page='inventory';
+    ultimate(kakyoin,squad,B.b);
+    const threads=first.greenThread===kakyoin && second.greenThread===kakyoin;
+    act(first,[first],[kakyoin]);
+    const trap=!first.greenThread&&first.hp===190&&kakyoin.hp>180;
+    hit(first,polnareff);
+    const armored=polnareff.hp===183;
+    ultimate(polnareff,squad,[first]);
+    hit(first,polnareff);
+    const shed=polnareff.unarmored&&polnareff.hp===163;
+    second.greenThread=null;
+    skill(avdol,squad,[second]);const burned=second.hp;
+    act(second,[second],[avdol]);const firstTick=second.hp===burned-5;
+    act(second,[second],[avdol]);const secondTick=second.hp===burned-10;
+    act(second,[second],[avdol]);
+    const ticks=firstTick&&secondTick&&!second.burning&&second.hp===burned-10;
+    first.hp=40;second.hp=100;
+    skill(holhorse,squad,[second,first]);
+    const redirected=first.hp===21&&second.hp===86;
+    ultimate(holhorse,squad,[second,first]);
+    const retargeted=first.hp===0&&second.hp===73;
+    const team=STARDUST_PREVIEW.map(id=>make(id,'ally'));
+    const foes=['dio','jotaro','kira','koichi'].map(id=>make(id,'enemy'));
+    B={a:team,b:foes,round:1};
+    for(;B.round<=30&&team.some(u=>u.hp>0)&&foes.some(u=>u.hp>0);B.round++){
+      for(const [side,other] of [[team,foes],[foes,team]])
+        for(const actor of side)if(actor.hp>0&&other.some(u=>u.hp>0))act(actor,side,other);
+    }
+    const teamBattle=B.round>1&&(!team.some(u=>u.hp>0)||!foes.some(u=>u.hp>0));
+    return {threads,trap,armored,shed,ticks,redirected,retargeted,teamBattle,
+      archived:STARDUST_PREVIEW.every(id=>!activeFighter(id))};
+  } finally {B=previous;}
 })()`);
 
 report.pass = {
@@ -483,6 +522,7 @@ report.pass = {
   activeRoster: report.steps.activeRoster === true,
   rosterCopy: report.steps.rosterCopy === true,
   saveRecovery: report.steps.saveRecovery === true,
+  stardustCombat: Object.values(report.steps.stardustCombat).every(Boolean),
   stateValid: !!(report.battle && report.battle.valid),
   noConsoleErrors: consoleErrors.length === 0 && exceptions.length === 0
 };

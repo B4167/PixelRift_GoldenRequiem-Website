@@ -14,3 +14,14 @@ const START=['josuke','okuyasu','koichi','jotaro'];const EVOS={giorno:['ger',30,
 const ACTIVE_JOJO=new Set(['josuke','okuyasu','koichi','jotaro','kira','dio']);
 const activeFighter=id=>Boolean(DATA[id]&&(DATA[id].w!==0||ACTIVE_JOJO.has(id)));
 const activeEvolution=id=>activeFighter(id)&&activeFighter(EVOS[id]?.[0])?EVOS[id]:null;
+
+// Available on the preview range until the Stardust quartet is approved.
+const STARDUST_PREVIEW=['kakyoin','polnareff','avdol','holhorse'];
+for(const [id,name,atk,hp,period,type,color] of [
+ ['kakyoin','Какёин',7,32,3,'harvest','#48936a'],
+ ['polnareff','Польнарефф',8,33,3,'rush','#b4cadd'],
+ ['avdol','Абдул',8,36,3,'bomb','#dc7356'],
+ ['holhorse','Хол Хорс',9,28,3,'pierce','#d7af58'],
+]){
+ DATA[id]={id,name,atk,hp,period,type,color,hair:'#27272f',skill:'',desc:'',w:0,main:false};
+}
