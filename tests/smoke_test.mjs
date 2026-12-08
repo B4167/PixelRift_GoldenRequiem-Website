@@ -45,7 +45,6 @@ const child = spawn(chromePath, [
   '--user-data-dir=' + profileDir,
   '--no-first-run',
   '--no-default-browser-check',
-  '--autoplay-policy=no-user-gesture-required',
   '--window-size=1500,1000',
   'about:blank'
 ], { stdio: 'ignore' });
@@ -128,7 +127,7 @@ await send('Log.enable');
 await send('Network.enable');
 
 async function evalJs(expr) {
-  const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true, userGesture: true });
+  const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
   if (r.exceptionDetails) {
     const d = r.exceptionDetails;
     throw new Error('eval failed: ' + (d.exception && d.exception.description ? d.exception.description : d.text));
@@ -168,9 +167,25 @@ async function waitFor(expr, timeoutMs, label) {
 const report = { url, steps: {}, consoleErrors, consoleWarnings, exceptions, failedRequests };
 
 await send('Emulation.setDeviceMetricsOverride', {width:1600,height:900,deviceScaleFactor:1,mobile:false});
+await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+  window.testAudio = [];
+  window.Audio = new Proxy(Audio, {
+    construct(target, args) {
+      const audio = Reflect.construct(target, args);
+      testAudio.push(audio);
+      return audio;
+    }
+  });
+` });
+const foreground = await send('Target.createTarget', {url:'about:blank'});
 await send('Page.navigate', { url });
 await waitFor('document.readyState === "complete"', 30000, 'document load');
 report.steps.documentLoaded = true;
+await waitFor('document.hidden && document.getElementById("bootBar").position === 1', 30000, 'background boot complete');
+report.steps.hiddenBoot = true;
+await send('Target.closeTarget', {targetId:foreground.targetId});
+await send('Page.bringToFront');
+await waitFor('!document.hidden', 5000, 'foreground');
 if (process.env.RIFT_AUDIO_SIGNAL) {
   report.capture = await send('Runtime.evaluate', {userGesture: true, awaitPromise: true, returnByValue: true, expression: "(async()=>{ try { window.__capture = await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,preferCurrentTab:true}); return __capture.getTracks().map(t=>({kind:t.kind,label:t.label})); } catch(e) { return String(e); } })()"});
   console.log('AUDIO CAPTURE', JSON.stringify(report.capture));
@@ -186,6 +201,8 @@ await shot('01-menu');
 report.steps.menuAppeared = await evalJs(`!document.getElementById("mainMenu").hidden &&
   document.getElementById("boot").hidden && document.getElementById("bootBar").position === 1 &&
   document.getElementById("gameShell").inert && RiftMedia.music.paused`);
+const menuPlayer = 'testAudio.find(a => a.loop && a !== RiftMedia.music)';
+report.steps.menuAudioInitiallyPaused = await evalJs(menuPlayer + '.paused');
 await key('ArrowDown');
 report.steps.keyboard = await evalJs("document.activeElement.id === 'frontNew'");
 await key('Enter');
@@ -194,12 +211,15 @@ await key('Escape');
 await click('#frontOptions');
 await sleep(220);
 report.steps.options = await evalJs("document.getElementById('frontSettings').open");
+await waitFor(menuPlayer + '.currentTime > 0.1 && ' + menuPlayer + '.volume > 0', 6000, 'menu music after interaction');
+report.steps.menuAudioStarted = true;
 await shot('02-settings');
 await key('Escape');
 
 // 2. Enter the game with a mouse click and check music and graphics.
 await click('#bootStart');
 await sleep(900);
+report.steps.menuAudioStopped = await evalJs(menuPlayer + '.paused');
 report.music = await evalJs('({paused: RiftMedia.music.paused, readyState: RiftMedia.music.readyState, hasSrc: !!RiftMedia.music.currentSrc})');
 report.ui = await evalJs('({nav: document.querySelectorAll("#nav > *").length, view: document.querySelectorAll("#view > *").length, squad: document.querySelectorAll("#squad > *").length, hud: document.querySelectorAll("#hud > *").length, worlds: document.querySelectorAll("#worlds > *").length})');
 // Graphics: sprites are painted into <canvas> elements. Every frame canvas must have
@@ -296,7 +316,7 @@ report.pass = {
   winSoundDisabled: report.winSoundDisabled === true,
   documentLoaded: report.steps.documentLoaded === true,
   bootComplete: report.steps.bootComplete === true,
-  menuAndSave: ['menuAppeared','keyboard','confirmBeforeStart','options','menuReturn','keepSave','exit','reset'].every(key => report.steps[key] === true),
+  menuAndSave: ['hiddenBoot','menuAppeared','keyboard','confirmBeforeStart','options','menuAudioInitiallyPaused','menuAudioStarted','menuAudioStopped','menuReturn','keepSave','exit','reset'].every(key => report.steps[key] === true),
   mediaLoaded: !!(report.media && report.media.images > 0 && report.media.sounds > 0 && report.media.failed.length === 0),
   musicPlaying: !!(report.music && report.music.paused === false),
   graphicsVisible: !!(report.graphicsPass && report.graphicsPass.painted > 0 && report.graphicsPass.failedImages.length === 0),
