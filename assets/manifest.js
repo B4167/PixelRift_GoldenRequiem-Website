@@ -6431,7 +6431,7 @@ const RIFT_ASSETS = {
       "source": "User-approved Gemini sprite, LibreSprite and Pillow",
       "author": "Project owner",
       "license": "Project artwork; underlying characters belong to their rights holders",
-      "sha256": "bb2c310d5d789fbbb2220d17bf50824437b0e1b580a56ecb2c034234d8e56d98"
+      "sha256": "e92ba947cc7db4a1ae9d91bcfdd7d627a0bb3692622298aee343b84ac61ab148"
     },
     "visual.jotaro.stand": {
       "group": "extra",
