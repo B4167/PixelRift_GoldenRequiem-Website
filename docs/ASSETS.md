@@ -64,7 +64,22 @@ Remove-Item Env:RIFT_AUDIO_SIGNAL
 ```powershell
 python tools/assets.py add "C:\path\menu.ogg" --id music.menu --category music --private --replace
 python tools/assets.py add "C:\path\gameplay.ogg" --id music.main --category music --private --replace
+python tools/assets.py add "C:\path\battle.ogg" --id music.battle --category music --private --replace
+python tools/assets.py add "C:\path\boss.ogg" --id music.boss --category music --private --replace
 ```
+
+Для рейдов, мировых боссов и боссов волн приоритет у `music.boss`, затем
+у `music.battle`. Пока эти дорожки пусты, в бою продолжает играть
+`music.main` с пониженной громкостью. Одна композиция завершает затухание
+до запуска следующей.
+
+Текущий локальный файл меню — A Quiet Life из `Incoming/Music/MainMenu/`.
+В стандартном входе используется ранее подключённый свободный трек.
+
+Настройка «Уменьшать повтор звуков в ускоренном бою» действует только на
+боевые эффекты. На ×2 голос тише, удары и детали реже. На ×3 и ×4
+реплики и второстепенные звуки исключаются, а основные удары и способности
+разнесены по времени. Темп записи голоса и музыки сохраняется.
 
 Для оригинальных звуков кнопок используйте аналогично `ui.menu-click` и `ui.menu-confirm` с категорией `audio`. Фоновая загрузка регистрирует файловые звуки без принудительного декодирования. Chrome читает их при воспроизведении, а целостность локальных файлов проверяет `python tools/assets.py verify`.
 
@@ -85,3 +100,38 @@ python tools/assets.py add "C:\path\menu.webp" --id background.front --category 
 
 Запускайте `index.local.html`. Изменения локального манифеста после этой команды храните
 в своей копии, если они относятся к приватному оригиналу.
+
+## Джотаро, DIO и их стенды
+
+У каждого бойца есть три независимых ресурса: `visual.jotaro.body`,
+`visual.jotaro.stand`, `visual.jotaro.portrait` и те же суффиксы под
+`visual.dio.*`. Стойку и стенд лучше готовить отдельными прозрачными PNG
+с равномерным масштабом и минимальными полями. Портрет можно подготовить
+отдельным квадратным изображением.
+
+```powershell
+python tools/assets.py add "C:\path\body.png" --id visual.jotaro.body --category characters --private --replace
+python tools/assets.py add "C:\path\stand.png" --id visual.jotaro.stand --category stands --private --replace
+python tools/assets.py add "C:\path\portrait.png" --id visual.jotaro.portrait --category portraits --private --replace
+```
+
+Для тела настройте `meta.feetX` и `meta.feetY` в манифесте, если ступни
+смещены от нижней середины исходника. Это доли ширины и высоты от верхнего
+левого угла. Для тела и стенда `meta.facesRight: false` обозначает исходник,
+смотрящий влево. Размер PNG может отличаться между материалами. Существующее
+изображение остаётся запасным для каждого незаполненного слоя.
+Для стенда можно задать `meta.height` (высота относительно тела),
+`meta.offsetX` (отступ за спину в долях ширины места бойца) и
+`meta.offsetY` (смещение от линии ног в долях высоты).
+
+В локальной версии DIO использует объединённый спрайт. Параметр
+`visual.dio.body.meta.combined: true` использует этот же файл в карточках
+и отключает отдельную отрисовку стенда в бою. Исходники хранятся под
+`Materials_for_agent/Incoming/Characters/DIO`, обработанные файлы под
+`assets/private/`. Звуки заменяются по ID `sound.dio.impact`,
+`sound.dio.barrage`, `sound.dio.za-warudo`, `sound.dio.freeze`,
+`sound.dio.clock`, `sound.dio.resume` и `sound.dio.laugh`.
+
+После `python tools/assets.py local` запустите `dio.demo.html` для
+тренировки на Морио с кнопками обычного удара, Muda Muda и ZA WARUDO.
+Тренировка запускается из отдельного режима и не записывает прогресс.

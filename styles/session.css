@@ -271,3 +271,195 @@ body.rift-session.quiet #gameShell { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   #gameShell, #gameShell *, #gameShell *::before, #gameShell *::after { animation: none !important; transition: none !important; }
 }
+
+/* Character layers share a foot line. Only the artwork is mirrored. */
+#gameShell .part-three .actor-wrap { align-items: flex-end; }
+#gameShell .actor-body {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  height: 100%;
+  aspect-ratio: var(--body-ratio);
+  translate: calc(-1 * var(--foot-x)) calc(-1 * var(--foot-y));
+  pointer-events: none;
+}
+#gameShell :is(.actor-body img, .stand-image) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+#gameShell .actor-body img { filter: drop-shadow(0 3px 1px #111b22ae); }
+#gameShell .part-three.attack .actor-body img { animation: part-lunge .28s ease-out; }
+#gameShell .part-three.enemy.attack .actor-body img { --advance: -9px; }
+#gameShell .part-three .stand-ghost {
+  transition: opacity .16s ease, filter .16s ease;
+}
+#gameShell .part-three .part-stand,
+#gameShell .part-three.enemy .part-stand {
+  left: calc(50% + var(--stand-x));
+  top: calc(100% + var(--stand-y));
+  right: auto;
+  width: auto;
+  height: var(--stand-height);
+  aspect-ratio: var(--stand-ratio);
+  translate: -50% -100%;
+  transform: none;
+  animation: none;
+}
+#gameShell .part-three:not(.dead) .part-stand img { animation: part-hover 2.8s ease-in-out infinite; }
+#gameShell .part-three .fighter-identity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 25px;
+}
+#gameShell .fighter-identity b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#gameShell .fighter-portrait {
+  display: block;
+  flex: 0 0 24px;
+  height: 25px;
+  overflow: hidden;
+  border: 1px solid #64808588;
+  border-radius: 4px;
+  background: #29424c;
+}
+#gameShell .fighter-portrait .mini {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  filter: none;
+  transform: none;
+  animation: none;
+}
+#gameShell .fighter-portrait canvas {
+  object-fit: cover;
+  object-position: center 16%;
+  scale: 1.65;
+  transform-origin: 50% 12%;
+}
+#gameShell .fighter-portrait img { object-fit: cover; }
+
+@keyframes part-lunge {
+  45% { translate: var(--advance, 9px) -2px; }
+}
+@keyframes part-hover {
+  50% { translate: 0 -4px; }
+}
+
+#gameShell .dio-combined .actor-body { height: 116%; }
+#gameShell .dio-combined .actor-wrap { transition: opacity .23s ease, filter .23s ease; }
+#gameShell .fighter-portrait .combined-portrait { object-fit: contain; }
+#gameShell .dio-combined.dio-time-owner .actor-body img {
+  filter: drop-shadow(0 2px 2px #0e161c) drop-shadow(0 0 6px #e6bd6596);
+}
+#gameShell .arena[data-dio-time] :is(.res-scenery, .scenery) {
+  filter: saturate(.27) contrast(1.09) brightness(.77);
+}
+#gameShell .arena .scenery { transition: filter .28s ease; }
+#gameShell .arena[data-dio-time] .scene-vignette {
+  background-color: #13293335;
+}
+#gameShell .arena[data-dio-time] .fighter:not(.dio-time-owner) :is(.actor-wrap, .actor-wrap *, .combat-number) {
+  animation-play-state: paused !important;
+}
+#gameShell .ultimate-cut.dio-time {
+  background: linear-gradient(90deg, #111b22ef, #253338ed 72%, #17202600);
+  border-color: #bda070a0;
+  box-shadow: none;
+}
+#gameShell .ultimate-cut.dio-time strong { color: #ffe2a6; }
+#gameShell .scene-vignette { transition: background-color .28s ease; }
+.dio-demo-session #gameShell main {
+  width: min(1120px, 100%);
+  grid-template-columns: minmax(0, 1fr);
+}
+.dio-demo-session #gameShell :is(main > aside, #hud) { display: none; }
+#gameShell .dio-demo-view .field { min-height: clamp(245px, 54vh, 480px); }
+#gameShell .dio-demo-view .controls button { min-height: 42px; }
+
+@media (max-width: 760px) {
+  #gameShell .dio-combined .actor-body { height: 108%; }
+}
+
+#gameShell dialog:has(.dio-profile) { width: min(700px, calc(100vw - 28px)); }
+#gameShell .dio-profile-close {
+  position: absolute;
+  inset: 12px 12px auto auto;
+  width: 35px;
+  padding: 3px;
+  font-size: 1.12rem;
+}
+#gameShell .dio-profile-hero {
+  display: grid;
+  grid-template-columns: minmax(105px, 30%) minmax(0, 1fr);
+  gap: clamp(12px, 3vw, 24px);
+  align-items: center;
+  margin-bottom: 18px;
+}
+#gameShell .dio-profile figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: clamp(9px, 2vw, 16px);
+  border: 1px solid #596969;
+  border-radius: 6px;
+  background: radial-gradient(ellipse at 50% 70%, #55452b88, #16262e 74%);
+}
+#gameShell .dio-profile figure :is(img, canvas) {
+  display: block;
+  width: 100%;
+  height: clamp(102px, 27vh, 185px);
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+#gameShell .dio-profile figcaption { color: var(--gold); font-size: .82rem; font-weight: 650; }
+#gameShell .dio-profile-hero p { color: var(--muted); margin: 0; }
+#gameShell .dio-profile-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 13px 0 0;
+}
+#gameShell .dio-profile-stats div { padding: 6px 8px; border-top: 1px solid #647772; background: #20343d; }
+#gameShell .dio-profile-stats dt { color: var(--muted); font-size: .72rem; }
+#gameShell .dio-profile-stats dd { margin: 0; color: var(--ink); font-size: 1.17rem; font-variant-numeric: tabular-nums; }
+#gameShell .dio-profile-skills { display: grid; gap: 8px; }
+#gameShell .dio-profile-skills section {
+  padding: 10px 13px;
+  border: 1px solid #394d53;
+  border-inline-start: 2px solid #71938f;
+  border-radius: 4px;
+  background: #192b34;
+}
+#gameShell .dio-profile-skills section:last-child { border-inline-start-color: var(--gold); }
+#gameShell .dio-profile-skills h3 { margin: 3px 0 4px; }
+#gameShell .dio-profile-skills p { margin: 0; color: var(--muted); font-size: .88rem; }
+#gameShell :is(.fighter-identity,.unitrow,.codex-head) .dio-profile-button {
+  margin-left: auto;
+  min-height: 24px;
+  padding: 2px 6px;
+  font-size: .68rem;
+}
+#gameShell .dio-profile-button:focus-visible { outline-offset: 1px; }
+#gameShell .combat-number.dio-damage { color: #ffe2aa; font-variant-numeric: tabular-nums; }
+#gameShell .arena[data-dio-time] .scene-vignette {
+  background-color: #13243147;
+  box-shadow: inset 0 0 95px #101c2255;
+}
+#gameShell .arena .scene-vignette {
+  transition: background-color .28s ease, box-shadow .33s ease;
+}
+@media (max-width: 480px) {
+  #gameShell .dio-profile-hero { grid-template-columns: 1fr; }
+  #gameShell .dio-profile figure { grid-template-columns: 88px 1fr; align-items: center; justify-items: start; }
+  #gameShell .dio-profile figure :is(img, canvas) { height: 92px; }
+}

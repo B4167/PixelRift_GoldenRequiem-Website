@@ -6380,7 +6380,12 @@ const RIFT_ASSETS = {
       "author": "Kevin MacLeod",
       "license": "CC-BY-4.0",
       "file": "assets/music/music-menu.ogg",
-      "sha256": "a32ba73dcfd1cc62b1604d690a745fa5d01b65cd203237289091d77c0b451ec7"
+      "sha256": "a32ba73dcfd1cc62b1604d690a745fa5d01b65cd203237289091d77c0b451ec7",
+      "localFile": "assets/private/music/music-menu.mp3",
+      "localSha256": "37b5f823b7116262051d091cc2b0a738cb92d352854040dfb474163830a6c620",
+      "localSource": "User supplied: A Quiet Life",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only"
     },
     "ui.menu-click": {
       "group": "extra",
@@ -6411,6 +6416,159 @@ const RIFT_ASSETS = {
       "localSource": "Godot: assets/audio/ui/confirm.mp3",
       "localAuthor": "Unverified",
       "localLicense": "UNVERIFIED — local only"
+    },
+    "visual.jotaro.body": {
+      "group": "extra",
+      "key": "jotaro.body",
+      "file": null
+    },
+    "visual.jotaro.stand": {
+      "group": "extra",
+      "key": "jotaro.stand",
+      "file": null
+    },
+    "visual.jotaro.portrait": {
+      "group": "extra",
+      "key": "jotaro.portrait",
+      "file": null
+    },
+    "visual.dio.body": {
+      "group": "extra",
+      "key": "dio.body",
+      "file": null,
+      "meta": {
+        "combined": true,
+        "facesRight": true,
+        "feetX": 0.3,
+        "feetY": 1
+      },
+      "mime": "image/png",
+      "source": "User supplied DIO and The World sprite; chroma key and crop",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/characters/visual-dio-body.png",
+      "localSha256": "01b26c9b90a2ff85d1ec6e8c9b1d2993d7a4749855ac015218de69224ce4f5d5",
+      "localSource": "User supplied DIO and The World sprite; chroma key and crop",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only"
+    },
+    "visual.dio.stand": {
+      "group": "extra",
+      "key": "dio.stand",
+      "file": null
+    },
+    "visual.dio.portrait": {
+      "group": "extra",
+      "key": "dio.portrait",
+      "file": null
+    },
+    "sound.dio.impact": {
+      "file": null,
+      "group": "audio",
+      "key": "dio-impact",
+      "mime": "audio/ogg",
+      "source": "User supplied DIO audio; impact excerpt",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-dio-impact.ogg",
+      "localSha256": "8482be2d72ff28efa5782869eb85c3b55809e76f0a90dc3eaaa6e4b27c5b9380",
+      "localSource": "User supplied DIO audio; impact excerpt",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only"
+    },
+    "sound.dio.barrage": {
+      "file": null,
+      "group": "audio",
+      "key": "dio-barrage",
+      "mime": "audio/ogg",
+      "source": "User supplied DIO audio; Muda barrage excerpt",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-dio-barrage.ogg",
+      "localSha256": "f433d66012bb330dd0b831d45bf791b848cbc45d70ab5e7a4405f5f3c3e16ad7",
+      "localSource": "User supplied DIO audio; Muda barrage excerpt",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only"
+    },
+    "sound.dio.za-warudo": {
+      "file": null,
+      "group": "audio",
+      "key": "dio-za-warudo",
+      "mime": "audio/ogg",
+      "source": "User supplied DIO audio; Za Warudo excerpt",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-dio-za-warudo.ogg",
+      "localSha256": "fcb69943a33842c3927e8699966adfdfa4fc147bbe19867fbfae5e1e36f1e24e",
+      "localSource": "User supplied DIO audio; Za Warudo excerpt",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only"
+    },
+    "sound.dio.freeze": {
+      "file": null,
+      "group": "audio",
+      "key": "dio-freeze",
+      "mime": "audio/ogg",
+      "source": "User supplied DIO audio; time-stop effect excerpt",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-dio-freeze.ogg",
+      "localSha256": "ce0540b4511c93f6b538b4cd3826987326b1a3780692ce8944e77a2e3e2ed467",
+      "localSource": "User supplied DIO audio; time-stop effect excerpt",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only"
+    },
+    "sound.dio.clock": {
+      "file": null,
+      "group": "audio",
+      "key": "dio-clock",
+      "mime": "audio/ogg",
+      "source": "User supplied DIO audio; clock tick excerpt",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-dio-clock.ogg",
+      "localSha256": "8ce1fbd02b78d6cb27b6cc6d9e1a8dc927fd3eab8029e92e4da3710364a8f7de",
+      "localSource": "User supplied DIO audio; clock tick excerpt",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only"
+    },
+    "sound.dio.resume": {
+      "file": null,
+      "group": "audio",
+      "key": "dio-resume",
+      "mime": "audio/ogg",
+      "source": "User supplied DIO audio; time resumes excerpt",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-dio-resume.ogg",
+      "localSha256": "16d6247cf9030d6048f0394969ba384dd5b2249c8adfb4a2249d459fc876cb1c",
+      "localSource": "User supplied DIO audio; time resumes excerpt",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only"
+    },
+    "sound.dio.laugh": {
+      "file": null,
+      "group": "audio",
+      "key": "dio-laugh",
+      "mime": "audio/ogg",
+      "source": "User supplied DIO audio; laugh excerpt",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-dio-laugh.ogg",
+      "localSha256": "68ea2f1facce2065f0db3451563391ab9a278967ce3ccfff1b3d4c1baab26a1d",
+      "localSource": "User supplied DIO audio; laugh excerpt",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only"
+    },
+    "music.battle": {
+      "group": "extra",
+      "key": "music.battle",
+      "file": null
+    },
+    "music.boss": {
+      "group": "extra",
+      "key": "music.boss",
+      "file": null
     }
   }
 };

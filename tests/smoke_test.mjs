@@ -327,13 +327,24 @@ await click('#frontNew');
 await click('#frontPromptAccept');
 report.steps.reset = await evalJs("!S && !localStorage.getItem(KEY) && !localStorage.getItem(KEY + '-backup') && RiftFront.playing && !!document.querySelector('[data-action^=starter]')");
 
+// The standalone demo must render with no saved character or settings.
+const demoUrl = new URL(url);
+demoUrl.searchParams.set('review', 'dio');
+demoUrl.hash = 'dio-demo';
+await send('Page.navigate', {url: demoUrl.href});
+await waitFor('window.RiftFront?.demo && !document.getElementById("mainMenu").hidden', 10000, 'standalone demo menu');
+await click('#bootStart');
+await waitFor('!!document.querySelector(".dio-demo-view .fighter")', 5000, 'standalone demo arena');
+await click('.dio-demo-view [data-media="profile:dio"]');
+report.steps.freshDioDemo = await evalJs("!S && !localStorage.getItem(KEY) && document.getElementById('modal').open && document.querySelector('.dio-profile').textContent.includes('ZA WARUDO')");
+
 // 6. Final verdict.
 report.pass = {
   audioSignal: !process.env.RIFT_AUDIO_SIGNAL || report.audioSignal.ok,
   winSoundDisabled: report.winSoundDisabled === true,
   documentLoaded: report.steps.documentLoaded === true,
   bootComplete: report.steps.bootComplete === true,
-  menuAndSave: ['hiddenBoot','menuAppeared','keyboard','confirmBeforeStart','options','menuAudioInitiallyPaused','menuAudioStarted','menuAudioStopped','menuReturn','noMusicOverlap','keepSave','exit','reset'].every(key => report.steps[key] === true),
+  menuAndSave: ['hiddenBoot','menuAppeared','keyboard','confirmBeforeStart','options','menuAudioInitiallyPaused','menuAudioStarted','menuAudioStopped','menuReturn','noMusicOverlap','keepSave','exit','reset','freshDioDemo'].every(key => report.steps[key] === true),
   mediaLoaded: !!(report.media && report.media.images > 0 && report.media.sounds > 0 && report.media.failed.length === 0),
   musicPlaying: !!(report.music && report.music.paused === false && report.steps.battleMusicDucks),
   graphicsVisible: !!(report.graphicsPass && report.graphicsPass.painted > 0 && report.graphicsPass.failedImages.length === 0),

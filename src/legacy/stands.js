@@ -14,8 +14,22 @@ const oldRefresh=refreshBattle;refreshBattle=function(){oldRefresh();if(!B||page
 const originalArt=art;const dioSheet=new Image();let dioReady=false;
 dioSheet.onload=()=>{dioReady=true;paint()};if(DIO_SHEET)dioSheet.src=DIO_SHEET;
 art=function(c,canvas){if(c.id!=='dio'||!dioReady){originalArt(c,canvas);return;}drawDio(canvas,0);};
-function drawDio(canvas,frame){let ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(dioSheet,(frame%8)*72,Math.floor(frame/8)*76,72,76,-2,0,44,50);}
-setInterval(()=>{if(!dioReady||document.hidden||S?.settings.quiet)return;document.querySelectorAll('canvas[data-art="dio"]').forEach(c=>{let f=c.closest('.fighter');let n=Math.floor(performance.now()/115);drawDio(c,f?.classList.contains('attack')?7+n%5:n%7);});},110);
+function drawDio(canvas,frame){
+  const ctx=canvas.getContext('2d'),scale=canvas.height/67;
+  const width=72*scale,height=76*scale;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.imageSmoothingEnabled=false;
+  // Align the atlas stance with the canvas foot line instead of scaling its padding.
+  ctx.drawImage(dioSheet,(frame%8)*72,Math.floor(frame/8)*76,72,76,(canvas.width-width)/2,canvas.height-72*scale,width,height);
+}
+const reducedDioMotion=matchMedia('(prefers-reduced-motion: reduce)');
+setInterval(()=>{
+  if(!dioReady||document.hidden||S?.settings.quiet||reducedDioMotion.matches||window.RiftFront?.playing===false)return;
+  const frame=Math.floor(performance.now()/115);
+  for(const canvas of document.querySelectorAll('.actor-wrap > canvas[data-art="dio"]')){
+    drawDio(canvas,canvas.closest('.fighter')?.classList.contains('attack')?7+frame%5:frame%7);
+  }
+},110);
 function choreography(a,t,ultimate=false){if(!a||!t||S.settings.quiet||page!=='battle')return;const startEl=document.querySelector(`[data-fighter="${a.uid}"]`),endEl=document.querySelector(`[data-fighter="${t.uid}"]`),arena=document.querySelector('.arena');if(!startEl||!endEl||!arena)return;const s=STANDS[a.id],r=startEl.getBoundingClientRect(),q=endEl.getBoundingClientRect(),z=arena.getBoundingClientRect();const x=r.left-z.left+r.width/2,y=r.top-z.top+r.height*.30,dx=q.left-r.left+(q.width-r.width)/2,dy=q.top-r.top+(q.height-r.height)*.3;let el=document.createElement('div');el.className='stand-flight'+(a.side==='enemy'?' reverse':'');el.style.cssText=`left:${x}px;top:${y}px;--dx:${dx*.85}px;--dy:${dy}px;--duration:${Math.max(180,(ultimate?800:430)/speed)}ms;`;if(s)el.innerHTML=standArt(a.id);else {const sprite=startEl.querySelector('canvas');if(!sprite)return;const c=document.createElement('canvas');c.width=sprite.width;c.height=sprite.height;c.getContext('2d').drawImage(sprite,0,0);el.append(c);}arena.append(el);el.addEventListener('animationend',()=>el.remove(),{once:true});setTimeout(()=>el.remove(),1200);startEl.classList.add('summoning');setTimeout(()=>startEl.classList.remove('summoning'),400/speed);}
 let inCombo=false;
 const oldHit=hit;hit=function(a,t,m=1,p=false){if(!t||t.hp<=0)return;if(t.dodge&&a.id!=='ger'){t.dodge=0;log(t.name+' — стирание времени: удар пропущен');return;}if(t.zero){t.zero=0;log(t.name+' — Return to Zero: урон отменён');return;}if(t.redirect){t.redirect=0;log(t.name+' — Love Train: урон перенаправлен');return;}if(!inCombo)choreography(a,t);oldHit(a,t,m,p);};

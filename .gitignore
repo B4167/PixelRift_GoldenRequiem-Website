@@ -31,6 +31,7 @@ PixelRift_GoldenRequiem.html
 # Локальные материалы с неподтверждёнными правами и их точка входа.
 /assets/private/
 /index.local.html
+/dio.demo.html
 
 # Секреты и локальные настройки.
 .env
