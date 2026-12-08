@@ -7256,7 +7256,7 @@ const RIFT_ASSETS = {
       "author": "JoJo All-Star Battle Japanese recording, third-party repost",
       "license": "UNVERIFIED — local only",
       "localFile": "assets/private/audio/sound-holhorse-skill.ogg",
-      "localSha256": "8bda1bb009c0ea523d96c3041f013b54b4fb59918d0a93c99eeb52ca58e7139a",
+      "localSha256": "f8617163f642ac1ec9a9dbd097e10e6b21ee64cc0506baa943a815ad4085cfc5",
       "localSource": "https://www.101soundboards.com/sounds/57307623-v-btl-3hhs01-v-btl-add-3hhs01-07-dan-wan-datsutesutandonandaze",
       "localAuthor": "JoJo All-Star Battle Japanese recording, third-party repost",
       "localLicense": "UNVERIFIED — local only"
