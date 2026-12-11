@@ -7,7 +7,8 @@ const Journey=(()=>{
     ['ruins','Дальние рубежи',[6,7]],
     ['cairo','Каир',[9,10,5,8]]
   ];
-  const image=k=>Object.hasOwn(art,k)?'assets/arenas/'+k+'.webp':GOLDEN_MEDIA.images[k]||RIFT_PACK.environment[k]||GOLDEN_MEDIA.images.bridge;
+  const backgrounds=RiftAssets.group('arena');
+  const image=k=>Object.hasOwn(art,k)?backgrounds[k].src:GOLDEN_MEDIA.images[k]||RIFT_PACK.environment[k]||GOLDEN_MEDIA.images.bridge;
   function decorate(view){
     const cards=[...view.querySelectorAll('.group')];
     if(!cards.length||world!==0)return;

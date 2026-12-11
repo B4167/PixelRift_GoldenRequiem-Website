@@ -125,6 +125,8 @@
     }
     if(!loop&&now-(recent.get(key)??-Infinity)<45)return null;recent.set(key,now);
     if(voices.size>=10)return null;
+    // Leave headroom for overlapping voices and impacts in lab demonstrations.
+    if(B?.lab&&!loop)gain*=.65;
     const buffer=buffers.get(key);
     if(buffer instanceof HTMLAudioElement){
       const player=buffer.cloneNode();player.loop=loop;player.playbackRate=clamp(rate,.5,2);
@@ -148,7 +150,7 @@
     if(!should&&ambientVoice){try{ambientVoice.stop();}catch{}ambientVoice=null;}
     if(should){
       const scene=currentScene();
-      const rate=({coast:.8,oceanLoop:.8,rome:.9,park:1.06,parkAnime:1.06})[scene]||1;
+      const rate=({mansion:.68,cairo:.91,ruins:1.12,coast:.8,oceanLoop:.8,rome:.9,park:1.06,parkAnime:1.06})[scene]||1;
       if(!ambientVoice)ambientVoice=sound('wind',{gain:.09,loop:true,rate});
       else if(ambientVoice.player)ambientVoice.player.playbackRate=rate;
       else ambientVoice.playbackRate.value=rate;
@@ -227,7 +229,12 @@
   }
   // The atlas pivot and each individual frame duration come from PVFX manifests.
   function getSurface(){
-    const arena=document.querySelector('.arena');if(!arena)return null;
+    const arena=surfaceArena?.isConnected?surfaceArena:document.querySelector('.arena');
+    if(!arena){
+      surfaceArena=surface=null;
+      fxObjects.length=0;
+      return null;
+    }
     if(arena!==surfaceArena||!surface?.isConnected){surfaceArena=arena;surface=document.createElement('canvas');surface.className='pvfx-surface';surface.setAttribute('aria-hidden','true');arena.append(surface);fxObjects=[];}
     const w=arena.clientWidth,h=arena.clientHeight;if(w!==surface.width||h!==surface.height){surface.width=w;surface.height=h;}return surface;
   }
@@ -266,17 +273,24 @@
     if(e.tint)c.filter=e.tint;
     c.drawImage(img,f[0],f[1],f[2],f[3],-p[0],-p[1],f[2],f[3]);c.restore();
   }
+  let needsClear=false;
   function frame(t){
     const dt=Math.min(80,Math.max(0,t-frameLast||16));frameLast=t;
     if(!document.hidden&&window.RiftFront?.playing!==false){
-      const c=getSurface();if(c){const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+      // An idle arena needs no layout reads and no full-canvas clears.
+      const loops=page==='battle'&&!lite()&&(currentScene()==='park'&&(!options().air||options().air==='full')||
+        B&&[B.a,B.b].some(team=>team.some(u=>u.hp>0&&(u.shield||u.bomb||u.skip))));
+      const active=!!(fxObjects.length||loops);
+      const c=(active||needsClear)&&getSurface();
+      needsClear=active;
+      if(c){const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
         if(!lite()){
-          if(page==='battle'&&currentScene()==='park')drawEffect(g,{key:'leaves',x:c.width*.2,y:c.height*.16,scale:2.6,age:(activeTimeStop?.started??t)%RIFT_PACK.vfx.leaves.duration,ttl:1});
+          if(page==='battle'&&currentScene()==='park'&&(!options().air||options().air==='full'))drawEffect(g,{key:'leaves',x:c.width*.2,y:c.height*.16,scale:2.6,age:(activeTimeStop?.started??t)%RIFT_PACK.vfx.leaves.duration,ttl:1});
           if(B&&page==='battle')for(const u of [...B.a,...B.b]){if(u.hp<=0)continue;if(u.shield)loopFX('shield',u,1.35);if(u.bomb)loopFX('mark',u,1.3,800);if(u.skip)loopFX('stun',u,1.4);}
         }
         fxObjects=fxObjects.filter(e=>{if(!activeTimeStop||e.duringStop)e.age+=dt*e.rate;if(e.age>=e.ttl)return false;if(e.age>=0)drawEffect(g,e);return true;});
       }
-      localFX=localFX.filter(e=>{e.age+=dt;if(!e.canvas.isConnected||e.age>=e.ttl){e.canvas.remove();return false;}const c=e.canvas.getContext('2d');c.clearRect(0,0,e.canvas.width,e.canvas.height);drawEffect(c,e);return true;});
+      if(localFX.length)localFX=localFX.filter(e=>{e.age+=dt;if(!e.canvas.isConnected||e.age>=e.ttl){e.canvas.remove();return false;}const c=e.canvas.getContext('2d');c.clearRect(0,0,e.canvas.width,e.canvas.height);drawEffect(c,e);return true;});
       if(demoAuto&&page==='studio'&&!busy()&&t>=demoNext){demoNext=t+3800;preview('ult');}
       if(t>=ambAt){ambAt=t+14000+rnd()*9000;ambient();if(ambientVoice&&['park','parkAnime','morioh'].includes(currentScene()))sound('bird',{gain:.12,pan:rnd()-.5});}
     }

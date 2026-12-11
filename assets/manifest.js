@@ -7817,6 +7817,36 @@ const RIFT_ASSETS = {
           ]
         ]
       }
+    },
+    "arena.cairo": {
+      "group": "arena",
+      "key": "cairo",
+      "file": "assets/arenas/cairo.webp",
+      "sha256": "7ff8a5635a0870ec92329410c85ac4b8c9130be457508864991940b05ff4cbc4",
+      "mime": "image/webp",
+      "source": "docs/ARENAS.md",
+      "author": "ImageGen",
+      "license": "Generated for Pixel Rift"
+    },
+    "arena.ruins": {
+      "group": "arena",
+      "key": "ruins",
+      "file": "assets/arenas/ruins.webp",
+      "sha256": "9c43452bc1e246aa259e0a848142ee03fb8a429438398c6f3061e8e00f2855b4",
+      "mime": "image/webp",
+      "source": "docs/ARENAS.md",
+      "author": "ImageGen",
+      "license": "Generated for Pixel Rift"
+    },
+    "arena.mansion": {
+      "group": "arena",
+      "key": "mansion",
+      "file": "assets/arenas/mansion.webp",
+      "sha256": "f01c1b45f91c0cbac1e7e0cf489b3076237faac6bc59823011226aaa5d6187cc",
+      "mime": "image/webp",
+      "source": "docs/ARENAS.md",
+      "author": "ImageGen",
+      "license": "Generated for Pixel Rift"
     }
   }
 };

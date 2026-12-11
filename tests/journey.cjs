@@ -55,4 +55,3 @@ fs.mkdirSync(out,{recursive:true});
  if(errors.length||overflow.length)process.exitCode=1;
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
-
