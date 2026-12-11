@@ -417,7 +417,7 @@
     arena.append(ghost);el?.classList.add('summoning');el?.classList.add('attack');
     setTimeout(()=>{ghost.remove();el?.classList.remove('summoning','attack');},duration+30);
   };
-  function emit(e){if(queue)queue.push(e);else play(e);}
+  function emit(e){B?.observe?.(e);if(queue)queue.push(e);else play(e);}
   function impact(e){
     const target=e.t;if(!target)return;const dead=e.hp===0,huge=e.amount>=Math.max(8,target.max*.25);
     if(e.dodged){unitFX(e.dodged==='erase'?'blink':'cleanse',target,2);floating(target,e.dodged==='erase'?'MISS':'ZERO','guard');sound(e.dodged==='erase'?'erase':'dispel',{gain:.33});return;}
@@ -558,7 +558,7 @@
     let blocked=0;if(!pierce&&t.shield){blocked=Math.min(n,t.shield);t.shield-=blocked;n-=blocked;}
     if(survives)n=Math.min(n,t.hp-1);
     const actual=Math.min(t.hp,n);t.hp=Math.max(0,t.hp-n);a.dealt=(a.dealt||0)+actual;
-    emit({type:'attack',a,t,amount:n,blocked,hp:t.hp,shield:t.shield,combo:inCombo,stardustDot,effect:a.isBomb?'bomb':inCombo&&a.id==='kira'?'explosion':inCombo&&['okuyasu','diavolo'].includes(a.id)?'erasure':inCombo&&a.id==='kars'?'slash':null});log(`${a.name} > ${t.name}: ${n}`);
+    emit({type:'attack',a,t,actual,amount:n,blocked,hp:t.hp,shield:t.shield,combo:inCombo,stardustDot,effect:a.isBomb?'bomb':inCombo&&a.id==='kira'?'explosion':inCombo&&['okuyasu','diavolo'].includes(a.id)?'erasure':inCombo&&a.id==='kars'?'slash':null});log(`${a.name} > ${t.name}: ${n}`);
     if(t.hp===0&&t.revive){t.revive--;t.hp=Math.max(1,Math.floor(t.max*.35));emit({type:'revive',t,hp:t.hp});}
     else if(t.hp===0&&t.id==='reimi'&&B){live(t.side==='ally'?B.a:B.b).forEach(u=>shield(u,u.max*.1));}
   };
@@ -670,7 +670,7 @@
       status(t,'skip');
     }
   }
-  function targetFor(a,y){const l=live(y);if(a.id==='holhorse')return l.sort((a,b)=>a.hp-b.hp)[0];if(a.id==='kira')return l.sort((a,b)=>b.atk-a.atk)[0];if(['okuyasu','shigechi','diavolo'].includes(a.id))return weak(l);if(['rohan','pucci'].includes(a.id))return l.sort((a,b)=>(b.charge||0)-(a.charge||0))[0];return pick(l);}
+  function targetFor(a,y){const l=live(y);if(a.id==='holhorse')return l.sort((a,b)=>a.hp-b.hp)[0];if(a.id==='kira')return l.sort((a,b)=>b.atk-a.atk)[0];if(['okuyasu','shigechi','diavolo'].includes(a.id))return weak(l);if(['rohan','pucci'].includes(a.id))return l.sort((a,b)=>(b.charge||0)-(a.charge||0))[0];return B?.random?l[Math.floor(B.random()*l.length)]:pick(l);}
   function markStardust(source,target,key){
     if(!target||target.hp<=0||guard(source,target))return;
     if(key==='green-thread')target.greenThread=source;
@@ -822,7 +822,7 @@
     }step();
   }
   tick=function(){
-    if(!B||queueRunning)return;const b=B;
+    if(!B||queueRunning||B.done)return;const b=B;
     if(document.hidden){timer=setTimeout(tick,180);return;}
     if(!live(b.a).length||!live(b.b).length||b.round>150){finish(live(b.b).length===0&&live(b.a).length>0);return;}
     if(!b.order||b.orderRound!==b.round){b.order=jojoTurnOrder(b.a,b.b);b.orderRound=b.round;b.orderPos=0;}
@@ -842,7 +842,7 @@
   };
   const originalFinish=finish;finish=function(win){
     if(!B||B.done)return;
-    if(B.lab){stopLab(win?'Победа первой команды':!live(B.a).length&&live(B.b).length?'Победа второй команды':'Ничья');return;}
+    if(B.lab){stopLab();return;}
     const battle=B,money=S.money,before=new Set(S.units.map(u=>u.uid)),known=new Set(Object.keys(S.dex)),turns=B.round,wasRun=!!run;
     clearJobs();fxObjects=[];originalFinish(win);
     const drops=S.units.filter(u=>!before.has(u.uid));report={win,turns,money:S.money-money,drops:drops.map(u=>{const fresh=!known.has(u.id);known.add(u.id);return {...u,fresh};}),name:battle.config.name,kind:battle.config.kind};
@@ -899,7 +899,7 @@
   const originalRefresh=refreshBattle;refreshBattle=function(){
     originalRefresh();
     if(!B||(page!=='battle'&&!B.lab))return;
-    if(B.lab)$('labRound').textContent='Раунд '+B.round;
+    if(B.lab){$('labRound').textContent='Раунд '+B.round;drawJournal();}
 
     for(const u of [...B.a,...B.b]){
       const fighterEl=document.querySelector(`[data-fighter="${u.uid}"]`);
@@ -985,39 +985,145 @@
   function settingsUI(){return `<div class="panel stack media-panel"><h2>${RU.settings}</h2><label>${RU.volume} <output id="volumeOutput">${Math.round(vol()*100)}%</output><input id="mediaVolume" type="range" min="0" max="100" value="${Math.round(vol()*100)}"></label><div class="row"><label>${RU.quality} <select id="fxQuality"><option value="high" ${options().fx!=='low'?'selected':''}>${RU.high}</option><option value="low" ${options().fx==='low'?'selected':''}>${RU.low}</option></select></label><label><input id="ambienceSetting" type="checkbox" ${options().ambient?'checked':''}> ${RU.ambient}</label><button data-media="testsound">${RU.trySound}</button></div><label><input id="adaptiveAudio" type="checkbox" ${options().adaptiveAudio!==false?'checked':''}> Уменьшать повтор звуков в ускоренном бою</label><div class="music-settings"><label><input id="musicOn" type="checkbox" ${options().music!==false?'checked':''}> Музыка игры</label><label>Громкость музыки <output id="musicOutput">${Math.round((options().musicVolume??.22)*100)}%</output><input id="musicVolume" type="range" min="0" max="100" value="${Math.round((options().musicVolume??.22)*100)}"></label></div><p class="muted">Музыка сохраняет темп на любой скорости боя.</p><small>PVFX Foundry · ${images.size} изображений · ${buffers.size} звуков</small></div>`;}
   const labSelection={a:['dio'],b:['jotaro']};
   const labWeapons=['hit','skill','ult'];
-  let labAuto=false,labMessage='';
+  const labArenas={morioh:'Морио',cairo:'Ночной Каир',ruins:'Древние руины',mansion:'Особняк DIO'};
+  const labStates={shield:'Щит 25%',skip:'Стоп',silence:'Без навыков',bound:'Ослабление',burning:'Горение','green-thread':'Ловушка',bomb:'Бомба'};
+  const labHistory=[];
+  const labStart={};
+  let labAuto=false,labMessage='',labArena='morioh',labSeed=42;
   const fullLab=()=>characterDemo&&location.hash==='#jojo-lab';
+  // This generator belongs to one battle. UI effects and random unit IDs cannot advance it.
+  function seededRandom(seed){
+    // Mulberry32: adjacent seeds should not all select the same first target.
+    return ()=>{
+      seed=(seed+0x6d2b79f5)>>>0;
+      let t=Math.imul(seed^(seed>>>15),seed|1);
+      t^=t+Math.imul(t^(t>>>7),t|61);
+      return ((t^(t>>>14))>>>0)/4294967296;
+    };
+  }
+  function labUnit(u){
+    const first=u.side==='ally';
+    const i=(first?B.a:B.b).findIndex(actor=>actor.uid===u.uid);
+    return (first?'I':'II')+'.'+(i+1)+' '+u.name;
+  }
+  function recordLab(e){
+    const who=e.a?labUnit(e.a):'',target=e.t?labUnit(e.t):'';
+    const side=u=>u.side==='ally'?0:1;
+    let line;
+    switch(e.type){
+      case 'attack':
+        B.damage[side(e.a)]+=e.actual||0;
+        line=who+(e.a.isBomb?' · Бомба':e.stardustDot?' · Отложенный урон':'')+' → '+target+
+          (e.dodged?' · Промах':' −'+(e.actual||0)+(e.blocked?' · Щит −'+e.blocked:'')+' · '+e.hp+' ОЗ');
+        break;
+      case 'heal':B.healing[side(e.t)]+=e.amount;line=target+' +'+e.amount+' · '+e.hp+' ОЗ';break;
+      case 'skill':line=who+' · '+e.a.skill;break;
+      case 'ultimate':line=who+' · Ульта · '+ULT[e.a.id][0];break;
+      case 'passive':line=who+' · '+e.label;break;
+      case 'status':line=target+' · '+(labStates[e.status]||e.status);break;
+      case 'shield':line=target+' · Щит '+e.amount;break;
+      case 'revive':line=target+' · Возвращение · '+e.hp+' ОЗ';break;
+      default:return;
+    }
+    B.journal.push(B.round+' │ '+line);
+    if(B.journal.length>600)B.journal.shift();
+  }
+  function drawJournal(){
+    const logEl=$('labJournal');
+    if(logEl)logEl.textContent=B.journal.slice().reverse().join('\n')||'Здесь появятся действия бойцов.';
+  }
   function resetLab(){
     clearTimeout(timer);clearJobs();fxObjects=[];
     labAuto=false;labMessage='';
     const create=(ids,side)=>ids.map(id=>combat(mk(id),side));
-    B={lab:true,a:create(labSelection.a,'ally'),b:create(labSelection.b,'enemy'),round:1};
+    B={lab:true,a:create(labSelection.a,'ally'),b:create(labSelection.b,'enemy'),round:1,
+      random:seededRandom(labSeed),journal:[],damage:[0,0],healing:[0,0],observe:recordLab};
+    const setup=[];
+    for(const key of ['a','b']){
+      const enemies=key==='a'?B.b:B.a;
+      B[key].forEach((u,i)=>{
+        const {hp,charge,states}=labStart[key+i]??={hp:100,charge:0,states:[]};
+        u.hp=u.rewindHP=Math.ceil(u.max*hp/100);
+        u.charge=Math.min(charge,ULT[u.id][1]);
+        const source=id=>enemies.find(v=>v.id===id)||enemies[0];
+        for(const state of states){
+          if(state==='shield'){u.shield=Math.ceil(u.max/4);u.shieldUntil=2;}
+          else if(state==='green-thread')u.greenThread=source('kakyoin');
+          else if(state==='burning')u.burning={source:source('avdol'),left:2};
+          else if(state==='bomb'){
+            const {atk,name,side,uid}=source('kira');
+            u.bomb={atk,name,side,uid,isBomb:true,canon:true};
+          }else if(state==='skip'){u.skip=1;u.controlUntil=2;}
+          else u[state]=1;
+        }
+        setup.push([labUnit(u),hp+'%',u.charge+' ULT',...states.map(s=>labStates[s])].join(' · '));
+      });
+    }
+    B.setup=setup.join(' / ');
     render();
   }
   function stopLab(message='Бой остановлен'){
     clearTimeout(timer);clearJobs();labAuto=false;labMessage=message;
-    if(B?.lab)render();
+    if(B?.lab){
+      if(!B.done&&(B.round>150||!live(B.a).length||!live(B.b).length)){
+        B.done=true;
+        labMessage=!live(B.b).length&&live(B.a).length?'Победа первой команды':!live(B.a).length&&live(B.b).length?'Победа второй команды':'Ничья';
+        labHistory.unshift({result:labMessage,seed:labSeed,round:Math.min(B.round,150),setup:B.setup,manual:B.manual,
+          damage:B.damage.join(' / '),healing:B.healing.join(' / ')});
+        if(labHistory.length>6)labHistory.pop();
+      }
+      render();
+    }
   }
   function labUI(){
-    const locked=labAuto||queueRunning;
-    const lineup=(key,label)=>`<fieldset><legend>${label}</legend>${labSelection[key].map((id,index)=>`<label>Слот ${index+1} <select data-lab-side="${key}" data-lab-slot="${index}" ${locked?'disabled':''}>${[...featured].map(hero=>`<option value="${hero}" ${id===hero?'selected':''}>${DATA[hero].name}</option>`).join('')}</select></label>`).join('')} <button data-media="lab-add:${key}" ${locked||labSelection[key].length>=4?'disabled':''}>Добавить слот</button> <button data-media="lab-remove:${key}" ${locked||labSelection[key].length<=1?'disabled':''}>Убрать слот</button></fieldset>`;
-    return `<div class="stack dio-demo-view"><h1>Лаборатория JoJo</h1>
-      <p class="location-caption">Свободный бой без наград и изменений прогресса</p>
-      <div class="row">${lineup('a','Первая команда')}${lineup('b','Вторая команда')}</div>
-      <div class="arena studio-arena">${scene()}<div class="arena-top"><span id="labRound">Раунд ${B.round}</span><span>Морио</span></div>
+    const locked=labAuto||queueRunning,disabled=locked?'disabled':'';
+    const arenas=typeof Journey!=='undefined'?labArenas:{morioh:labArenas.morioh};
+    const lineup=(key,label)=>`<fieldset ${disabled}><legend>${label}</legend>${labSelection[key].map((id,index)=>`<label>${index+1} <select data-lab-side="${key}" data-lab-slot="${index}">${[...featured].map(hero=>`<option value="${hero}" ${id===hero?'selected':''}>${DATA[hero].name}</option>`).join('')}</select></label>`).join('')} <button data-media="lab-add:${key}" ${labSelection[key].length>=4?'disabled':''}>+ Слот</button> <button data-media="lab-remove:${key}" ${labSelection[key].length<=1?'disabled':''}>− Слот</button></fieldset>`;
+    const units=[...B.a,...B.b];
+    const fields=['a','b'].flatMap(key=>B[key].map((u,i)=>{
+      const slot=key+i,{hp,charge,states}=labStart[slot],max=ULT[u.id][1];
+      return `<div data-start="${slot}"><b>${labUnit(u)}</b>
+        <label>ОЗ % <input type="number" min="1" max="100" value="${hp}"></label>
+        <label>ULT <input type="number" min="0" max="${max}" value="${charge}"> / ${max}</label>
+        ${Object.entries(labStates).map(([k,v])=>`<label><input type="checkbox" value="${k}" ${states.includes(k)?'checked':''}> ${v}</label>`).join('')}</div>`;
+    })).join('');
+    return `<div class="stack dio-demo-view lab-view">
+      <div class="row spread"><h1>Лаборатория JoJo</h1>
+      <label>Арена <select id="labArena" ${disabled}>${Object.entries(arenas).map(([id,name])=>`<option value="${id}" ${labArena===id?'selected':''}>${name}</option>`).join('')}</select></label></div>
+      <p class="location-caption">Свободный бой без наград и изменений прогресса · ${featured.size} бойцов</p>
+      <div class="lab-teams">${lineup('a','Первая команда')}${lineup('b','Вторая команда')}</div>
+      <details id="labSetup"><summary>Стартовые условия · Seed ${labSeed}</summary>
+        <fieldset ${disabled}><p>Перезапуск сохраняет применённые условия. Для бомбы, ловушки и горения источник — Кира, Какёин и Абдул соответственно, при отсутствии — первый соперник.</p>
+        ${fields}
+        <div class="row"><label>Seed <input id="labSeed" type="number" min="0" max="4294967295" value="${labSeed}"></label>
+        <button data-media="lab-roll">Случайный seed</button><button data-media="lab-apply" class="primary">Применить и начать заново</button>
+        <button data-media="lab-clear">Сброс условий</button></div></fieldset></details>
+      <div class="arena studio-arena">${scene()}<div class="arena-top"><span id="labRound">Раунд ${B.round}</span><span>${labArenas[labArena]}</span></div>
         <div class="field"><div class="side">${B.a.map(fighter).join('')}</div><div class="vs">VS</div><div class="side">${B.b.map(fighter).join('')}</div></div></div>
-      <div class="row controls"><button data-media="lab-auto" ${locked||!live(B.a).length||!live(B.b).length?'disabled':''}>Автобой</button>
-        <button data-media="lab-stop">Стоп</button><button data-media="lab-reset">Перезапуск</button>
+      <div class="row controls"><button data-media="lab-auto" ${locked||B.done?'disabled':''}>Автобой</button>
+        <button data-media="lab-stop" ${!locked?'disabled':''}>Стоп</button><button data-media="lab-reset">Перезапуск</button>
         <button data-media="demo-speed">Скорость ×${speed}</button><span role="status">${labMessage}</span></div>
-      <div class="stack">${[...B.a,...B.b].map((u,index)=>`<div class="row"><b>${u.side==='ally'?'I':'II'} · ${index-(u.side==='ally'?0:B.a.length)+1} · ${u.name}</b>${labWeapons.map((type,i)=>`<button data-media="lab-move:${u.uid}:${type}" ${locked||u.hp<=0||!live(u.side==='ally'?B.b:B.a).length?'disabled':''}>${['Удар','Навык','Ульта'][i]}</button>`).join('')}${profileButton(u.id)}</div>`).join('')}</div></div>`;
+      <details id="labResults" ${B.done?'open':''}><summary>Результаты · ${labHistory.length} из 6 последних боёв</summary>
+      <div class="lab-history">${labHistory.map(r=>`<details><summary>${r.result} · ${r.manual?'Ручной режим':'Авто'} · Seed ${r.seed} · Раунд ${r.round} · Урон I / II: ${r.damage} · Лечение I / II: ${r.healing}</summary><small>${r.setup}</small></details>`).join('')||'Завершите бой для сравнения.'}</div></details>
+      <details id="labEvents"><summary>Журнал боя · последние 600 событий</summary><pre id="labJournal" tabindex="0"></pre></details>
+      <div class="lab-moves">${units.map(u=>`<div class="row"><b>${labUnit(u)}</b>${labWeapons.map((type,i)=>`<button data-media="lab-move:${u.uid}:${type}" ${locked||B.done||u.hp<=0?'disabled':''}>${['Удар','Навык','Ульта'][i]}</button>`).join('')}${profileButton(u.id)}</div>`).join('')}</div></div>`;
+  }
+  function readLabSetup(){
+    const number=input=>clamp(Math.trunc(Number(input.value)),Number(input.min),Number(input.max));
+    labSeed=number($('labSeed'));
+    for(const row of $('labSetup').querySelectorAll('[data-start]')){
+      const [hp,charge]=row.querySelectorAll('input[type=number]');
+      labStart[row.dataset.start]={hp:number(hp),charge:number(charge),states:[...row.querySelectorAll(':checked')].map(el=>el.value)};
+    }
+    resetLab();
   }
   function playLabMove(uid,type){
-    if(!labWeapons.includes(type)||labAuto||queueRunning)return;
+    if(B.done||!labWeapons.includes(type)||labAuto||queueRunning)return;
     const b=B,a=[...b.a,...b.b].find(u=>u.uid===uid&&u.hp>0);
     if(!a)return;
     const x=a.side==='ally'?b.a:b.b,y=a.side==='ally'?b.b:b.a;
-    const target=targetFor(a,y);
-    if(!target)return;
+    if(!live(y).length)return;
+    b.manual=true;
     queue=[];
     try{
       if(type==='hit')act(a,x,y,{automatic:false});
@@ -1025,8 +1131,9 @@
       if(type==='ult')ultimate(a,x,y);
     }finally{
       const events=queue;queue=null;
-      for(const button of $('view').querySelectorAll('[data-media^="lab-move:"], [data-media="lab-auto"], [data-media^="lab-add:"], [data-media^="lab-remove:"], [data-lab-slot]'))button.disabled=true;
-      runQueue(events,b,()=>{if(B===b)render();});
+      document.querySelector('[data-media="lab-stop"]').disabled=false;
+      for(const button of $('view').querySelectorAll('.lab-view fieldset, #labArena, [data-media^="lab-move:"], [data-media="lab-auto"], [data-media^="lab-add:"], [data-media^="lab-remove:"], [data-lab-slot]'))button.disabled=true;
+      runQueue(events,b,()=>{if(B===b){if(!live(b.a).length||!live(b.b).length)stopLab();else render();}});
     }
   }
   function studioFighters(){
@@ -1073,7 +1180,7 @@
   }
   function closeCharacterDemo(){
     previewSerial++;clearJobs();
-    if(B?.lab){clearTimeout(timer);B=null;labAuto=false;}
+    if(B?.lab){clearTimeout(timer);B=null;labAuto=false;document.body.dataset.labArena='';window.refreshArena?.();$('view').onchange=null;}
     characterDemo=false;document.body.classList.remove('dio-demo-session');
   }
   function preview(type){
@@ -1120,12 +1227,23 @@
   render=function(){
     const view=$('view');
     if(characterDemo){
+      const openLabLog=fullLab()&&$('labEvents')?.open;
+      if(fullLab())document.body.dataset.labArena=labArena;
       view.innerHTML=studioUI();
+      if(fullLab()){
+        $('labEvents').open=!!openLabLog;
+        refreshBattle();window.refreshArena?.();
+      }
       view.dataset.page='studio';
       view.onchange=fullLab()?event=>{
+        if(labAuto||queueRunning)return;
+        if(event.target.id==='labArena'){
+          labArena=event.target.value;render();return;
+        }
         const {labSide,labSlot}=event.target.dataset;
-        if(!labSelection[labSide]||!featured.has(event.target.value)||labAuto||queueRunning)return;
-        labSelection[labSide][Number(labSlot)]=event.target.value;resetLab();
+        if(!labSelection[labSide]||!featured.has(event.target.value))return;
+        labSelection[labSide][Number(labSlot)]=event.target.value;
+        delete labStart[labSide+labSlot];resetLab();
       }:null;
       const selector=view.querySelector('#trainingHero');
       if(selector)selector.onchange=()=>{previewSerial++;clearJobs();demoId=selector.value;render();};
@@ -1232,10 +1350,15 @@
       if(cmd==='lab-move')playLabMove(arg,type);
       if(cmd==='lab-reset')resetLab();
       if(cmd==='lab-stop')stopLab();
-      if(cmd==='lab-auto'&&!labAuto&&!queueRunning){labAuto=true;labMessage='Автобой';render();tick();}
+      if(!labAuto&&!queueRunning){
+        if(cmd==='lab-roll')$('labSeed').value=crypto.getRandomValues(new Uint32Array(1))[0];
+        if(cmd==='lab-apply')readLabSetup();
+        if(cmd==='lab-clear'){for(const k of Object.keys(labStart))delete labStart[k];labSeed=42;resetLab();}
+      }
+      if(cmd==='lab-auto'&&!B.done&&!labAuto&&!queueRunning){labAuto=true;labMessage='Автобой';render();tick();}
       if(!labAuto&&!queueRunning&&labSelection[arg]){
         if(cmd==='lab-add'&&labSelection[arg].length<4){labSelection[arg].push(labSelection[arg][0]);resetLab();}
-        if(cmd==='lab-remove'&&labSelection[arg].length>1){labSelection[arg].pop();resetLab();}
+        if(cmd==='lab-remove'&&labSelection[arg].length>1){labSelection[arg].pop();delete labStart[arg+labSelection[arg].length];resetLab();}
       }
     }
     if(a.startsWith('lab:')&&activeFighter(a.split(':')[1])&&!busy()){demoId=a.split(':')[1];page='studio';render();}
@@ -1250,6 +1373,6 @@
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();ctxAudio?.suspend().catch(()=>{});}else if(unlocked){ctxAudio?.resume().then(ambient).catch(()=>{});}});
   document.body.style.setProperty('--golden-bg',`url('${GOLDEN_MEDIA.images.naples}')`);
-  window.RiftMedia={music,stats,failed,ready:preload(),preview,sound,unlock,images,buffers,applyPreferences,setSessionActive,openCharacterDemo,closeCharacterDemo,get loadProgress(){return {...loadProgress};},get activeEffects(){return fxObjects.length;},get activeVoices(){return voices.size;},get queueRunning(){return queueRunning;}};
+  window.RiftMedia={seededRandom,music,stats,failed,ready:preload(),preview,sound,unlock,images,buffers,applyPreferences,setSessionActive,openCharacterDemo,closeCharacterDemo,get loadProgress(){return {...loadProgress};},get activeEffects(){return fxObjects.length;},get activeVoices(){return voices.size;},get queueRunning(){return queueRunning;}};
   requestAnimationFrame(frame);render();
 })();

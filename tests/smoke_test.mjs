@@ -11,7 +11,7 @@ import { pathToFileURL } from 'node:url';
 import { resolve, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { simulateJojoBalance } from './jojo_balance.mjs';
+import { simulateJojoBalance, balanceMarkdown } from './jojo_balance.mjs';
 import { spawn } from 'node:child_process';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -597,6 +597,7 @@ report.steps.delayedDamage = await evalJs(`(() => {
 if (process.env.RIFT_JOJO_BALANCE) {
   const balance = await evalJs(`(${simulateJojoBalance.toString()})()`);
   writeFileSync(outDir + '/jojo-balance.json', JSON.stringify(balance, null, 2));
+  writeFileSync(outDir + '/jojo-balance.md', balanceMarkdown(balance));
 }
 async function labClick(selector) {
   await evalJs(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'center'})`);
@@ -651,7 +652,35 @@ await labClick('[data-media="lab-auto"]');
 await waitFor('B.a.some(u=>u.turn>0)',5000,'training automatic');
 await labClick('[data-media="lab-stop"]');
 await waitFor('!RiftMedia.queueRunning && document.querySelector(".dio-demo-view [role=status]").textContent.includes("остановлен")',3000,'training stopped');
-report.steps.fullLab = duplicates && options===14 && beforeLab===await evalJs('localStorage.getItem(KEY)');
+const expectedHeroes=await evalJs('10+(typeof PILLARS_PREVIEW==="undefined"?0:PILLARS_PREVIEW.length)');
+await labClick('#labSetup > summary');
+await evalJs(`(()=>{
+  document.getElementById('labSeed').value='12345';
+  const unit=document.querySelector('[data-start="a0"]');
+  unit.querySelector('input').value='50';
+  unit.querySelectorAll('input')[1].value='2';
+  for(const key of ['burning','green-thread','shield','bomb'])unit.querySelector('[value="'+key+'"]').checked=true;
+  for(const input of document.querySelectorAll('[data-start^="b"] input:first-of-type[type=number][max="100"]'))input.value=1;
+})()`);
+await labClick('[data-media="lab-apply"]');
+await waitFor('B.a[0].charge===2&&B.b.every(u=>u.hp===Math.ceil(u.max/100))',3000,'lab conditions');
+const applied=await evalJs('B.a[0].hp===Math.ceil(B.a[0].max/2)&&!!B.a[0].bomb&&B.a[0].burning.source===B.b[0]&&B.a[0].greenThread===B.b[0]&&B.a[0].shield>0');
+await evalJs(`(()=>{
+  const arena=document.getElementById('labArena');
+  arena.value=typeof Journey!=="undefined"?'ruins':'morioh';arena.dispatchEvent(new Event('change',{bubbles:true}));
+})()`);
+await shot('05-lab-setup');
+const labArena=await evalJs('document.body.dataset.labArena===(typeof Journey!=="undefined"?"ruins":"morioh")');
+const outcomes=[];
+for(let i=0;i<2;i++){
+  if(i)await labClick('[data-media="lab-reset"]');
+  await labClick('[data-media="lab-auto"]');
+  await waitFor('B?.done && !RiftMedia.queueRunning',18000,'seeded training battle');
+  outcomes.push(await evalJs('JSON.stringify([B.damage,B.healing,B.journal])'));
+}
+await shot('06-lab-results');
+const labResults=await evalJs('B.journal.length>0&&document.querySelectorAll(".lab-history summary").length===2&&document.querySelector(".lab-history summary").textContent.includes("12345")');
+report.steps.fullLab = duplicates && options===expectedHeroes && applied && labArena && labResults && outcomes[0]===outcomes[1] && beforeLab===await evalJs('localStorage.getItem(KEY)');
 
 report.pass = {
   audioSignal: !process.env.RIFT_AUDIO_SIGNAL || report.audioSignal.ok,

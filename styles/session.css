@@ -396,6 +396,32 @@ body.rift-session.quiet #gameShell { animation: none; }
 #gameShell .ultimate-cut.jotaro-time strong,
 #gameShell .combat-number.jotaro-damage { color: #d3ddff; }
 #gameShell .scene-vignette { transition: background-color .28s ease; }
+/* The laboratory shares the battle surface. Keep experimental controls outside it. */
+#gameShell .lab-view .studio-arena .side:has(.fighter:nth-child(2)) { max-width: 440px; }
+#gameShell .lab-view .studio-arena .field { padding-top: 52px; }
+#gameShell .lab-view :is(.lab-teams, .lab-moves) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(445px, 100%), 1fr));
+  gap: 8px;
+}
+#gameShell .lab-view :is(fieldset, details, .lab-moves > div) {
+  min-width: 0;
+  padding: 8px 12px;
+  background: #14262be6;
+  border: 1px solid #536464;
+  border-radius: 6px;
+}
+#gameShell .lab-view :is(legend, summary) { color: #efc490; font-weight: 650; }
+#gameShell .lab-view summary { cursor: pointer; padding: 4px; }
+#gameShell .lab-view summary:hover { color: #fff1d2; }
+#gameShell .lab-view label { display: inline-flex; gap: 4px; align-items: center; margin: 3px; }
+#gameShell .lab-view :is(button, input, select) { padding: 5px 8px; min-height: 32px; }
+#gameShell .lab-view input[type=checkbox] { min-height: 16px; }
+#gameShell .lab-view input[type=number] { width: 68px; }
+#gameShell .lab-view #labSeed { width: 145px; }
+#gameShell .lab-view [data-start] { padding-block: 4px; border-bottom: 1px solid #526162; }
+#gameShell .lab-view .lab-moves b { flex: 1; min-width: 110px; }
+#gameShell .lab-view #labJournal { min-height: 130px; max-height: 200px; white-space: pre-wrap; overflow: auto; line-height: 1.65; }
 .dio-demo-session #gameShell main {
   width: min(1120px, 100%);
   grid-template-columns: minmax(0, 1fr);
