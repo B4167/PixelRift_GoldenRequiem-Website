@@ -408,14 +408,17 @@ report.steps.activeRoster = await evalJs(`(() => {
     action('buy:heaven');
     const gated=dio.id==='dio'&&S.money===9999&&!S.dex.heaven&&add('heaven')===null;
     const stages=WORLDS[0].groups.every((stage,i)=>{group=i;return prepare().length>0&&prepared.every(u=>ACTIVE_JOJO.has(u.id));});
-    const stillLocked=S.opened===0;
+    for(const id of active.slice(0,6))if(!S.dex[id])add(id);
+    const stillLocked=S.opened===0&&count(0)===6;
+    const legacy=parseSave(JSON.stringify({...S,opened:1}));
+    if(!legacy||legacy.opened!==1)return false;
     for(const id of active)if(!S.dex[id])add(id);
-    const konoha=S.opened===1&&count(0)===6&&mainIds(0).length===6;
+    const konoha=S.opened===1&&count(0)===10&&mainIds(0).length===10;
     for(const id of mainIds(1))add(id);
     const namek=S.opened===2;
     S=initial('rohan');S.opened=2;advanceWorlds();
     return retained&&recruited&&recovered&&gated&&stages&&stillLocked&&konoha&&namek&&
-      S.opened===2&&START.every(activeFighter)&&WORLDS[0].groups.length===9;
+      S.opened===2&&START.every(activeFighter)&&active.every(id=>WORLDS[0].groups.some(g=>g[1].includes(id)));
   }finally{S=previous.save;world=previous.world;group=previous.group;page=previous.page;prepared=previous.prepared;}
 })()`);
 
@@ -512,7 +515,7 @@ report.steps.stardustCombat = await evalJs(`(() => {
     }
     const teamBattle=B.round>1&&(!team.some(u=>u.hp>0)||!foes.some(u=>u.hp>0));
     return {threads,trap,armored,shed,ticks,redirected,retargeted,teamBattle,
-      archived:STARDUST_PREVIEW.every(id=>!activeFighter(id))};
+      collectible:STARDUST_PREVIEW.every(id=>activeFighter(id)&&DATA[id].main)};
   } finally {B=previous;}
 })()`);
 
