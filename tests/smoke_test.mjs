@@ -524,6 +524,43 @@ report.steps.stardustCombat = await evalJs(`(() => {
   } finally {B=previous;}
 })()`);
 
+report.steps.pillarCombat = await evalJs(`(() => {
+  const make=(id,side='ally')=>combat(mk(id,0),side);
+  const old=B,oldPage=page;
+  try {
+    page='inventory';
+    const [ice,steel,kars,joseph]=PILLARS_PREVIEW.map(id=>make(id));
+    const foe=make('jotaro','enemy'),twin=make('jotaro','enemy');
+    B={a:[ice,steel,kars,joseph],b:[foe,twin],round:1};
+    const isolated=PILLARS_PREVIEW.every(id=>!activeFighter(id)&&!mainIds(0).includes(id))
+      &&DATA.joseph!==DATA.joseph_young&&DATA.kars!==DATA.kars_base;
+    skill(ice,[ice],[foe]);
+    hit(foe,ice);const hidden=!ice.inVoid&&ice.hp===ice.max;
+    hit(foe,ice,100);const survived=ice.hp===1&&ice.vampireSaved;
+    hit(foe,ice);const finite=ice.hp===0;
+    const vampire=make('vanilla_ice','enemy');vampire.hp=1;
+    ultimate(steel,[steel],[vampire,foe]);
+    const sunlight=vampire.hp===0&&!foe.bound;
+    steel.hp=Math.ceil(steel.max/2);hit(foe,steel);
+    const armored=steel.steelUsed&&steel.shield===Math.floor(steel.max*.2);
+    skill(kars,[kars],[twin]);hit(twin,kars);
+    const parry=!kars.bladeGuard&&kars.hp===kars.max-Math.floor(twin.atk*.5);
+    const injured=kars.hp;act(kars,[kars],[twin],{automatic:false});
+    const regen=kars.hp>injured;
+    hit(foe,joseph);hit(foe,joseph);hit(twin,joseph);
+    const predict=joseph.hp===joseph.max-2*Math.floor(foe.atk*.5)-foe.atk;
+    const target=make('josuke','enemy');
+    skill(joseph,[joseph],[target]);target.skip=1;
+    act(target,[target],[joseph]);
+    const paused=target.hamonTrap===joseph;
+    const before=target.hp;act(target,[target],[joseph]);
+    const returned=!target.hamonTrap&&target.hp===before-Math.floor(joseph.atk*.65);
+    const friend=make('josuke','enemy');
+    skill(joseph,[joseph],[target]);ultimate(friend,[friend,target],[joseph]);
+    return {isolated,hidden,survived,finite,sunlight,armored,parry,regen,predict,paused,returned,cleaned:!target.hamonTrap};
+  }finally{B=old;page=oldPage;}
+})()`);
+
 report.steps.delayedDamage = await evalJs(`(() => {
   const make=(id,side)=>Object.assign(combat(mk(id),side),{hp:100,max:100,atk:20});
   const k=make('kakyoin','ally'), fire=make('avdol','ally'), kira=make('kira','enemy');
@@ -573,6 +610,25 @@ await waitFor('window.RiftFront?.demo && !document.getElementById("mainMenu").hi
 const beforeLab=await evalJs('localStorage.getItem(KEY)');
 await labClick('#bootStart');
 await waitFor('B?.lab && B.a.length===1 && B.b.length===1',5000,'JoJo lab');
+report.steps.pillarVisuals=await evalJs(`(() => {
+  const change=id=>{
+    const slot=document.querySelector('[data-lab-side="a"][data-lab-slot="0"]');
+    slot.value=id;slot.dispatchEvent(new Event('change',{bubbles:true}));
+  };
+  const rendered=PILLARS_PREVIEW.every(id=>{
+    change(id);
+    const fighter=document.querySelector('.fighter.'+id+'-combined');
+    const art=fighter?.querySelector('.actor-body img');
+    if(B.a[0].id!==id||!art||art.naturalHeight<70)return false;
+    fighter.querySelector('[data-media="profile:'+id+'"]').click();
+    const profile=document.querySelector('.dio-profile');
+    const ok=profile?.textContent.includes(DATA[id].power)&&profile.textContent.includes('Часть '+DATA[id].part);
+    profile?.querySelector('[data-action="close"]').click();
+    return ok;
+  });
+  change('dio');
+  return rendered;
+})()`);
 for (const side of ['a','b']) {
   for (let i=0;i<3;i++) {
     await labClick(`[data-media="lab-add:${side}"]`);
@@ -595,7 +651,7 @@ await labClick('[data-media="lab-auto"]');
 await waitFor('B.a.some(u=>u.turn>0)',5000,'training automatic');
 await labClick('[data-media="lab-stop"]');
 await waitFor('!RiftMedia.queueRunning && document.querySelector(".dio-demo-view [role=status]").textContent.includes("остановлен")',3000,'training stopped');
-report.steps.fullLab = duplicates && options===10 && beforeLab===await evalJs('localStorage.getItem(KEY)');
+report.steps.fullLab = duplicates && options===14 && beforeLab===await evalJs('localStorage.getItem(KEY)');
 
 report.pass = {
   audioSignal: !process.env.RIFT_AUDIO_SIGNAL || report.audioSignal.ok,
@@ -613,6 +669,8 @@ report.pass = {
   rosterCopy: report.steps.rosterCopy === true,
   saveRecovery: report.steps.saveRecovery === true,
   fullLab: report.steps.fullLab === true,
+  pillarVisuals: report.steps.pillarVisuals === true,
+  pillarCombat: Object.values(report.steps.pillarCombat).every(Boolean),
   delayedDamage: Object.values(report.steps.delayedDamage).every(Boolean),
   stardustCombat: Object.values(report.steps.stardustCombat).every(Boolean),
   stateValid: !!(report.battle && report.battle.valid),

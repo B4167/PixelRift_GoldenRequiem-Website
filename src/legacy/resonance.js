@@ -27,10 +27,14 @@
   const music=new Audio(GOLDEN_MEDIA.music);music.loop=true;music.preload='none';let musicAllowed=false;
   function syncMusic(){window.RiftFront?.syncMusic();}
   const images=new Map(),buffers=new Map(),failed=[];
-  const featured=new Set(['jotaro','dio','josuke','okuyasu','koichi','kira',...STARDUST_PREVIEW]);
+  const featured=new Set(['jotaro','dio','josuke','okuyasu','koichi','kira',...STARDUST_PREVIEW,...PILLARS_PREVIEW]);
   const stardustCues={
+    vanilla_ice:{effect:'void',sound:'erase'},
+    stroheim:{effect:'uv',sound:'stardust-shot'},
+    kars_base:{effect:'blade',sound:'slash',melee:true},
+    joseph_young:{effect:'hamon',sound:'sweep'},
     kakyoin:{effect:'stardust-emerald',sound:'sweep',tint:''},
-    polnareff:{effect:'slash',sound:'slash',tint:''},
+    polnareff:{effect:'slash',sound:'slash',melee:true},
     avdol:{effect:'stardust-fire',sound:'explode',tint:''},
     holhorse:{effect:'stardust-emperor',sound:'stardust-shot',tint:''}
   };
@@ -51,7 +55,7 @@
   const voices=new Set(),recent=new Map();
   const recentCombat=new Map();
   const combatGroups={
-    voice:new Set(['kakyoin-skill','polnareff-skill','avdol-skill','holhorse-skill',...Object.keys(moriohCues).flatMap(id=>[id+'-skill',id+'-ultimate']),'dio-barrage','dio-za-warudo','dio-laugh','jotaro-ora','jotaro-time-voice']),
+    voice:new Set([...PILLARS_PREVIEW.map(id=>id+'-skill'),'kakyoin-skill','polnareff-skill','avdol-skill','holhorse-skill',...Object.keys(moriohCues).flatMap(id=>[id+'-skill',id+'-ultimate']),'dio-barrage','dio-za-warudo','dio-laugh','jotaro-ora','jotaro-time-voice']),
     impact:new Set(['dio-impact','jotaro-impact','punch1','punch2','punch3','block','heavy','slash','explode','stardust-shot']),
     ability:new Set(['dio-freeze','dio-resume','jotaro-freeze','jotaro-resume','time','erase','haste','summon','revive','dispel','stone','legend']),
     detail:new Set(['dash','sweep','dio-clock','heal','shield','tension','ominous','cinematic','riser','page','select','start','lose','rare'])
@@ -240,7 +244,7 @@
   function unitFX(key,u,scale=2.2,opts={}){fx(key,position(u,['heal','bloom','summon','revive','fusion','life'].includes(key)),scale,opts);}
   function stardustCast(a,target,scale,speed){
     const cue=stardustCues[a.id];
-    if(a.id==='polnareff'){
+    if(cue.melee){
       choreography(a,target,true);
       unitFX(cue.effect,target,scale,{rate:Math.sqrt(speed)});
       return;
@@ -390,7 +394,7 @@
   choreography=function(a,t,ult=false){
     if(!a||!t||options().quiet||!['battle','studio'].includes(page))return;
     const arena=document.querySelector('.arena'),p=position(a),q=position(t),el=document.querySelector(`[data-fighter="${a.uid}"]`);if(!arena||!p||!q)return;
-    if(stardustCues[a.id]&&a.id!=='polnareff')return;
+    if(stardustCues[a.id]&&!stardustCues[a.id].melee)return;
     if(a.id==='jotaro'||hasCombinedBody(a.id)){
       if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
       const actor=el?.querySelector('.actor-wrap');
@@ -463,7 +467,7 @@
     }
     if(e.type==='attack'){
       if(!e.effect&&!e.dodged&&!e.combo&&!e.stardustDot){
-        if(stardustCues[e.a?.id]&&e.a.id!=='polnareff')stardustCast(e.a,e.t,.95,sp);
+        if(stardustCues[e.a?.id]&&!stardustCues[e.a.id].melee)stardustCast(e.a,e.t,.95,sp);
         else{choreography(e.a,e.t);sound('dash',{gain:.18,rate:1.12});}
       }
       const delay=e.effect||e.combo?0:Math.max(50,170/sp),ep=epoch;
@@ -534,6 +538,7 @@
     if(e.type==='heal'){if(e.source==='josuke')unitFX('morioh-restore',e.t,1.3,{rate:Math.sqrt(sp)});else{unitFX('heal',e.t,1.4);if(!lite())unitFX('bloom',e.t,2.2);}floating(e.t,'+'+e.amount,'healing');setHealth(e.t,e.hp,e.shield);sound('heal',{gain:.32});return Math.max(60,180/sp);}
     if(e.type==='shield'){unitFX('shield',e.t,1.9);floating(e.t,'+'+e.amount,'guard');sound('shield',{gain:.3});return Math.max(50,130/sp);}
     if(e.type==='status'){
+      if(e.status==='hamonTrap'){unitFX('hamon',e.t,1.1,{rate:Math.sqrt(sp)});return 60;}
       if(e.status==='green-thread'||e.status==='burning'){
         unitFX(e.status==='green-thread'?'vines':'stardust-fire',e.t,1.15,{rate:Math.sqrt(sp)});
         return 60;
@@ -543,7 +548,7 @@
     return 40;
   }
   // Skills resolve against real, living targets; presentation is deliberately separate.
-  hit=function(a,t,m=1,pierce=false,{stardustDot=false}={}){
+  hit=function(a,t,m=1,pierce=false,{stardustDot=false,survives=false}={}){
     if(!t||t.hp<=0||!a)return;let special=null;
     if(t.dodge&&a.id!=='ger'){t.dodge=0;special='erase';}
     else if(t.zero){t.zero=0;special='zero';}
@@ -551,6 +556,7 @@
     if(special){emit({type:'attack',a,t,dodged:special});return;}
     let n=Math.max(1,Math.floor(a.atk*m));if(t.id==='mik'&&t.first){t.first=false;n=Math.max(1,Math.floor(n*.3));}
     let blocked=0;if(!pierce&&t.shield){blocked=Math.min(n,t.shield);t.shield-=blocked;n-=blocked;}
+    if(survives)n=Math.min(n,t.hp-1);
     const actual=Math.min(t.hp,n);t.hp=Math.max(0,t.hp-n);a.dealt=(a.dealt||0)+actual;
     emit({type:'attack',a,t,amount:n,blocked,hp:t.hp,shield:t.shield,combo:inCombo,stardustDot,effect:a.isBomb?'bomb':inCombo&&a.id==='kira'?'explosion':inCombo&&['okuyasu','diavolo'].includes(a.id)?'erasure':inCombo&&a.id==='kars'?'slash':null});log(`${a.name} > ${t.name}: ${n}`);
     if(t.hp===0&&t.revive){t.revive--;t.hp=Math.max(1,Math.floor(t.max*.35));emit({type:'revive',t,hp:t.hp});}
@@ -599,8 +605,9 @@
   function ready(a){return (a.turn||0)>=(a.guardAt||0);}
   function cooldown(a,n=3){a.guardAt=(a.turn||0)+n;}
   function drain(t,n=1){if(t?.hp>0&&!turnContext?.cancelled&&!turnContext?.blocked.has(t.uid))t.charge=Math.max(0,(t.charge||0)-n);}
-  function cleanse(t){if(!t)return;t.skip=0;t.silence=0;t.bomb=null;t.bound=0;t.greenThread=null;t.burning=null;}
+  function cleanse(t){if(!t)return;t.skip=0;t.silence=0;t.bomb=null;t.bound=0;t.greenThread=null;t.burning=null;t.hamonTrap=null;}
   function opposing(a){return B?(a.side==='ally'?B.b:B.a):[];}
+  const sunSensitive=id=>['dio','heaven','vanilla_ice','kars_base'].includes(id);
   function guard(a,t){
     if(!a||!t||a.side===t.side)return false;
     if(turnContext?.actor===a&&turnContext.cancelled)return true;
@@ -613,8 +620,18 @@
     }
     return false;
   }
-  hit=function(a,t,m=1,pierce=false,{stardustDot=false}={}){
+  hit=function(a,t,m=1,pierce=false,{stardustDot=false,sunAttack=false}={}){
     if(!a||!t||t.hp<=0||guard(a,t))return;
+    const direct=!stardustDot&&!a.isBomb;
+    if(direct&&t.inVoid){
+      t.inVoid=false;
+      emit({type:'attack',a,t,dodged:'erase'});
+      return;
+    }
+    if(direct&&t.bladeGuard){t.bladeGuard=false;m*=.5;proc(t,'ПАРИРОВАНИЕ');}
+    if(direct&&t.id==='joseph_young'&&!t.readTargets.has(a.uid)){
+      t.readTargets.add(a.uid);m*=.5;proc(t,'УГАДАЛ!');
+    }
     if(a.id==='yukako'&&t.bound)m*=1.35;
     if(t.id==='joseph'&&ready(t)){cooldown(t);m*=.4;proc(t,'ПРЕДУГАДАЛ УДАР');}
     if(t.id==='polnareff'&&!t.unarmored&&!stardustDot)m*=.85;
@@ -628,7 +645,14 @@
     if(t.id==='kira'&&!t.rewindUsed&&expected>=t.hp){t.rewindUsed=true;const old=t.hp;t.hp=Math.min(t.max,Math.max(t.hp,Math.ceil(t.max*.3),t.rewindHP||0));cleanse(t);if(t.hp>old)emit({type:'heal',t,amount:t.hp-old,hp:t.hp,shield:t.shield});if(a.hp>0)a.bomb={atk:t.atk,name:t.name,side:t.side,uid:t.uid,isBomb:true,canon:true};proc(t,'BITES THE DUST');return;}
     const before=t.hp;
     if(a.id==='okuyasu'&&!pierce&&t.shield)t.shield=Math.floor(t.shield*.75);
-    legacyHit(a,t,m,pierce,{stardustDot});
+    // The Hand can reduce a shield before impact. Only actual lethal damage consumes the save.
+    const lethal=Math.max(1,Math.floor(a.atk*m))-(pierce?0:t.shield||0)>=t.hp;
+    const survives=direct&&t.id==='vanilla_ice'&&!t.vampireSaved&&lethal&&!sunAttack;
+    if(survives){t.vampireSaved=true;proc(t,'КРОВЬ DIO');}
+    legacyHit(a,t,m,pierce,{stardustDot,survives});
+    if(direct&&t.id==='stroheim'&&!t.steelUsed&&t.hp>0&&before>t.hp&&t.hp*2<=t.max){
+      t.steelUsed=true;proc(t,'СТАЛЬНОЙ КОРПУС');shield(t,t.max*.2);
+    }
     if(a.id==='dio'&&a.hp>0&&before>t.hp)heal(a,Math.max(1,Math.floor((before-t.hp)*.2)));
   };
   status=function(t,k){if(!t||t.hp<=0)return;if(turnContext&&guard(turnContext.actor,t))return;if(t.immune){t.immune--;return;}if(k==='skip'&&t.controlUntil>=(B?.round||1))return;t[k]=1;if(k==='skip')t.controlUntil=(B?.round||1)+1;emit({type:'status',t,status:k,source:turnContext?.actor.id});};
@@ -653,7 +677,14 @@
     else target.burning={source,left:2};
     emit({type:'status',t:target,status:key});
   }
+  function returnClacker(t){
+    const owner=t.hamonTrap;
+    t.hamonTrap=null;
+    hit(owner,t,.65,false,{stardustDot:true});
+  }
   function resolveStardust(target){
+    if(target.hamonTrap) returnClacker(target);
+    if(target.hp<=0)return;
     if(target.greenThread){
       const source=target.greenThread;target.greenThread=null;
       const before=target.hp+(target.shield||0);
@@ -669,6 +700,15 @@
   function strikeMany(a,y,n,m,t,p=false){for(let i=0;i<n&&!turnContext?.cancelled;i++){const u=t?.hp>0?t:targetFor(a,y);if(!u)break;hit(a,u,m,p);}}
   function mark(a,t){if(!t||t.hp<=0||guard(a,t))return;t.bomb={atk:a.atk,name:a.name,side:a.side,uid:a.uid,isBomb:true,canon:true};emit({type:'status',t,status:'bomb'});}
   skill=function(a,x,y){if(!CANON[a.id])return legacySkill(a,x,y);const t=targetFor(a,y);if(!t||turnContext?.cancelled)return;const h=weak(x),other=weak(x.filter(u=>u!==a));emit({type:'skill',a,t,ally:other});log(a.name+' / '+a.skill);const strike=(m,p=false)=>hit(a,t,m,p);inCombo=true;try{switch(a.id){
+    case'vanilla_ice':strike(1.1,true);if(!turnContext.cancelled)a.inVoid=true;break;
+    case'stroheim':strikeMany(a,y,2,.45,t);strikeMany(a,y,1,.45,t,true);break;
+    case'kars_base':strike(1.25);if(!turnContext.cancelled)a.bladeGuard=true;break;
+    case'joseph_young':{
+      const exposed=!t.inVoid;
+      hit(a,t,.75,false,{sunAttack:true});
+      if(exposed&&t.hp>0&&!guard(a,t)){t.hamonTrap=a;emit({type:'status',t,status:'hamonTrap'});}
+      break;
+    }
     case'kakyoin':strikeMany(a,y,3,.45,t);break;
     case'polnareff':strikeMany(a,y,3,.4,t);break;
     case'avdol':strike(1.3);markStardust(a,t,'burning');break;
@@ -696,6 +736,26 @@
     case'diavolo':if(!live(y).some(u=>u.id==='ger'))a.dodge=1;strike(1.45);break;
   }}finally{inCombo=false;}};
   ultimate=function(a,x,y){if(!CANON[a.id])return legacyUlt(a,x,y);const t=targetFor(a,y);if(!t||turnContext?.cancelled)return;const event={type:'ultimate',a,t,resisted:[]};emit(event);log('◆ УЛЬТА: '+a.name+' · '+ULT[a.id][0]);const h=weak(x);inCombo=true;try{switch(a.id){
+    case'vanilla_ice':
+      live(y).forEach(u=>{if(!guard(a,u)){if(!u.inVoid)u.shield=0;hit(a,u,.8);}});
+      break;
+    case'stroheim':
+      for(const u of live(y)){
+        const vulnerable=sunSensitive(u.id),exposed=!u.inVoid;
+        hit(a,u,vulnerable?1.15:.65,false,{sunAttack:true});
+        if(exposed&&vulnerable&&u.hp>0&&!guard(a,u))u.bound=1;
+      }
+      break;
+    case'kars_base':
+      for(let i=0;i<3&&!turnContext.cancelled;i++){
+        const enemy=t.hp>0?t:targetFor(a,y);if(!enemy)break;
+        hit(a,enemy,enemy.shield ? .55 : .75);
+      }
+      break;
+    case'joseph_young':
+      hit(a,t,sunSensitive(t.id)?2.05:1.6,false,{sunAttack:true});
+      for(const u of live(y))if(u.hamonTrap===a){returnClacker(u);drain(u);}
+      break;
     case'kakyoin':live(y).forEach(u=>markStardust(a,u,'green-thread'));break;
     case'polnareff':a.unarmored=true;strikeMany(a,y,5,.35,t);break;
     case'avdol':live(y).forEach(u=>{hit(a,u,.75);markStardust(a,u,'burning');});break;
@@ -729,6 +789,7 @@
       if(a.bomb){const bomb={...a.bomb,isBomb:true};a.bomb=null;hit(bomb,a,bomb.canon?1.45:1.2);live(x).filter(u=>u!==a).forEach(u=>hit(bomb,u,bomb.canon?.25:.3));if(a.hp<=0)return;}
       if(a.skip){a.skip=0;a.bound=0;log(a.name+' / STOP');emit({type:'status',t:a,status:'skip'});return;}
       resolveStardust(a);if(a.hp<=0)return;
+      if(a.id==='kars_base'&&a.hp<a.max)heal(a,a.max*.06);
       const sil=a.silence;a.silence=0;a.turn++;if(a.id==='kars')heal(a,a.max*.08);if(a.id==='mih')a.accel=Math.min(4,(a.accel||0)+1);
       const t=targetFor(a,y);if(!t)return;let m=a.bound?.65:1;a.bound=0;
       if(a.id==='jotaro'&&a.turn%3===0){m*=1.45;proc(a,'ТОЧНОСТЬ');}if(a.id==='koichi'&&a.turn%3===0){m*=1.3;proc(a,'ECHOES');}
@@ -867,6 +928,10 @@
   };
   pages.push(['studio',RU.studio],['codex','Архив стендов']);
   const biographies={
+    vanilla_ice:'Ванилла Айс охраняет особняк DIO. Внутри Cream он исчезает вместе со стендом и стирает всё на пути. Чтобы вновь увидеть противника, приходится выглянуть из пустоты.',
+    stroheim:'Рудольф фон Штрохайм возвращается после столкновения с Сантаной в механическом теле. Против людей из колонны его главным козырем становится ультрафиолет.',
+    kars_base:'Карс ищет Красный камень Эйши, чтобы преодолеть уязвимость к солнцу. Свет на его лезвиях рождается от движения мельчайших зубцов. Это Карс до превращения в совершенную форму жизни.',
+    joseph_young:'Молодой Джозеф Джостар полагается на Хамон и хитрость. Пока соперник следит за летящим шаром, Джозеф уже готовит следующую уловку. До появления Hermit Purple ещё полвека.',
     kakyoin:'Какёин присоединяется к Джостарам после освобождения от власти DIO. Hierophant Green расплетает тело в нити и атакует издалека изумрудными снарядами.',
     polnareff:'Польнарефф отправляется в Египет в поисках убийцы сестры. Его Silver Chariot фехтует рапирой и может сбросить броню ради скорости.',
     avdol:'Абдул — опытный владелец стенда и проводник группы Джостаров. Magician’s Red управляет пламенем и посылает огненные кресты.',
@@ -880,8 +945,9 @@
     jotaro:'Семнадцатилетний Джотаро отправляется из Японии в Египет, чтобы спасти мать. Star Platinum сочетает силу с ювелирной точностью. В Каире Джотаро скрывает от DIO, что может двигаться в остановленном времени, и ждёт момента для ответного удара.'
   };
   function showCharacterProfile(id,unit){
-    const data=DATA[id], canon=CANON[id], stand=STANDS[id][0];
     sound('page',{gain:.2});
+    const data=DATA[id], canon=CANON[id], stand=STANDS[id]?.[0]||data.power;
+    const part=data.part||(['dio','jotaro',...STARDUST_PREVIEW].includes(id)?3:4);
     const hp=unit?stat(unit,'hp'):data.hp;
     const atk=unit?stat(unit,'atk'):data.atk;
     const art=hasCombinedBody(id)?visualAsset(id,'body'):null;
@@ -890,8 +956,8 @@
       <div class="dio-profile-hero">
         <figure>${art?`<img src="${art.image.src}" alt="${data.name} и ${stand}">`:pic(mk(id))}<figcaption>${stand}</figcaption></figure>
         <div>
-          <div class="eyebrow">JoJo’s Bizarre Adventure · Часть ${['dio','jotaro',...STARDUST_PREVIEW].includes(id)?3:4}</div>
-          <h3>${['dio','jotaro',...STARDUST_PREVIEW].includes(id)?'Stardust Crusaders':'Diamond is Unbreakable'}</h3>
+          <div class="eyebrow">JoJo’s Bizarre Adventure · Часть ${part}</div>
+          <h3>${part===2?'Battle Tendency':part===3?'Stardust Crusaders':'Diamond is Unbreakable'}</h3>
           <p>${biographies[id]}</p>
           <dl class="dio-profile-stats" aria-label="${unit?'Характеристики бойца':'Базовые характеристики'}"><div><dt>ОЗ</dt><dd>${hp}</dd></div><div><dt>Атака</dt><dd>${atk}</dd></div><div><dt>Заряд ульты</dt><dd>${canon[5]}</dd></div></dl>
         </div>
@@ -915,7 +981,7 @@
       }
     }
   }
-  function codexUI(){return `<div class="stack"><div class="codex-hero" style="background-image:linear-gradient(90deg,#181526e8,#18152640),url('${GOLDEN_MEDIA.images.stand}')"><div class="eyebrow">STAND ARCHIVE / ${Object.keys(CANON).length} PROFILES</div><h1>Архив стендов</h1><p>Пассивка · способность · автоматическая ульта</p></div><div class="codex-grid">${Object.entries(CANON).map(([id,d])=>`<article class="codex-card"><div class="codex-head">${pic(mk(id),'mini')}<div><small>${STANDS[id]?.[0]||'Без стенда'}</small><h3>${DATA[id].name}</h3></div>${STANDS[id]&&id!=='holhorse'?`<div class="codex-stand">${standArt(id)}</div>`:''}</div><b class="gold">${d[0]}</b><p>${d[1]}</p><b>${d[2]}</b><p>${d[3]}</p><b class="gold">${d[4]}</b><p>${d[6]}</p>${activeFighter(id)?`<button data-media="lab:${id}">Испытать в лаборатории</button>`:`<small>Архив · вариантов: ${S?.dex[id]?.length||0} · экземпляров: ${S?.units.filter(u=>u.id===id).length||0}</small>`}</article>`).join('')}</div></div>`;}
+  function codexUI(){return `<div class="stack"><div class="codex-hero" style="background-image:linear-gradient(90deg,#181526e8,#18152640),url('${GOLDEN_MEDIA.images.stand}')"><div class="eyebrow">STAND ARCHIVE / ${Object.keys(CANON).filter(id=>!PILLARS_PREVIEW.includes(id)).length} PROFILES</div><h1>Архив стендов</h1><p>Пассивка · способность · автоматическая ульта</p></div><div class="codex-grid">${Object.entries(CANON).filter(([id])=>!PILLARS_PREVIEW.includes(id)).map(([id,d])=>`<article class="codex-card"><div class="codex-head">${pic(mk(id),'mini')}<div><small>${STANDS[id]?.[0]||'Без стенда'}</small><h3>${DATA[id].name}</h3></div>${STANDS[id]&&id!=='holhorse'?`<div class="codex-stand">${standArt(id)}</div>`:''}</div><b class="gold">${d[0]}</b><p>${d[1]}</p><b>${d[2]}</b><p>${d[3]}</p><b class="gold">${d[4]}</b><p>${d[6]}</p>${activeFighter(id)?`<button data-media="lab:${id}">Испытать в лаборатории</button>`:`<small>Архив · вариантов: ${S?.dex[id]?.length||0} · экземпляров: ${S?.units.filter(u=>u.id===id).length||0}</small>`}</article>`).join('')}</div></div>`;}
   function settingsUI(){return `<div class="panel stack media-panel"><h2>${RU.settings}</h2><label>${RU.volume} <output id="volumeOutput">${Math.round(vol()*100)}%</output><input id="mediaVolume" type="range" min="0" max="100" value="${Math.round(vol()*100)}"></label><div class="row"><label>${RU.quality} <select id="fxQuality"><option value="high" ${options().fx!=='low'?'selected':''}>${RU.high}</option><option value="low" ${options().fx==='low'?'selected':''}>${RU.low}</option></select></label><label><input id="ambienceSetting" type="checkbox" ${options().ambient?'checked':''}> ${RU.ambient}</label><button data-media="testsound">${RU.trySound}</button></div><label><input id="adaptiveAudio" type="checkbox" ${options().adaptiveAudio!==false?'checked':''}> Уменьшать повтор звуков в ускоренном бою</label><div class="music-settings"><label><input id="musicOn" type="checkbox" ${options().music!==false?'checked':''}> Музыка игры</label><label>Громкость музыки <output id="musicOutput">${Math.round((options().musicVolume??.22)*100)}%</output><input id="musicVolume" type="range" min="0" max="100" value="${Math.round((options().musicVolume??.22)*100)}"></label></div><p class="muted">Музыка сохраняет темп на любой скорости боя.</p><small>PVFX Foundry · ${images.size} изображений · ${buffers.size} звуков</small></div>`;}
   const labSelection={a:['dio'],b:['jotaro']};
   const labWeapons=['hit','skill','ult'];
@@ -983,12 +1049,12 @@
     const {a,b,ally,extra}=studioFighters();
     const dio=demoId==='dio';
     if(characterDemo)return `<div class="stack dio-demo-view">
-      <div><h1>${dio?'DIO · The World':DATA[demoId].name+' · '+STANDS[demoId][0]}</h1><p class="location-caption">Тренировка на арене Морио без наград и изменений прогресса</p></div>
+      <div><h1>${dio?'DIO · The World':DATA[demoId].name+' · '+(STANDS[demoId]?.[0]||DATA[demoId].power)}</h1><p class="location-caption">Тренировка на арене Морио без наград и изменений прогресса</p></div>
       <div class="arena studio-arena">${scene()}<div class="arena-top"><span>Морио</span><span>Тренировка</span></div>
         <div class="field"><div class="side">${fighter(a)}${demoId==='josuke'?fighter(ally):''}</div><div class="vs">VS</div><div class="side">${fighter(b)}${extra?fighter(extra):''}</div></div>
       </div>
       <div class="row controls">
-        <select id="trainingHero" aria-label="Боец полигона">${[...featured].filter(id=>activeFighter(id)||location.hash==='#stardust-training').map(id=>`<option value="${id}" ${id===demoId?'selected':''}>${DATA[id].name}</option>`).join('')}</select>
+        <select id="trainingHero" aria-label="Боец полигона">${[...featured].filter(id=>activeFighter(id)||(location.hash==='#stardust-training'&&STARDUST_PREVIEW.includes(id))).map(id=>`<option value="${id}" ${id===demoId?'selected':''}>${DATA[id].name}</option>`).join('')}</select>
         <button data-media="demo:hit">Обычный удар</button>
         <button data-media="demo:skill">${dio?'Muda Muda':CANON[demoId][2]}</button>
         <button data-media="demo:ult" class="primary">${dio?'ZA WARUDO':ULT[demoId][0]}</button>

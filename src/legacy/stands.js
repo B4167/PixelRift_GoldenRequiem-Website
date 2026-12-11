@@ -3,6 +3,7 @@
 const STANDS={josuke:['Crazy Diamond','#ed91bd','#73bdf4','heart'],okuyasu:['The Hand','#b6cadd','#6179ac','hand'],koichi:['Echoes ACT 3','#e6e8df','#78a87c','echo'],jotaro:['Star Platinum','#876bc5','#86c9cf','star'],rohan:["Heaven’s Door",'#e5dbb9','#d9a64b','hat'],kira:['Killer Queen','#e3a8c9','#815171','cat'],joseph:['Hermit Purple','#a868dc','#df98ff','vine'],yukako:['Love Deluxe','#29203e','#8f5db4','hair'],shigechi:['Harvest','#e8a94b','#a66c43','swarm'],dio:['The World','#eac450','#7a9b79','world'],giorno:['Gold Experience','#f5cd64','#b778a1','beetle'],ger:['Gold Experience Requiem','#f6db85','#c3a2de','requiem'],pucci:['Whitesnake','#eeeeec','#414657','snake'],cmoon:['C-Moon','#79b797','#dbead0','moon'],mih:['Made in Heaven','#f1e7d9','#b79c72','horse'],heaven:['The World Over Heaven','#f8eaca','#b3c9dc','world'],valentine:['D4C','#a1b9dd','#eb9cce','rabbit'],diavolo:['King Crimson','#c34357','#eee2db','crimson']};
 // Ultimate cadence is measured in personal actions, independent of playback speed.
 Object.assign(STANDS,{
+ vanilla_ice:['Cream','#ba85da','#3a2a57','void'],
  kakyoin:['Hierophant Green','#73c796','#447f85','vine'],
  polnareff:['Silver Chariot','#bad5e4','#567693','knight'],
  avdol:['Magician’s Red','#eb8554','#aa3b33','flame'],

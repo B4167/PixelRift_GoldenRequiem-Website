@@ -7457,6 +7457,366 @@ const RIFT_ASSETS = {
           ]
         ]
       }
+    },
+    "visual.vanilla_ice.body": {
+      "group": "extra",
+      "key": "vanilla_ice.body",
+      "file": "assets/characters/pixelrift-vanilla_ice.png",
+      "sha256": "a071dc3d7fa8330a4c9d9cde16fad6845df117cde0e57b208a8194b83550e04a",
+      "mime": "image/png",
+      "source": "User-generated Gemini art, LibreSprite and Pillow",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "meta": {
+        "combined": true,
+        "feetX": 0.332,
+        "facesRight": true
+      }
+    },
+    "sound.vanilla_ice.skill": {
+      "group": "audio",
+      "key": "vanilla_ice-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.101soundboards.com/sounds/56403515-vanilla-ice-3vni01-pl63-s-pl-styleon-01-kurimu",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-vanilla_ice-skill.ogg",
+      "localSha256": "5c954e097320e2a6a756a91602b95ef6d2248835eb9e732cb75da4f477dce264",
+      "localSource": "https://www.101soundboards.com/sounds/56403515-vanilla-ice-3vni01-pl63-s-pl-styleon-01-kurimu",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "vfx.jojo.void": {
+      "group": "vfx",
+      "key": "void",
+      "file": "assets/vfx/jojo-void.png",
+      "sha256": "fd2fc891ed9f31a67fecd7ca0cc6671d01ee3bc460a01ed93c48095a88c54551",
+      "mime": "image/png",
+      "source": "Pixel Rift original pixel effects",
+      "author": "Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          16,
+          16
+        ],
+        "duration": 300,
+        "frames": [
+          [
+            0,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            32,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            64,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            96,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            128,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            160,
+            0,
+            32,
+            32,
+            50
+          ]
+        ]
+      }
+    },
+    "visual.stroheim.body": {
+      "group": "extra",
+      "key": "stroheim.body",
+      "file": "assets/characters/pixelrift-stroheim.png",
+      "sha256": "7d6c1475870d6ac25625755de95db56d79717dc94fc50cae90c490a18b5afeb9",
+      "mime": "image/png",
+      "source": "User-generated Gemini art, LibreSprite and Pillow",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "meta": {
+        "combined": true,
+        "feetX": 0.557,
+        "facesRight": true
+      }
+    },
+    "sound.stroheim.skill": {
+      "group": "audio",
+      "key": "stroheim-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/jojo-stroheim-21269/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-stroheim-skill.ogg",
+      "localSha256": "43475a89d564c53d70094dbd2a87085acf357b0edcaa3cf0a1e0ebb7454b51b4",
+      "localSource": "https://www.myinstants.com/en/instant/jojo-stroheim-21269/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "vfx.jojo.uv": {
+      "group": "vfx",
+      "key": "uv",
+      "file": "assets/vfx/jojo-uv.png",
+      "sha256": "a15a23ac55bafb0e511344d454d2036ed5cdd6868147fc252c71b254a7698b79",
+      "mime": "image/png",
+      "source": "Pixel Rift original pixel effects",
+      "author": "Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          16,
+          16
+        ],
+        "duration": 300,
+        "frames": [
+          [
+            0,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            32,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            64,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            96,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            128,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            160,
+            0,
+            32,
+            32,
+            50
+          ]
+        ]
+      }
+    },
+    "visual.kars_base.body": {
+      "group": "extra",
+      "key": "kars_base.body",
+      "file": "assets/characters/pixelrift-kars_base.png",
+      "sha256": "5fed031a795925b483ed466db35d93564ceeac0044ddbf805359e96cefb059c4",
+      "mime": "image/png",
+      "source": "User-generated Gemini art, LibreSprite and Pillow",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "meta": {
+        "combined": true,
+        "feetX": 0.552,
+        "facesRight": true
+      }
+    },
+    "sound.kars_base.skill": {
+      "group": "audio",
+      "key": "kars_base-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.101soundboards.com/sounds/56404663-kars-2krs01-pl84-s-pl-skill-04-guang-noren-da",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-kars_base-skill.ogg",
+      "localSha256": "901d436a4c3fc59f4b7320e0cb45ef378eee9d9598cdadd5bd67be0e32b2c652",
+      "localSource": "https://www.101soundboards.com/sounds/56404663-kars-2krs01-pl84-s-pl-skill-04-guang-noren-da",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "vfx.jojo.blade": {
+      "group": "vfx",
+      "key": "blade",
+      "file": "assets/vfx/jojo-blade.png",
+      "sha256": "e3fc6903b2aa35740ebc3e47acac972726532e4585698918c8b9da80355fd3e2",
+      "mime": "image/png",
+      "source": "Pixel Rift original pixel effects",
+      "author": "Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          16,
+          16
+        ],
+        "duration": 300,
+        "frames": [
+          [
+            0,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            32,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            64,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            96,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            128,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            160,
+            0,
+            32,
+            32,
+            50
+          ]
+        ]
+      }
+    },
+    "visual.joseph_young.body": {
+      "group": "extra",
+      "key": "joseph_young.body",
+      "file": "assets/characters/pixelrift-joseph_young.png",
+      "sha256": "13aace6ea27e665260d3b88680610d30137b152624c5417249186067e285810a",
+      "mime": "image/png",
+      "source": "User-generated Gemini art, LibreSprite and Pillow",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "meta": {
+        "combined": true,
+        "feetX": 0.483,
+        "facesRight": true
+      }
+    },
+    "sound.joseph_young.skill": {
+      "group": "audio",
+      "key": "joseph_young-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.101soundboards.com/sounds/56403237-joseph-joestar-2jsp01-pl99-s-pl-skill-07-kuratsukaborai",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-joseph_young-skill.ogg",
+      "localSha256": "7ab01827e36b5da2088914e0530b0dbe8b005f912bbc44e8ce443cac80c80e3d",
+      "localSource": "https://www.101soundboards.com/sounds/56403237-joseph-joestar-2jsp01-pl99-s-pl-skill-07-kuratsukaborai",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "vfx.jojo.hamon": {
+      "group": "vfx",
+      "key": "hamon",
+      "file": "assets/vfx/jojo-hamon.png",
+      "sha256": "37df5369f72a8f1aa279973ef8455f29b0331697f19d52996a515f0bb030f5c8",
+      "mime": "image/png",
+      "source": "Pixel Rift original pixel effects",
+      "author": "Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          16,
+          16
+        ],
+        "duration": 300,
+        "frames": [
+          [
+            0,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            32,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            64,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            96,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            128,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            160,
+            0,
+            32,
+            32,
+            50
+          ]
+        ]
+      }
     }
   }
 };

@@ -32,3 +32,14 @@ WORLDS[0].groups.push(
  ['Каир — засада',['kakyoin','holhorse'],1],
  ['У ворот особняка',['polnareff','avdol'],1]
 );
+
+// Laboratory-only forms. Keep archived Joseph / Ultimate Kars and their saves intact.
+const PILLARS_PREVIEW=['vanilla_ice','stroheim','kars_base','joseph_young'];
+for(const [id,name,atk,hp,type,color,power,part] of [
+ ['vanilla_ice','Ванилла Айс',8,32,'pierce','#ba85da','Cream',3],
+ ['stroheim','Штрохайм',7,37,'rush','#95c9a1','Кибернетика',2],
+ ['kars_base','Карс',9,34,'rush','#de97bf','Световые клинки',2],
+ ['joseph_young','Джозеф · юный',8,33,'bind','#edcc65','Хамон',2]
+]){
+ DATA[id]={id,name,atk,hp,period:3,type,color,hair:'#27272f',skill:'',desc:'',w:0,main:false,power,part};
+}
