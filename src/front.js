@@ -22,6 +22,30 @@ window.RiftFront = (() => {
     audio.loop = true;
     optionalMusic.set(id, audio);
   }
+  // Optional entries music.<region>.<track number> stay silent until a battle.
+  const playlists = new Map();
+  let region;
+  for (const id of Object.keys(RiftAssets.entries).sort((a,b) => a.localeCompare(b, 'en', {numeric:true}))) {
+    const match = /^music[.]([a-z]+)[.][0-9]+$/.exec(id);
+    if (!match || !RiftAssets.url(id)) continue;
+    const key = match[1];
+    if (!playlists.has(key)) playlists.set(key, []);
+    const list = playlists.get(key);
+    const audio = createAudio(id);
+    list.push(id);
+    optionalMusic.set(id, audio);
+    audio.addEventListener('ended', () => {
+      if (requestedMusic !== audio || region !== key) return;
+      list.push(list.shift());
+      requestedMusic = null;
+      syncMusic();
+    });
+  }
+  function setRegion(key) {
+    if (region === key) return;
+    region = key;
+    syncMusic();
+  }
   const menuCues = {
     click: createAudio('ui.menu-click'),
     confirm: createAudio('ui.menu-confirm')
@@ -58,6 +82,7 @@ window.RiftFront = (() => {
     const kind = B?.config.kind;
     const isBoss = inBattle && (['raid', 'event'].includes(kind) || (run && run.n % 10 === 0));
     const trackId = (isBoss && optionalMusic.has('music.boss') && 'music.boss')
+      || (inBattle && playlists.get(region)?.[0])
       || (inBattle && optionalMusic.has('music.battle') && 'music.battle') || 'music.main';
     const gameTrack = playing ? optionalMusic.get(trackId) || RiftMedia.music : null;
     const levelForBattle = trackId === 'music.main' ? .45 : .78;
@@ -106,6 +131,8 @@ window.RiftFront = (() => {
           stopMusic(next);
           if (optionalMusic.has(trackId) && optionalMusic.get(trackId) === next && error.name !== 'NotAllowedError') {
             optionalMusic.delete(trackId);
+            const list = playlists.get(region);
+            if (list?.[0] === trackId) list.shift();
             requestedMusic = undefined;
             syncMusic();
             return;
@@ -344,7 +371,7 @@ window.RiftFront = (() => {
   $('frontResume').addEventListener('click', () => show('menu'));
   $('frontOptions').addEventListener('click', openSettings);
   $('frontAbout').addEventListener('click', () => ask('Об игре',
-    'Pixel Anime Auto Battler — одиночная коллекционная RPG с автоматическими боями. Браузерная версия основана на Pixel Rift: Golden Requiem и работает офлайн.',
+    'Pixel Rift — Golden Requiem — одиночная коллекционная RPG с автоматическими боями. Браузерная версия работает офлайн.',
     'Готово', null));
   $('frontPromptAccept').addEventListener('click', () => {
     const accept = confirmAction;
@@ -383,5 +410,5 @@ window.RiftFront = (() => {
     $('bootStatus').textContent = 'Загрузка прервана. Переоткройте index.html.';
   });
 
-  return { preferences, syncMusic, demo: demoOnly, get playing() { return playing; } };
+  return { preferences, syncMusic, setRegion, demo: demoOnly, get playing() { return playing; } };
 })();

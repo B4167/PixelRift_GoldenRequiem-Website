@@ -251,6 +251,11 @@ if (report.steps.hasStarterButton) {
   await evalJs('document.querySelector("[data-action=\\"starter:josuke\\"]").click()');
   await sleep(400);
   await shot('03-starter');
+  if (process.env.RIFT_UI_REVIEW) {
+    const { reviewInterface } = await import('./ui_review.mjs');
+    report.uiIssues = await reviewInterface({ send, evalJs, sleep, shot });
+    console.log('UI REVIEW', JSON.stringify(report.uiIssues));
+  }
   report.steps.hasStartButton = await evalJs('!!document.querySelector("[data-action=\\"start\\"]")');
   if (report.steps.hasStartButton) {
     await evalJs('speed = 4; render()');
@@ -594,6 +599,7 @@ report.steps.fullLab = duplicates && options===10 && beforeLab===await evalJs('l
 
 report.pass = {
   audioSignal: !process.env.RIFT_AUDIO_SIGNAL || report.audioSignal.ok,
+  uiReview: !report.uiIssues?.length,
   winSoundDisabled: report.winSoundDisabled === true,
   documentLoaded: report.steps.documentLoaded === true,
   bootComplete: report.steps.bootComplete === true,
