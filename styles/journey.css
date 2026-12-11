@@ -1,0 +1,28 @@
+#gameShell .journey {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:12px}
+.journey-region{min-width:0}
+.journey-region h3{margin:0 0 8px;padding:58px 12px 10px;background-size:cover;background-position:center;border-radius:8px;color:#ffebc4;font-size:17px}
+#gameShell .journey .group{position:relative;margin:0 0 8px 13px;padding:10px 8px 8px 15px;gap:4px;min-width:0;border-top-width:1px}
+.journey .group:not(:last-child)::before{content:'';position:absolute;left:-9px;top:21px;height:calc(100% + 10px);width:1px;background:#a89468}
+.journey .encounter-index{left:-15px;top:8px;right:auto;display:grid;place-items:center;min-width:22px;min-height:22px;color:#f6d395;background:#142731;border:1px solid #977749;border-radius:7px;line-height:1}
+.journey .selected .encounter-index{background:#ffcf86;color:#142731}
+.journey .route-count{position:absolute;right:7px;top:8px;color:#dfc499;font-size:11px;pointer-events:none}
+.journey .encounter-strip{padding-right:34px;flex-wrap:wrap}
+.journey .group p{margin:0;line-height:1.15}
+#gameShell .journey .group button{min-height:30px;padding:4px}
+#gameShell .journey .group:focus-within{outline:2px solid #ffd99c}
+@media(max-width:1150px){#gameShell .journey{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:660px){#gameShell .journey{grid-template-columns:1fr}}
+.res-scenery[data-air]{overflow:hidden}
+.res-scenery[data-air]::after{content:'';position:absolute;inset:-10%;pointer-events:none;animation:rift-drift 12s ease-in-out infinite alternate}
+.res-scenery[data-scene=cairo][data-air]::after{background:radial-gradient(ellipse at 23% 34%,#ffab4238,transparent 17%),radial-gradient(ellipse at 70% 20%,#2beccc29,transparent 32%);animation-duration:4s}
+.res-scenery[data-scene=ruins][data-air]::after{background:radial-gradient(#ffe69b94 1px,transparent 1.6px) 0 0/103px 87px,linear-gradient(165deg,transparent 40%,#ffa56e21 55%,transparent 62%)}
+.res-scenery[data-scene=mansion][data-air]::after{background:linear-gradient(115deg,transparent 40%,#96bdff29 47%,transparent 48%,#718ccc1c 53%,transparent 60%)}
+.res-scenery[data-air=low]::after{animation:none;opacity:.42}
+@keyframes rift-drift{from{transform:translate(-3%,4%);opacity:.28}to{transform:translate(4%,-4%);opacity:.9}}
+@media(prefers-reduced-motion:reduce){.res-scenery[data-air]::after{animation:none}}
+#gameShell .journey .group{overflow:visible;padding:7px 8px 7px 17px}
+#gameShell .journey .group button::after{border-radius:8px}
+#gameShell .journey .encounter-index{left:-12px;min-width:24px;padding:2px;white-space:nowrap;z-index:1;pointer-events:none}
+#gameShell .journey .group:not(:last-child)::before{left:-2px;pointer-events:none}
+#gameShell .journey .group button{font-size:11px;min-height:26px}
+#gameShell .journey .encounter-strip{margin-bottom:0}

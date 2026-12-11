@@ -1,0 +1,9 @@
+# Маршрут JoJo
+
+Новые панорамы в assets/arenas созданы встроенным ImageGen, разделены и сжаты Pillow. Присланные коллажи в игру не включены. Запрос генерации:
+
+> Original crisp 16-bit pixel art fighting game backgrounds atlas, square sheet of THREE separate ultra-wide horizontal strips stacked vertically edge-to-edge, each exactly one third height, no borders or labels. Each panorama has its own dark flat empty perspective stone floor occupying bottom 48 percent for fighters, unobstructed across entire width. No characters, text, interface, objects on floor. Intricate arcade pixel clusters, dramatic lighting, moody jewel tones. TOP third moonlit medieval Cairo bazaar street with hanging amber lanterns and silhouetted minarets, turquoise moon. MIDDLE third ancient Roman mountain ruins with broken columns framing distant peach sunset over layered violet ridges. BOTTOM third symmetrical interior of a gothic mansion with sweeping twin stairs descending from ornate pointed stained glass, indigo moonlight, candles, burgundy curtains, dark polished empty floor. Three equally sized distinct side-view game stages.
+
+Порядок встреч в WORLDS остаётся источником индексов наград. Карта группирует их визуально, не вводит блокировок и не выдаёт прохождение за наличие персонажа. Счётчик на узле отражает открытых противников. Рим — визуальная отсылка к Battle Tendency, бойцы полигона в выпадения не входят.
+
+Проверка с установленным вне проекта Playwright и Chrome — node tests/journey.cjs route index.local.html (NODE_PATH должен включать каталог Playwright). Временный профиль, принудительное срабатывание существующей гарантии на втором бою. 1024×768, 1366×768, 1920×1080 и 2560×1440, десять вкладок без горизонтального переполнения документа. После перезагрузки сохранены две победы, два бойца и отключённое окружение.

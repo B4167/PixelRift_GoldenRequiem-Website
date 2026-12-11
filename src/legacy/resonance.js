@@ -773,8 +773,18 @@
     if(page==='battle'){render();if(drops.length)elementFX('reveal',document.querySelector('.reward-unit'),1.8);if(report.money>0)elementFX('gem',document.querySelector('.receipt-top'),1.3);}
     if(wasRun&&run&&$('modal').open)paint($('modal'));
   };
-  function currentScene(){if(page==='studio')return characterDemo?'morioh':'training';const selected=options().arena||'auto';return selected==='auto'?(['morioh','morioh','morioh','parkAnime','parkAnime','rome','naples','coast','rome'][group]||'bridge'):selected;}
-  const oldScene=scene;scene=function(){if(world!==0&&page!=='studio')return oldScene();const k=currentScene();return `<div class="res-scenery" data-scene="${k}" style="background-image:url('${GOLDEN_MEDIA.images[k]||RIFT_PACK.environment[k]||GOLDEN_MEDIA.images.bridge}')"></div><div class="scene-vignette"></div>`;};
+  function currentScene(){
+    if(page==='studio')return document.body.dataset.labArena||(characterDemo?'morioh':'training');
+    const selected=options().arena||'auto';
+    return selected==='auto'?Journey.stages[group]||'bridge':selected;
+  }
+  const oldScene=scene;
+  scene=function(){
+    if(world!==0&&page!=='studio')return oldScene();
+    const k=currentScene(), air=options().air||'full';
+    const layer=Journey.art[k]&&!options().quiet&&air!=='off'?' data-air="'+(air==='low'?'low':'full')+'"':'';
+    return `<div class="res-scenery" data-scene="${k}"${layer} style="background-image:url('${Journey.image(k)}')"></div><div class="scene-vignette"></div>`;
+  };
   // Stable DOM nodes during a turn are essential: the effect surface is never replaced by refreshBattle.
   fighter=function(u){
     const d=ULT[u.id],s=STANDS[u.id],isFeatured=featured.has(u.id);
@@ -1053,12 +1063,25 @@
     if(page==='settings')$('view').insertAdjacentHTML('beforeend',settingsUI());
     if(page==='battle'){
       const top=$('view').querySelector('.row.spread');if(top){const h=top.querySelector('h1');if(h)h.insertAdjacentHTML('afterend',`<p class="location-caption">${RU.single}</p>`);}
-      const controls=$('view').querySelector('.controls');if(controls)controls.insertAdjacentHTML('beforeend',`<button data-media="audio" class="audio-toggle">${RU.audio}: ${options().sound?RU.on:RU.off}</button>${world===0?`<label class="scene-control">${RU.stage}<select id="sceneChoice"><option value="auto">${RU.auto}</option><option value="morioh">${RU.city}</option><option value="park">${RU.park} (pixel)</option><option value="bridge">Мост Морио</option><option value="parkAnime">Парк Морио</option><option value="naples">Неаполь</option><option value="rome">Рим · закат</option><option value="coast">Побережье</option><option value="oceanLoop">Океан · GIF</option></select></label>`:''}`);
+      const controls=$('view').querySelector('.controls');if(controls)controls.insertAdjacentHTML('beforeend',`<button data-media="audio" class="audio-toggle">${RU.audio}: ${options().sound?RU.on:RU.off}</button>${world===0?`<label class="scene-control">${RU.stage}<select id="sceneChoice"><option value="auto">${RU.auto}</option><option value="morioh">${RU.city}</option>${Object.entries(Journey.art).map(([key,title])=>`<option value="${key}">${title}</option>`).join('')}<option value="park">${RU.park} (pixel)</option><option value="bridge">Мост Морио</option><option value="parkAnime">Парк Морио</option><option value="naples">Неаполь</option><option value="rome">Рим · закат</option><option value="coast">Побережье</option><option value="oceanLoop">Океан · GIF</option></select></label>`:''}`);
       if($('sceneChoice'))$('sceneChoice').value=options().arena||'auto';
       const ar=$('view').querySelector('.arena');if(ar){ar.insertAdjacentHTML('afterbegin',`<div class="team-captions"><span>${RU.yourTeam}</span><span>${RU.enemy}</span></div>`);}
       paintTimeStop(ar);
       if(report){const r=$('view').querySelector('.result');if(r)r.outerHTML=resultUI();else controls?.insertAdjacentHTML('afterend',resultUI());}
       document.querySelectorAll('.group').forEach((el,i)=>{const bar=document.createElement('div');bar.className='encounter-strip';for(const id of WORLDS[world].groups[i][1])bar.insertAdjacentHTML('beforeend',pic(mk(id)));el.prepend(bar);const label=el.querySelector('b');if(label)label.insertAdjacentHTML('beforebegin',`<small class="encounter-index">${String(i+1).padStart(2,'0')}</small>`);});
+    }
+    if(page==='battle')Journey.decorate(view);
+    if(page==='battle'||page==='studio'){
+      const key=currentScene();
+      window.RiftFront?.setRegion?.(key==='ruins'?'tendency':['cairo','mansion'].includes(key)?'stardust':'morioh');
+    }
+    if(page==='settings'){
+      const row=document.createElement('label');
+      row.className='row spread';
+      row.innerHTML='Эффекты окружения <select id="airMotion"><option value="full">Полные</option><option value="low">Статичные</option><option value="off">Выкл.</option></select>';
+      $('fxQuality').closest('label').after(row);
+      $('airMotion').value=options().air||'full';
+      $('airMotion').onchange=e=>{S.settings.air=e.target.value;save();};
     }
     addProfileLinks(view);
     paint();attachControls();getSurface();ambient();syncMusic();
