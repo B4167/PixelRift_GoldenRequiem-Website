@@ -13,7 +13,13 @@ fs.mkdirSync(out,{recursive:true});
  const sleep=ms=>p.waitForTimeout(ms);
  const click=s=>p.locator(s).first().click();
  const shot=async n=>{await sleep(330);await p.screenshot({path:out+'/'+n+'.png'})};
- const act=k=>click('[data-action="'+k+'"]');
+ const act=async k=>{
+   if(k.startsWith('group:')){
+    const tab=await p.evaluate(i=>Journey.chapters.findIndex(c=>c[3].includes(JOJO_STAGES[i].id)),+k.slice(6));
+    await p.locator('.chapter').nth(tab).click();
+   }
+   await click('[data-action="'+k+'"]');
+ };
  await p.goto(pathToFileURL(process.argv[3]||'index.local.html').href);
  await click('#bootStart');await act('starter:josuke');
  await shot('start');

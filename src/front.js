@@ -75,9 +75,13 @@ window.RiftFront = (() => {
     return audio;
   }
 
+  function mixLevel(key){
+    const value=preferences()[key];
+    return Number.isFinite(value)?Math.min(1,Math.max(0,value)):1;
+  }
   function syncMusic() {
     const { sound, music, musicVolume } = preferences();
-    const level = Math.min(1, Math.max(0, Number(musicVolume) || 0));
+    const level = Math.min(1, Math.max(0, Number(musicVolume) || 0)) * mixLevel('master');
     const inBattle = playing && page === 'battle' && !!B;
     const kind = B?.config.kind;
     const isBoss = inBattle && (['raid', 'event'].includes(kind) || (run && run.n % 10 === 0));
@@ -174,7 +178,7 @@ window.RiftFront = (() => {
     if (!event.isTrusted || !button || !preferences().sound) return;
     const kind = button.matches('#bootStart, #frontPromptAccept:not(.front-info-action), #frontResume') ? 'confirm' : 'click';
     const cue = menuCues[kind];
-    const volume = Number(preferences().volume);
+    const volume = Number(preferences().volume) * mixLevel('master') * mixLevel('uiLevel');
     if (!(volume > 0)) return;
     stopMenuCue();
     activeCue = cue;
@@ -245,7 +249,8 @@ window.RiftFront = (() => {
   }
 
   function returnToMenu() {
-    if (busy() || RiftMedia.queueRunning) {
+    if (B?.lab && !demoOnly) { RiftMedia.leaveLab(); return; }
+    if (!B?.lab && (busy() || RiftMedia.queueRunning)) {
       toast('Остановите автофарм и дождитесь завершения текущего боя.');
       return;
     }

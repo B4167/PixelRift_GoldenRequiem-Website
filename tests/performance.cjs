@@ -25,12 +25,13 @@ fs.mkdirSync(out,{recursive:true});
  }
  await p.evaluate(()=>{for(const id of ['dio','jotaro','kakyoin'])S.team.push(add(id,7).uid);speed=4;render()});
  await sleep(600);
+ const count=Number(process.env.RIFT_ROUNDS||32);
  const before=await stats();
  await p.evaluate(()=>{window.framesMs=[];let last=performance.now();requestAnimationFrame(function f(t){framesMs.push(t-last);last=t;requestAnimationFrame(f)})});
  await act('auto');
  await p.waitForFunction(()=>S.wins>=6||S.loss>0,null,{timeout:60000});
  const middle=await stats();
- await p.waitForFunction(()=>S.wins>=32||S.loss>0,null,{timeout:200000});
+ await p.waitForFunction(n=>S.wins>=n||S.loss>0,count,{timeout:count*6500});
  if(await p.evaluate(()=>auto))await act('stop');
  await p.waitForFunction(()=>!B&&!auto&&!next);
  const rate=await p.evaluate(()=>({fps:+(framesMs.length*1000/framesMs.reduce((a,b)=>a+b,0)).toFixed(1),p95:Math.round(framesMs.sort((a,b)=>a-b)[Math.floor(framesMs.length*.95)]),...RiftMedia.stats}));
@@ -41,6 +42,6 @@ fs.mkdirSync(out,{recursive:true});
  const result={before,middle,end,rate,errors};
  fs.writeFileSync(out+'/performance.json',JSON.stringify(result,null,2));
  console.log(result);
- if(end.wins<32||end.vfx||errors.length)process.exitCode=1;
+ if(end.wins<count||end.vfx||errors.length)process.exitCode=1;
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

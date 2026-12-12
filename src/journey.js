@@ -41,7 +41,7 @@ const Journey=(()=>{
       buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
       detail.style.setProperty('--pos',buttons[i].style.getPropertyValue('--pos'));
       detail.style.setProperty('--atlas',buttons[i].style.getPropertyValue('--atlas'));
-      detail.innerHTML='<header class="atlas-banner'+(part?'':' bonus')+'"><div><h3>'+name+'</h3>'+path+'</div></header>';
+      detail.innerHTML='<div class="atlas-banner'+(part?'':' bonus')+'"><div><h3>'+name+'</h3>'+path+'</div></div>';
       if(!ids.length)detail.insertAdjacentHTML('beforeend','<p>Глава в планах. '+(part===2?'Джозеф, Штрохайм и Карс доступны в тренировке.':'Боевые этапы ещё не открыты для игры.')+'</p>');
       for(const id of ids){
         const s=byId.get(id),card=cards[JOJO_STAGES.indexOf(s)];

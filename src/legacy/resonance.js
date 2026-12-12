@@ -71,7 +71,11 @@
   let fxObjects=[],localFX=[],surface=null,surfaceArena=null,frameLast=0,ambAt=0;
   function rnd(){visualSeed=(Math.imul(1664525,visualSeed)+1013904223)|0;return (visualSeed>>>0)/4294967296;}
   function options(){return window.RiftFront?.demo?window.RiftFront.preferences():S?.settings||window.RiftFront?.preferences()||{sound:true,quiet:matchMedia('(prefers-reduced-motion: reduce)').matches};}
-  function vol(){return clamp(Number(options().volume??.55),0,1);}
+  function level(key,fallback=1){
+    const value=options()[key];
+    return Number.isFinite(value)?clamp(value,0,1):fallback;
+  }
+  function vol(){return level('volume',.55)*level('master');}
   function lite(){return options().quiet||options().fx==='low';}
   function wait(fn,ms){const id=setTimeout(()=>{jobs.delete(id);fn();},ms);jobs.add(id);return id;}
   function clearJobs(){endTimeStop(false);stopDioVoice();stopStandVoice();for(const id of jobs)clearTimeout(id);jobs.clear();queueRunning=false;epoch++;}
@@ -89,7 +93,8 @@
   function applyPreferences(){
     if(!options().sound)hush();
     if(master)master.gain.setTargetAtTime(vol(),ctxAudio.currentTime,.02);
-    for(const voice of voices)if(voice.player)voice.player.volume=voice.gain*vol();
+    for(const voice of voices)if(voice.player)voice.player.volume=voice.gain*vol()*level(voice.channel);
+    for(const {mix} of voices)if(mix)mix.g.gain.value=mix.gain*level(mix.channel);
     syncMusic();
     ambient();
   }
@@ -105,7 +110,7 @@
   }
   async function unlock(){
     const c=audioInit();if(!c)return false;
-    try{await c.resume();unlocked=c.state==='running';master.gain.setTargetAtTime(vol(),c.currentTime,.02);for(const v of voices)if(v.player)v.player.volume=v.gain*vol();return unlocked;}catch{return false;}
+    try{await c.resume();unlocked=c.state==='running';master.gain.setTargetAtTime(vol(),c.currentTime,.02);for(const v of voices)if(v.player)v.player.volume=v.gain*vol()*level(v.channel);return unlocked;}catch{return false;}
   }
   function hush(){for(const v of voices){try{v.stop();}catch{}}voices.clear();ambientVoice=null;}
   function sound(key,{gain=.6,rate=1,pan=0,loop=false,bypass=false,battleCue=false}={}){
@@ -113,6 +118,8 @@
     if(!buffers.has(key))return null;
     const now=performance.now();
     const group=Object.keys(combatGroups).find(name=>combatGroups[name].has(key));
+    const channel=group==='voice'?'voiceLevel':['bird','wind'].includes(key)?'ambientLevel':
+      ['click','select','page','notice','quest','rare','fusion'].includes(key)?'uiLevel':'battleLevel';
     if(group==='voice')rate=1;
     const mix=group&&!loop&&options().adaptiveAudio!==false&&(battleCue||B||queueRunning||page==='studio')?combatMix[speed]:null;
     if(mix){
@@ -132,14 +139,14 @@
       const player=buffer.cloneNode();player.loop=loop;player.playbackRate=clamp(rate,.5,2);
       // file:// media becomes silent through MediaElementAudioSource (opaque origin).
       // Keep file playback native; embedded AudioBuffers below retain the Web Audio chain.
-      const voice={gain:clamp(gain,0,1),player,stop(){player.pause();player.removeAttribute('src');player.load();voices.delete(voice);}};
-      player.volume=voice.gain*vol();
+      const voice={gain:clamp(gain,0,1),channel,player,stop(){player.pause();player.removeAttribute('src');player.load();voices.delete(voice);}};
+      player.volume=voice.gain*vol()*level(voice.channel);
       voices.add(voice);stats.maxVoices=Math.max(stats.maxVoices,voices.size);
       player.onended=()=>voices.delete(voice);
       player.play().then(()=>{stats.played++;}).catch(()=>voices.delete(voice));return voice;
     }
     const node=ctxAudio.createBufferSource(),g=ctxAudio.createGain();node.buffer=buffer;node.loop=loop;node.playbackRate.value=clamp(rate,.5,2);
-    g.gain.value=clamp(gain,0,1);node.connect(g);
+    node.mix={gain:clamp(gain,0,1),channel,g};g.gain.value=node.mix.gain*level(channel);node.connect(g);
     if(ctxAudio.createStereoPanner){const p=ctxAudio.createStereoPanner();p.pan.value=clamp(pan,-.8,.8);g.connect(p);p.connect(master);}else g.connect(master);
     master.gain.setTargetAtTime(vol(),ctxAudio.currentTime,.02);voices.add(node);stats.maxVoices=Math.max(stats.maxVoices,voices.size);
     node.onended=()=>{voices.delete(node);try{node.disconnect();g.disconnect();}catch{}};
@@ -269,12 +276,14 @@
     const fraction=e.to?e.age/e.ttl:0;
     const x=e.to?e.x+(e.to.x-e.x)*fraction:e.x;
     const y=e.to?e.y+(e.to.y-e.y)*fraction-Math.sin(Math.PI*fraction)*e.bend:e.y;
-    const p=def.pivot;c.save();c.translate(Math.round(x),Math.round(y));c.scale(e.flip?-e.scale:e.scale,e.scale);c.imageSmoothingEnabled=false;c.globalAlpha=lite()?.7:1;
+    const p=def.pivot;c.save();c.translate(Math.round(x),Math.round(y));c.scale(e.flip?-e.scale:e.scale,e.scale);c.imageSmoothingEnabled=false;c.globalAlpha=(lite()?.7:1)*level('particles');
     if(e.tint)c.filter=e.tint;
     c.drawImage(img,f[0],f[1],f[2],f[3],-p[0],-p[1],f[2],f[3]);c.restore();
   }
   let needsClear=false;
   function frame(t){
+    const fps=options().fps;
+    if((fps===30||fps===60)&&t-frameLast<1000/fps-1){requestAnimationFrame(frame);return;}
     const dt=Math.min(80,Math.max(0,t-frameLast||16));frameLast=t;
     if(!document.hidden&&window.RiftFront?.playing!==false){
       // An idle arena needs no layout reads and no full-canvas clears.
@@ -302,6 +311,7 @@
     localFX.push({key,canvas:c,x:c.width*.5,y:c.height*.65,scale,age:0,ttl:RIFT_PACK.vfx[key].duration});
   }
   function floating(u,text,kind='damage'){
+    if(options().numbers===false)return;
     const el=u&&document.querySelector(`[data-fighter="${u.uid}"]`);if(!el)return;
     const fast=speed>=3;
     const numbers=el.querySelectorAll('.combat-number');
@@ -455,8 +465,8 @@
       sound(e.blocked&&!e.amount?'block':['explosion','bomb'].includes(e.effect)?'explode':huge?'heavy':moriohHits[e.a?.id]||stardustCues[e.a?.id]?.sound||['punch1','punch2','punch3'][Math.floor(rnd()*3)],
         {gain:e.combo&&(dioHit||jotaroHit||stardustCues[e.a?.id])?.26:e.effect==='explosion'?.5:.48,pan:target.side==='enemy'?.18:-.18,rate:(jotaroHit?1.08:.95)+rnd()*.1});
     }
-    const el=document.querySelector(`[data-fighter="${target.uid}"]`);el?.classList.add('hit');setTimeout(()=>el?.classList.remove('hit'),160);
-    if(e.amount&&!activeTimeStop&&featured.has(target.id)&&!lite()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const el=document.querySelector(`[data-fighter="${target.uid}"]`);if(options().flashes!==false)el?.classList.add('hit');setTimeout(()=>el?.classList.remove('hit'),160);
+    if(options().shake!==false&&e.amount&&!activeTimeStop&&featured.has(target.id)&&!lite()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       const actor=el?.querySelector('.actor-wrap');
       const push=target.side==='enemy'?1:-1;
       actor?.animate([{translate:'none'},{translate:`${push*(huge?7:4)}px 1px`,offset:.3},{translate:'none'}],{duration:huge?190:145,easing:'ease-out'});
@@ -655,12 +665,10 @@
     if(t.id==='valentine'&&ready(t)&&a.id!=='ger'){
       cooldown(t);const other=live(opposing(t)).find(u=>u!==a);proc(t,'LOVE TRAIN');if(other)legacyHit(t,other,Math.max(.05,a.atk*m/t.atk),pierce);return;
     }
-    const expected=Math.max(1,Math.floor(a.atk*m))-(pierce?0:t.shield||0);
-    if(t.id==='kira'&&!t.rewindUsed&&expected>=t.hp){t.rewindUsed=true;const old=t.hp;t.hp=Math.min(t.max,Math.max(t.hp,Math.ceil(t.max*.3),t.rewindHP||0));cleanse(t);if(t.hp>old)emit({type:'heal',t,amount:t.hp-old,hp:t.hp,shield:t.shield});if(a.hp>0)a.bomb={atk:t.atk,name:t.name,side:t.side,uid:t.uid,isBomb:true,canon:true};proc(t,'BITES THE DUST');return;}
     const before=t.hp;
     if(a.id==='okuyasu'&&!pierce&&t.shield)t.shield=Math.floor(t.shield*.75);
-    // The Hand can reduce a shield before impact. Only actual lethal damage consumes the save.
     const lethal=Math.max(1,Math.floor(a.atk*m))-(pierce?0:t.shield||0)>=t.hp;
+    if(t.id==='kira'&&!t.rewindUsed&&lethal){t.rewindUsed=true;const old=t.hp;t.hp=Math.min(t.max,Math.max(t.hp,Math.ceil(t.max*.3),t.rewindHP||0));cleanse(t);if(t.hp>old)emit({type:'heal',t,amount:t.hp-old,hp:t.hp,shield:t.shield});if(a.hp>0)a.bomb={atk:t.atk,name:t.name,side:t.side,uid:t.uid,isBomb:true,canon:true};proc(t,'BITES THE DUST');return;}
     const survives=direct&&t.id==='vanilla_ice'&&!t.vampireSaved&&lethal&&!sunAttack;
     if(survives){t.vampireSaved=true;proc(t,'КРОВЬ DIO');}
     legacyHit(a,t,m,pierce,{stardustDot,survives});
@@ -684,7 +692,12 @@
       status(t,'skip');
     }
   }
-  function targetFor(a,y){const l=live(y);if(a.id==='holhorse')return l.sort((a,b)=>a.hp-b.hp)[0];if(a.id==='kira')return l.sort((a,b)=>b.atk-a.atk)[0];if(['okuyasu','shigechi','diavolo'].includes(a.id))return weak(l);if(['rohan','pucci'].includes(a.id))return l.sort((a,b)=>(b.charge||0)-(a.charge||0))[0];return B?.random?l[Math.floor(B.random()*l.length)]:pick(l);}
+  function targetFor(a,y){const l=live(y);
+    if(B?.lab&&B.aiming){
+      const forced=l.find(u=>u.uid===B[a.side==='ally'?'targetb':'targeta']);
+      if(forced)return forced;
+    }
+    if(a.id==='holhorse')return l.sort((a,b)=>a.hp-b.hp)[0];if(a.id==='kira')return l.sort((a,b)=>b.atk-a.atk)[0];if(['okuyasu','shigechi','diavolo'].includes(a.id))return weak(l);if(['rohan','pucci'].includes(a.id))return l.sort((a,b)=>(b.charge||0)-(a.charge||0))[0];return B?.random?l[Math.floor(B.random()*l.length)]:pick(l);}
   function markStardust(source,target,key){
     if(!target||target.hp<=0||guard(source,target))return;
     if(key==='green-thread')target.greenThread=source;
@@ -845,7 +858,7 @@
     const x=a.side==='ally'?b.a:b.b,y=a.side==='ally'?b.b:b.a;b.side=a.side==='ally'?0:1;
     document.querySelectorAll('.fighter.turn').forEach(e=>e.classList.remove('turn'));document.querySelector(`[data-fighter="${a.uid}"]`)?.classList.add('turn');
     queue=[];try{act(a,x,y);}finally{const events=queue;queue=null;runQueue(events,b,()=>{
-      if(B!==b)return;const over=!live(b.a).length||!live(b.b).length||b.round>150;
+      if(B!==b)return;if(b.lab&&b.step){stopLab('Ход завершён');return;}const over=!live(b.a).length||!live(b.b).length||b.round>150;
       timer=setTimeout(()=>{if(B!==b)return;if(over)finish(live(b.b).length===0&&live(b.a).length>0);else tick();},Math.max(60,(over?480:170)/speed));
     });}
   };
@@ -857,6 +870,15 @@
   const originalFinish=finish;finish=function(win){
     if(!B||B.done)return;
     if(B.lab){stopLab();return;}
+    if(B.round>150&&live(B.a).length&&live(B.b).length){
+      // A capped contest never reaches the win/loss or drop handlers.
+      const {name,kind}=B.config;
+      B.done=true;clearTimeout(timer);clearTimeout(next);clearJobs();
+      B=run=next=null;auto=false;fxObjects=[];
+      last='Ничья · 150 раундов. Наград нет, автофарм остановлен.';
+      report={draw:true,name,kind,turns:150,money:0,drops:[]};
+      log(last);syncMusic();render();return;
+    }
     const battle=B,money=S.money,before=new Set(S.units.map(u=>u.uid)),known=new Set(Object.keys(S.dex)),turns=B.round,wasRun=!!run;
     clearJobs();fxObjects=[];originalFinish(win);
     const drops=S.units.filter(u=>!before.has(u.uid));report={win,turns,money:S.money-money,drops:drops.map(u=>{const fresh=!known.has(u.id);known.add(u.id);return {...u,fresh};}),name:battle.config.name,kind:battle.config.kind};
@@ -995,8 +1017,6 @@
       }
     }
   }
-  function codexUI(){return `<div class="stack"><div class="codex-hero" style="background-image:linear-gradient(90deg,#181526e8,#18152640),url('${GOLDEN_MEDIA.images.stand}')"><div class="eyebrow">STAND ARCHIVE / ${Object.keys(CANON).filter(id=>!PILLARS_PREVIEW.includes(id)).length} PROFILES</div><h1>Архив стендов</h1><p>Пассивка · способность · автоматическая ульта</p></div><div class="codex-grid">${Object.entries(CANON).filter(([id])=>!PILLARS_PREVIEW.includes(id)).map(([id,d])=>`<article class="codex-card"><div class="codex-head">${pic(mk(id),'mini')}<div><small>${STANDS[id]?.[0]||'Без стенда'}</small><h3>${DATA[id].name}</h3></div>${STANDS[id]&&id!=='holhorse'?`<div class="codex-stand">${standArt(id)}</div>`:''}</div><b class="gold">${d[0]}</b><p>${d[1]}</p><b>${d[2]}</b><p>${d[3]}</p><b class="gold">${d[4]}</b><p>${d[6]}</p>${activeFighter(id)?`<button data-media="lab:${id}">Испытать в лаборатории</button>`:`<small>Архив · вариантов: ${S?.dex[id]?.length||0} · экземпляров: ${S?.units.filter(u=>u.id===id).length||0}</small>`}</article>`).join('')}</div></div>`;}
-  function settingsUI(){return `<div class="panel stack media-panel"><h2>${RU.settings}</h2><label>${RU.volume} <output id="volumeOutput">${Math.round(vol()*100)}%</output><input id="mediaVolume" type="range" min="0" max="100" value="${Math.round(vol()*100)}"></label><div class="row"><label>${RU.quality} <select id="fxQuality"><option value="high" ${options().fx!=='low'?'selected':''}>${RU.high}</option><option value="low" ${options().fx==='low'?'selected':''}>${RU.low}</option></select></label><label><input id="ambienceSetting" type="checkbox" ${options().ambient?'checked':''}> ${RU.ambient}</label><button data-media="testsound">${RU.trySound}</button></div><label><input id="adaptiveAudio" type="checkbox" ${options().adaptiveAudio!==false?'checked':''}> Уменьшать повтор звуков в ускоренном бою</label><div class="music-settings"><label><input id="musicOn" type="checkbox" ${options().music!==false?'checked':''}> Музыка игры</label><label>Громкость музыки <output id="musicOutput">${Math.round((options().musicVolume??.22)*100)}%</output><input id="musicVolume" type="range" min="0" max="100" value="${Math.round((options().musicVolume??.22)*100)}"></label></div><p class="muted">Музыка сохраняет темп на любой скорости боя.</p><small>PVFX Foundry · ${images.size} изображений · ${buffers.size} звуков</small></div>`;}
   const labSelection={a:['dio'],b:['jotaro']};
   const labWeapons=['hit','skill','ult'];
   const labArenas={morioh:'Морио',cairo:'Ночной Каир',ruins:'Древние руины',mansion:'Особняк DIO'};
@@ -1004,7 +1024,34 @@
   const labHistory=[];
   const labStart={};
   let labAuto=false,labMessage='',labArena='morioh',labSeed=42;
-  const fullLab=()=>characterDemo&&location.hash==='#jojo-lab';
+  let labReturn=null;
+  const fullLab=()=>characterDemo&&(!!labReturn||location.hash==='#jojo-lab');
+  function enterLab(id){
+    if(busy()||!S||characterDemo){toast('Сначала завершите бой и остановите автофарм.');return;}
+    labReturn={page,speed,scroll:window.scrollY,hero:demoId};
+    $('frontReturn').textContent='Вернуться в игру';
+    if(featured.has(id)){labSelection.a=[id];clearStarts();}
+    openCharacterDemo(id||labSelection.a[0]);
+    window.scrollTo(0,0);
+  }
+  function leaveLab(){
+    if(!labReturn)return;
+    const previous=labReturn;labReturn=null;
+    closeCharacterDemo();$('frontReturn').textContent='Главное меню';page=previous.page;speed=previous.speed;demoId=previous.hero;
+    render();window.scrollTo(0,previous.scroll);
+  }
+  function clearStarts(){for(const key of Object.keys(labStart))delete labStart[key];}
+  const presets={
+    duel:[['dio'],['jotaro']],
+    team:[PILLARS_PREVIEW,['josuke','okuyasu','koichi','kira']],
+    six:[['jotaro','kakyoin','polnareff','avdol','joseph_young','stroheim'],['dio','vanilla_ice','holhorse','kira','kars_base','okuyasu']]
+  };
+  function preset(name){
+    if(!Object.hasOwn(presets,name))return;
+    const [left,right]=presets[name];
+    labSelection.a=[...left];labSelection.b=[...right];clearStarts();resetLab();
+  }
+
   // This generator belongs to one battle. UI effects and random unit IDs cannot advance it.
   function seededRandom(seed){
     // Mulberry32: adjacent seeds should not all select the same first target.
@@ -1023,6 +1070,7 @@
   function recordLab(e){
     const who=e.a?labUnit(e.a):'',target=e.t?labUnit(e.t):'';
     const side=u=>u.side==='ally'?0:1;
+    if(e.type==='status'&&e.t[e.status]&&['skip','silence','bound'].includes(e.status))B.control[1-side(e.t)]++;
     let line;
     switch(e.type){
       case 'attack':
@@ -1049,8 +1097,13 @@
   function resetLab(){
     clearTimeout(timer);clearJobs();fxObjects=[];
     labAuto=false;labMessage='';
-    const create=(ids,side)=>ids.map(id=>combat(mk(id),side));
-    B={lab:true,a:create(labSelection.a,'ally'),b:create(labSelection.b,'enemy'),round:1,
+    const create=(ids,side)=>ids.map((id,i)=>{
+      const setup=labStart[(side==='ally'?'a':'b')+i];
+      const unit=combat(mk(id,setup?.variant||0),side);
+      if(setup?.attack)unit.atk=setup.attack;
+      return unit;
+    });
+    B={lab:true,config:{kind:"training"},control:[0,0],a:create(labSelection.a,'ally'),b:create(labSelection.b,'enemy'),round:1,
       random:seededRandom(labSeed),journal:[],damage:[0,0],healing:[0,0],observe:recordLab};
     const setup=[];
     for(const key of ['a','b']){
@@ -1070,7 +1123,7 @@
           }else if(state==='skip'){u.skip=1;u.controlUntil=2;}
           else u[state]=1;
         }
-        setup.push([labUnit(u),hp+'%',u.charge+' ULT',...states.map(s=>labStates[s])].join(' · '));
+        setup.push([labUnit(u),VARIANTS[u.v],u.atk+' ATK',hp+'%',u.charge+' ULT',...states.map(s=>labStates[s])].join(' · '));
       });
     }
     B.setup=setup.join(' / ');
@@ -1079,11 +1132,12 @@
   function stopLab(message='Бой остановлен'){
     clearTimeout(timer);clearJobs();labAuto=false;labMessage=message;
     if(B?.lab){
+      B.step=false;
       if(!B.done&&(B.round>150||!live(B.a).length||!live(B.b).length)){
         B.done=true;
         labMessage=!live(B.b).length&&live(B.a).length?'Победа первой команды':!live(B.a).length&&live(B.b).length?'Победа второй команды':'Ничья';
         labHistory.unshift({result:labMessage,seed:labSeed,round:Math.min(B.round,150),setup:B.setup,manual:B.manual,
-          damage:B.damage.join(' / '),healing:B.healing.join(' / ')});
+          control:B.control.join(' / '),damage:B.damage.join(' / '),healing:B.healing.join(' / ')});
         if(labHistory.length>6)labHistory.pop();
       }
       render();
@@ -1092,19 +1146,25 @@
   function labUI(){
     const locked=labAuto||queueRunning,disabled=locked?'disabled':'';
     const arenas=typeof Journey!=='undefined'?labArenas:{morioh:labArenas.morioh};
-    const lineup=(key,label)=>`<fieldset ${disabled}><legend>${label}</legend>${labSelection[key].map((id,index)=>`<label>${index+1} <select data-lab-side="${key}" data-lab-slot="${index}">${[...featured].map(hero=>`<option value="${hero}" ${id===hero?'selected':''}>${DATA[hero].name}</option>`).join('')}</select></label>`).join('')} <button data-media="lab-add:${key}" ${labSelection[key].length>=4?'disabled':''}>+ Слот</button> <button data-media="lab-remove:${key}" ${labSelection[key].length<=1?'disabled':''}>− Слот</button></fieldset>`;
+    const lineup=(key,label)=>`<fieldset ${disabled}><legend>${label}</legend>${labSelection[key].map((id,index)=>`<label class="lab-slot">${pic(mk(id))} <select aria-label="${label} · ${index+1}" data-lab-side="${key}" data-lab-slot="${index}">${[...featured].map(hero=>`<option value="${hero}" ${id===hero?'selected':''}>${DATA[hero].name}</option>`).join('')}</select></label>`).join('')} <button data-media="lab-add:${key}" ${labSelection[key].length>=6?'disabled':''}>+ Слот</button> <button data-media="lab-remove:${key}" ${labSelection[key].length<=1?'disabled':''}>− Слот</button></fieldset>`;
     const units=[...B.a,...B.b];
     const fields=['a','b'].flatMap(key=>B[key].map((u,i)=>{
       const slot=key+i,{hp,charge,states}=labStart[slot],max=ULT[u.id][1];
       return `<div data-start="${slot}"><b>${labUnit(u)}</b>
         <label>ОЗ % <input type="number" min="1" max="100" value="${hp}"></label>
         <label>ULT <input type="number" min="0" max="${max}" value="${charge}"> / ${max}</label>
+        <label>АТК <input type="number" min="0" max="100000" value="${labStart[slot].attack||0}" title="0 — базовая атака варианта"></label>
+        <label>Вариант <select>${VARIANTS.map((v,j)=>`<option value="${j}" ${u.v===j?'selected':''}>${v}</option>`).join('')}</select></label>
         ${Object.entries(labStates).map(([k,v])=>`<label><input type="checkbox" value="${k}" ${states.includes(k)?'checked':''}> ${v}</label>`).join('')}</div>`;
     })).join('');
     return `<div class="stack dio-demo-view lab-view">
       <div class="row spread"><h1>Лаборатория JoJo</h1>
       <label>Арена <select id="labArena" ${disabled}>${Object.entries(arenas).map(([id,name])=>`<option value="${id}" ${labArena===id?'selected':''}>${name}</option>`).join('')}</select></label></div>
       <p class="location-caption">Свободный бой без наград и изменений прогресса · ${featured.size} бойцов</p>
+      <div class="row lab-presets">${labReturn?'<button data-media="lab-exit">← Вернуться</button>':''}
+        <button data-media="lab-preset:duel" ${disabled}>Дуэль</button>
+        <button data-media="lab-preset:team" ${disabled}>Команды 4×4</button>
+        <button data-media="lab-preset:six" ${disabled}>Проверка 6×6</button></div>
       <div class="lab-teams">${lineup('a','Первая команда')}${lineup('b','Вторая команда')}</div>
       <details id="labSetup"><summary>Стартовые условия · Seed ${labSeed}</summary>
         <fieldset ${disabled}><p>Перезапуск сохраняет применённые условия. Для бомбы, ловушки и горения источник — Кира, Какёин и Абдул соответственно, при отсутствии — первый соперник.</p>
@@ -1112,13 +1172,19 @@
         <div class="row"><label>Seed <input id="labSeed" type="number" min="0" max="4294967295" value="${labSeed}"></label>
         <button data-media="lab-roll">Случайный seed</button><button data-media="lab-apply" class="primary">Применить и начать заново</button>
         <button data-media="lab-clear">Сброс условий</button></div></fieldset></details>
-      <div class="arena studio-arena">${scene()}<div class="arena-top"><span id="labRound">Раунд ${B.round}</span><span>${labArenas[labArena]}</span></div>
+      <div class="arena studio-arena ${Math.max(B.a.length,B.b.length)>4?'lab-six':''}">${scene()}<div class="arena-top"><span id="labRound">Раунд ${B.round}</span><span>${labArenas[labArena]}</span></div>
         <div class="field"><div class="side">${B.a.map(fighter).join('')}</div><div class="vs">VS</div><div class="side">${B.b.map(fighter).join('')}</div></div></div>
       <div class="row controls"><button data-media="lab-auto" ${locked||B.done?'disabled':''}>Автобой</button>
-        <button data-media="lab-stop" ${!locked?'disabled':''}>Стоп</button><button data-media="lab-reset">Перезапуск</button>
+        <button data-media="lab-step" ${locked||B.done?'disabled':''}>Шаг</button><button data-media="lab-stop" ${!locked?'disabled':''}>Пауза</button><button data-media="lab-reset">Повторить с начала</button>
         <button data-media="demo-speed">Скорость ×${speed}</button><span role="status">${labMessage}</span></div>
+      <details id="labTargets"><summary>Цели ручных действий и проба эффектов</summary>
+      <div class="row">${['a','b'].map(key=>`<label>Цель в ${key==='a'?'I':'II'} <select data-target-team="${key}" ${disabled}><option value="">Авто</option>${live(B[key]).map(u=>`<option value="${u.uid}" ${u.uid===B['target'+key]?'selected':''}>${labUnit(u)}</option>`).join('')}</select></label>`).join('')}
+      <select id="labCue">${Object.keys(RIFT_PACK.vfx).map(id=>`<option>${id}</option>`).join('')}</select>
+      <button data-media="lab-vfx" ${disabled}>Эффект</button>
+      <select id="labAudio">${[...buffers.keys()].map(id=>`<option>${id}</option>`).join('')}</select>
+      <button data-media="lab-audio" ${disabled}>Звук</button></div></details>
       <details id="labResults" ${B.done?'open':''}><summary>Результаты · ${labHistory.length} из 6 последних боёв</summary>
-      <div class="lab-history">${labHistory.map(r=>`<details><summary>${r.result} · ${r.manual?'Ручной режим':'Авто'} · Seed ${r.seed} · Раунд ${r.round} · Урон I / II: ${r.damage} · Лечение I / II: ${r.healing}</summary><small>${r.setup}</small></details>`).join('')||'Завершите бой для сравнения.'}</div></details>
+      <div class="lab-history">${labHistory.map(r=>`<details><summary>${r.result} · ${r.manual?'Ручной режим':'Авто'} · Seed ${r.seed} · Раунд ${r.round} · Урон I / II: ${r.damage} · Лечение I / II: ${r.healing} · Контроль: ${r.control}</summary><small>${r.setup}</small></details>`).join('')||'Завершите бой для сравнения.'}</div></details>
       <details id="labEvents"><summary>Журнал боя · последние 600 событий</summary><pre id="labJournal" tabindex="0"></pre></details>
       <div class="lab-moves">${units.map(u=>`<div class="row"><b>${labUnit(u)}</b>${labWeapons.map((type,i)=>`<button data-media="lab-move:${u.uid}:${type}" ${locked||B.done||u.hp<=0?'disabled':''}>${['Удар','Навык','Ульта'][i]}</button>`).join('')}${profileButton(u.id)}</div>`).join('')}</div></div>`;
   }
@@ -1126,8 +1192,8 @@
     const number=input=>clamp(Math.trunc(Number(input.value)),Number(input.min),Number(input.max));
     labSeed=number($('labSeed'));
     for(const row of $('labSetup').querySelectorAll('[data-start]')){
-      const [hp,charge]=row.querySelectorAll('input[type=number]');
-      labStart[row.dataset.start]={hp:number(hp),charge:number(charge),states:[...row.querySelectorAll(':checked')].map(el=>el.value)};
+      const [hp,charge,attack]=row.querySelectorAll('input[type=number]');
+      labStart[row.dataset.start]={hp:number(hp),charge:number(charge),attack:number(attack),variant:+row.querySelector('select').value,states:[...row.querySelectorAll(':checked')].map(el=>el.value)};
     }
     resetLab();
   }
@@ -1137,14 +1203,14 @@
     if(!a)return;
     const x=a.side==='ally'?b.a:b.b,y=a.side==='ally'?b.b:b.a;
     if(!live(y).length)return;
-    b.manual=true;
+    b.manual=true;b.aiming=true;
     queue=[];
     try{
       if(type==='hit')act(a,x,y,{automatic:false});
       if(type==='skill')skill(a,x,y);
       if(type==='ult')ultimate(a,x,y);
     }finally{
-      const events=queue;queue=null;
+      b.aiming=false;const events=queue;queue=null;
       document.querySelector('[data-media="lab-stop"]').disabled=false;
       for(const button of $('view').querySelectorAll('.lab-view fieldset, #labArena, [data-media^="lab-move:"], [data-media="lab-auto"], [data-media^="lab-add:"], [data-media^="lab-remove:"], [data-lab-slot]'))button.disabled=true;
       runQueue(events,b,()=>{if(B===b){if(!live(b.a).length||!live(b.b).length)stopLab();else render();}});
@@ -1184,7 +1250,7 @@
           `${demoId==='jotaro'?'<button data-media="demo:resist">Сопротивление ZA WARUDO</button>':''}<button data-media="demo-speed">Скорость ×${speed}</button>`}
       </div>
     </div>`;
-    return `<div class="stack"><div class="row spread"><div><div class="eyebrow">STAND LAB / NO REWARDS</div><h1>${RU.studio}</h1></div><span class="pill">${Object.keys(RIFT_PACK.vfx).length} VFX / ${buffers.size} SFX</span></div><p class="muted">${RU.safe} <a href="?training=jojo#jojo-lab">Открыть лабораторию JoJo</a></p><div class="arena studio-arena">${scene()}<div class="arena-top"><span>STAND LAB</span><span>${STANDS[demoId]?.[0]||DATA[demoId].skill}</span></div><div class="field"><div class="side">${fighter(a)}${fighter(ally)}</div><div class="vs">VS</div><div class="side">${fighter(b)}</div></div></div><div class="panel stack"><div class="row"><select id="demoHero">${Object.keys(ULT).filter(activeFighter).map(id=>`<option value="${id}" ${id===demoId?'selected':''}>${DATA[id].name}</option>`).join('')}</select><button data-media="demo:hit">${RU.impact}</button><button data-media="demo:skill">Способность</button><button class="primary" data-media="demo:ult">${RU.ult}</button><button data-media="demo:heal">${RU.heal}</button><button data-media="demo:shield">${RU.shield}</button><button data-media="autodemo" class="${demoAuto?'active':''}">AUTO ${demoAuto?RU.on:RU.off}</button></div><h2>${ULT[demoId][0]}</h2><p class="muted">${ULT[demoId][2]}</p><h3>${CANON[demoId][0]}</h3><p>${CANON[demoId][1]}</p></div></div>`;
+
   }
   let previewSerial=0;
   function openCharacterDemo(id){
@@ -1225,32 +1291,29 @@
     };step();
   }
   function attachControls(){
-    if($('adaptiveAudio'))$('adaptiveAudio').onchange=e=>{S.settings.adaptiveAudio=e.target.checked;save();};
-    if($('musicOn'))$('musicOn').onchange=e=>{S.settings.music=e.target.checked;syncMusic();save();};
-    if($('musicVolume'))$('musicVolume').oninput=e=>{S.settings.musicVolume=+e.target.value/100;$('musicOutput').textContent=e.target.value+'%';syncMusic();save();};
-    if($('mediaVolume'))$('mediaVolume').oninput=e=>{S.settings.volume=+e.target.value/100;$('volumeOutput').textContent=e.target.value+'%';applyPreferences();save();};
-    if($('fxQuality'))$('fxQuality').onchange=e=>{S.settings.fx=e.target.value;save();};
-    if($('ambienceSetting'))$('ambienceSetting').onchange=e=>{S.settings.ambient=e.target.checked;unlock().then(ambient);save();};
     if($('demoHero'))$('demoHero').onchange=e=>{previewSerial++;demoId=e.target.value;demoNext=performance.now()+500;render();};
     if($('sceneChoice'))$('sceneChoice').onchange=e=>{S.settings.arena=e.target.value;save();render();};
   }
   function resultUI(){
+    if(report?.draw)return '<section class="battle-receipt"><h2>Ничья · 150 раундов</h2>Обе команды выстояли. Наград нет, автофарм остановлен.</section>';
     if(!report)return'';return `<section class="battle-receipt ${report.win?'won':'lost'}"><div class="receipt-top"><div><small>${report.name}</small><h2>${report.win?RU.win:RU.loss}</h2></div><b class="gold">+${report.money} ${RU.shards}</b><span>${report.turns} R</span></div>${report.drops.length?`<div class="row reward-drops">${report.drops.map(u=>`<div class="reward-unit" data-tier="${u.v}">${pic(u)}<div><b>${DATA[u.id].name}</b><small class="variant-best">${VARIANTS[u.v]} · ⚔ ${stat(u,'atk')} · HP ${stat(u,'hp')}</small>${u.fresh?`<em>${RU.newUnit}</em>`:''}</div></div>`).join('')}</div>`:`<small>${report.win?RU.noLoot:RU.restored}</small>`}</section>`;
   }
   const baseRender=render;
   render=function(){
     const view=$('view');
     if(characterDemo){
+      const targetsOpen=$('labTargets')?.open;
       const openLabLog=fullLab()&&$('labEvents')?.open;
       if(fullLab())document.body.dataset.labArena=labArena;
       view.innerHTML=studioUI();
       if(fullLab()){
-        $('labEvents').open=!!openLabLog;
+        $('labEvents').open=!!openLabLog;$('labTargets').open=!!targetsOpen;
         refreshBattle();window.refreshArena?.();
       }
       view.dataset.page='studio';
       view.onchange=fullLab()?event=>{
         if(labAuto||queueRunning)return;
+        if(event.target.dataset.targetTeam){B['target'+event.target.dataset.targetTeam]=event.target.value;return;}
         if(event.target.id==='labArena'){
           labArena=event.target.value;render();return;
         }
@@ -1267,6 +1330,7 @@
     const previousPage=view.dataset.page;
     const nextPage=S?page:'starter';
     const focused=document.activeElement?.closest('#nav button[data-action], #worlds button[data-action]')?.dataset.action;
+    window.RiftScreens?.applyAppearance();
     baseRender();
     view.dataset.page=nextPage;
     for(const button of document.querySelectorAll('#nav button.active, #worlds button.active')){
@@ -1281,13 +1345,13 @@
     $('view').classList.remove('starter-view');
     const hdr=document.querySelector('.brand small');if(hdr)hdr.textContent='GOLDEN REQUIEM / CLASSIC AUTO BATTLER';
     if(page==='studio')view.innerHTML=studioUI();
-    if(page==='codex')view.innerHTML=codexUI();
+    if(page==='codex')view.innerHTML=RiftScreens.archive();
     if(page==='dex'){
       const heading=view.querySelector('h1');
       view.insertAdjacentHTML('afterbegin',`<div class="codex-hero" style="background-image:linear-gradient(90deg,#10212bea,#10212b25),url('${GOLDEN_MEDIA.images.venice}')"></div>`);
       view.firstElementChild.append(heading);
     }
-    if(page==='settings')$('view').insertAdjacentHTML('beforeend',settingsUI());
+
     if(page==='battle'){
       const top=$('view').querySelector('.row.spread');if(top){const h=top.querySelector('h1');if(h)h.insertAdjacentHTML('afterend',`<p class="location-caption">${RU.single}</p>`);}
       const controls=$('view').querySelector('.controls');if(controls)controls.insertAdjacentHTML('beforeend',`<button data-media="audio" class="audio-toggle">${RU.audio}: ${options().sound?RU.on:RU.off}</button>${world===0?`<label class="scene-control">${RU.stage}<select id="sceneChoice"><option value="auto">${RU.auto}</option><option value="morioh">${RU.city}</option>${Object.entries(Journey.art).map(([key,title])=>`<option value="${key}">${title}</option>`).join('')}<option value="park">${RU.park} (pixel)</option><option value="bridge">Мост Морио</option><option value="parkAnime">Парк Морио</option><option value="naples">Неаполь</option><option value="rome">Рим · закат</option><option value="coast">Побережье</option><option value="oceanLoop">Океан · GIF</option></select></label>`:''}`);
@@ -1302,19 +1366,13 @@
       const key=currentScene();
       window.RiftFront?.setRegion?.(key==='ruins'?'tendency':['cairo','mansion'].includes(key)?'stardust':'morioh');
     }
-    if(page==='settings'){
-      const row=document.createElement('label');
-      row.className='row spread';
-      row.innerHTML='Эффекты окружения <select id="airMotion"><option value="full">Полные</option><option value="low">Статичные</option><option value="off">Выкл.</option></select>';
-      $('fxQuality').closest('label').after(row);
-      $('airMotion').value=options().air||'full';
-      $('airMotion').onchange=e=>{S.settings.air=e.target.value;save();};
-    }
     addProfileLinks(view);
     paint();attachControls();getSurface();ambient();syncMusic();
   };
   const baseAction=action;
   action=function(a,confirmed=false){
+    if(a==='page:studio'){enterLab();return;}
+    if(a.startsWith('lab:')){enterLab(a.slice(4));return;}
     if(a==='close'&&$('modal').querySelector('.dio-profile')){
       $('modal').close();
       return;
@@ -1349,6 +1407,7 @@
   document.addEventListener('pointerdown',()=>{unlock();},{capture:true});
   document.addEventListener('click',async e=>{
     const b=e.target.closest('button');if(!b||b.disabled)return;
+    if(b.dataset.media==='lab-exit'){leaveLab();return;}
     if(!b.dataset.media){
       const action=b.dataset.action||'';
       if(action.startsWith('page:')||action.startsWith('world:'))sound('select',{gain:.19});
@@ -1358,9 +1417,16 @@
     const a=b.dataset.media;
     if(a.startsWith('profile:')&&featured.has(a.slice(8))){showCharacterProfile(a.slice(8));return;}
     await unlock();
+    if(!b.isConnected)return;
     if(a==='audio'){S.settings.sound=!S.settings.sound;if(!S.settings.sound)hush();save();render();syncMusic();}
     if(fullLab()&&B?.lab){
       const [cmd,arg,type]=a.split(':');
+      if(!labAuto&&!queueRunning){
+        if(cmd==='lab-preset')preset(arg);
+        if(cmd==='lab-step'&&!B.done){B.step=true;labAuto=true;labMessage='Один ход';render();tick();}
+        if(cmd==='lab-vfx')unitFX($('labCue').value,B.a[0],1.6);
+        if(cmd==='lab-audio')sound($('labAudio').value,{gain:.4});
+      }
       if(cmd==='lab-move')playLabMove(arg,type);
       if(cmd==='lab-reset')resetLab();
       if(cmd==='lab-stop')stopLab();
@@ -1371,11 +1437,11 @@
       }
       if(cmd==='lab-auto'&&!B.done&&!labAuto&&!queueRunning){labAuto=true;labMessage='Автобой';render();tick();}
       if(!labAuto&&!queueRunning&&labSelection[arg]){
-        if(cmd==='lab-add'&&labSelection[arg].length<4){labSelection[arg].push(labSelection[arg][0]);resetLab();}
+        if(cmd==='lab-add'&&labSelection[arg].length<6){labSelection[arg].push(labSelection[arg][0]);resetLab();}
         if(cmd==='lab-remove'&&labSelection[arg].length>1){labSelection[arg].pop();delete labStart[arg+labSelection[arg].length];resetLab();}
       }
     }
-    if(a.startsWith('lab:')&&activeFighter(a.split(':')[1])&&!busy()){demoId=a.split(':')[1];page='studio';render();}
+    if(a.startsWith('lab:'))enterLab(a.slice(4));
     if(a==='testsound'){if(!S.settings.sound){S.settings.sound=true;save();render();}sound('shield',{gain:.55});}
     if(a.startsWith('demo:'))preview(a.split(':')[1]);
     if(a==='demo-speed'&&characterDemo){
@@ -1387,6 +1453,6 @@
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();ctxAudio?.suspend().catch(()=>{});}else if(unlocked){ctxAudio?.resume().then(ambient).catch(()=>{});}});
   document.body.style.setProperty('--golden-bg',`url('${GOLDEN_MEDIA.images.naples}')`);
-  window.RiftMedia={seededRandom,music,stats,failed,ready:preload(),preview,sound,unlock,images,buffers,applyPreferences,setSessionActive,openCharacterDemo,closeCharacterDemo,get loadProgress(){return {...loadProgress};},get activeEffects(){return fxObjects.length;},get activeVoices(){return voices.size;},get queueRunning(){return queueRunning;}};
+  window.RiftMedia={leaveLab,seededRandom,music,stats,failed,ready:preload(),preview,sound,unlock,images,buffers,applyPreferences,setSessionActive,openCharacterDemo,closeCharacterDemo,get loadProgress(){return {...loadProgress};},get activeEffects(){return fxObjects.length;},get activeVoices(){return voices.size;},get queueRunning(){return queueRunning;}};
   requestAnimationFrame(frame);render();
 })();

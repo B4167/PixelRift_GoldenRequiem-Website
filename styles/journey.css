@@ -8,7 +8,7 @@
 .chapter small{display:block;color:#deb482;margin-bottom:3px}
 #gameShell .chapter[aria-pressed=true]{border-color:#e1b273;background:#263f49}
 .atlas-banner{display:grid;align-items:end;aspect-ratio:1.5;border-radius:9px;overflow:hidden}
-.atlas-banner div{padding:42px 18px 16px;background:linear-gradient(transparent,#07131df7);color:#fff3dc;font-size:13px}
+.atlas-banner > div{padding:42px 18px 16px;background:linear-gradient(transparent,#07131df7);color:#fff3dc;font-size:13px}
 .atlas-banner h3{margin:0 0 4px;font-size:clamp(16px,1.4vw,25px)}
 #gameShell .chapter-detail .group{display:grid;grid-template-columns:minmax(85px,24%) 1fr auto;gap:4px 10px;margin:10px 0 0 14px;padding:8px;overflow:visible;align-items:center;position:relative}
 .chapter-detail .group::before{content:'';position:absolute;left:-12px;top:-11px;height:calc(100% + 10px);border-left:1px solid #bd9d66}
@@ -29,3 +29,18 @@
 .res-scenery[data-air=low]::after{animation:none;opacity:.42}
 @keyframes rift-drift{from{transform:translate(-3%,4%);opacity:.28}to{transform:translate(4%,-4%);opacity:.9}}
 @media(prefers-reduced-motion:reduce){.res-scenery[data-air]::after{animation:none}}
+#gameShell .lab-slot{display:inline-grid;gap:3px;grid-template-columns:42px minmax(0,1fr);background:#0b1b24;border:1px solid #37505b;border-radius:6px;padding:4px}
+#gameShell .lab-slot .mini{width:42px;height:53px;object-fit:contain}
+#gameShell .lab-slot select{max-width:155px}
+#gameShell .lab-view .lab-six{min-height:0}
+#gameShell .lab-view .lab-six .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:30px 6px}
+#gameShell .lab-view .lab-six .fighter{width:100%;min-width:0}
+#gameShell .lab-view .lab-presets button:first-child{border-color:#b59260}
+@media(min-width:1450px){#gameShell .lab-view .lab-six .side:has(.fighter:nth-child(5)){max-width:620px;grid-template-columns:repeat(3,minmax(0,1fr))}}
+#gameShell .lab-view .lab-six .field{padding-block:76px 24px}
+#gameShell .lab-view .lab-six .side:has(.fighter:only-child){grid-template-columns:1fr}
+#gameShell .lab-view .lab-six .tag .dio-profile-button{white-space:nowrap;flex:none}
+#gameShell .lab-view .lab-six .fighter-identity b{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#gameShell .lab-view .lab-six .fighter .tag{min-height:99px}
+#gameShell .lab-view #labTargets .row{flex-wrap:wrap}
+#gameShell .lab-view .lab-presets{position:relative}

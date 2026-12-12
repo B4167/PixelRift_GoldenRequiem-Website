@@ -1,0 +1,59 @@
+/* Shared inventory surfaces, without legacy stand thumbnails. */
+#gameShell .record-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:14px; margin-top:12px }
+#gameShell .record { display:flex; flex-direction:column; gap:15px; min-width:0 }
+#gameShell .record .record-head { display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:0 0 12px; border-bottom:1px solid #61848b55 }
+#gameShell .record .record-head>div { flex:1 1 124px }
+#gameShell .record-art,.transfer-art { display:grid; place-items:center; background:radial-gradient(ellipse,#37617066,transparent 71%) }
+#gameShell .record-art .mini { width:104px; height:124px; object-fit:contain; image-rendering:pixelated }
+#gameShell .record h2,#gameShell .transfer h2 { font-size:clamp(17px,1.3vw,23px); margin:5px 0; line-height:1.16; text-wrap:balance }
+#gameShell .record .record-head strong,#gameShell .record dt { color:var(--gold); font-size:.9rem }
+#gameShell .record dl { margin:0; flex:1 }
+#gameShell .record dt { font-weight:650 }
+#gameShell .record dt small { display:inline-block; min-width:70px; font-size:.68rem; text-transform:uppercase; color:#b5cbc8; letter-spacing:.04em }
+#gameShell .record dd { margin:5px 0 14px; font-size:.8rem; color:#c7d4d7; line-height:1.48 }
+#gameShell .record dd:last-child { margin-bottom:0 }
+#gameShell .record-grid .record .dio-profile-button { position:static; align-self:stretch; width:auto }
+#gameShell [data-page=codex] summary { cursor:pointer; font-weight:650; color:var(--gold) }
+#gameShell .transfer-pair { display:grid; grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr); align-items:center; gap:6px; text-align:center }
+#gameShell .transfer-pair>span { font-size:1.5rem; color:var(--gold) }
+#gameShell .transfer-pair .transfer-slot { align-self:stretch; border-top:2px solid var(--tier,#c3a67a); min-width:0 }
+#gameShell .transfer-slot label { display:grid; gap:9px; font-weight:600; color:var(--ink) }
+#gameShell .transfer-slot select { width:100%; max-width:100%; min-width:0; text-overflow:ellipsis }
+#gameShell .transfer-art .mini { width:148px; height:163px; object-fit:contain; image-rendering:pixelated; margin:15px 0 }
+#gameShell .transfer table { width:100%; font-size:.83rem; text-align:right; margin-top:16px; border-collapse:collapse; font-variant-numeric:tabular-nums }
+#gameShell .transfer :is(th,td) { padding:8px 0; border-top:1px solid #607c824d }
+#gameShell .transfer th { color:var(--muted); font-size:.74rem; font-weight:500; text-align:right }
+#gameShell .transfer th:first-child { text-align:left }
+#gameShell .transfer #preview { font-size:.95rem; color:var(--gold); font-variant-numeric:tabular-nums }
+#gameShell .transfer .row label { padding:7px; cursor:pointer }
+#gameShell .game-settings .pref-nav { gap:6px }
+#gameShell .game-settings .pref-nav button { flex:1 1 120px }
+#gameShell .game-settings [aria-pressed=true] { border-color:var(--gold); background:#374445; color:var(--gold) }
+#gameShell .settings-pane[hidden] { display:none }
+#gameShell .settings-pane { padding:clamp(14px,2vw,28px) }
+#gameShell .settings-pane h2 { margin:0 0 14px }
+#gameShell .settings-pane h3 { font-size:.98rem; margin:24px 0 5px }
+#gameShell .settings-pane label { display:flex; align-items:center; flex-wrap:wrap; gap:9px; padding:12px 0; border-top:1px solid #5b778358; color:var(--ink); font-size:.88rem; cursor:pointer }
+#gameShell .settings-pane label>:is(select,input[type=checkbox],output) { margin-left:auto }
+#gameShell .settings-pane select { min-width:min(100%,180px); max-width:100% }
+#gameShell .settings-pane output { color:var(--gold); font-variant-numeric:tabular-nums }
+#gameShell .settings-pane input[type=range] { width:clamp(130px,35%,340px); accent-color:var(--gold); cursor:pointer }
+#gameShell .settings-pane :is(input[type=checkbox],select),#gameShell .transfer input[type=checkbox] { accent-color:var(--gold); cursor:pointer }
+#gameShell .settings-pane .row { margin-block:12px }
+#gameShell .settings-pane [data-action=reset] { color:#f1b3a5; border-color:#a36255 }
+@media(max-width:1100px){
+  #gameShell .transfer-pair { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px }
+  #gameShell .transfer-pair>span { display:none }
+  #gameShell .transfer-art .mini { height:130px }
+}
+@media(max-width:720px){
+  #gameShell .transfer-pair { grid-template-columns:100% }
+  #gameShell .settings-pane input[type=range] { width:100% }
+}
+#gameShell .transfer-head p { margin:5px 0 0; color:var(--muted) }
+#gameShell .transfer-head .eyebrow { margin-bottom:5px }
+#gameShell .transfer-slot select { justify-self:stretch }
+#gameShell .record .record-head { background:linear-gradient(115deg,#11303e88,transparent); border-radius:6px; padding:6px }
+#gameShell [data-page=codex] .codex-hero { background-size:cover; background-position:center; background-repeat:no-repeat }
+#gameShell .transfer table { table-layout:fixed; overflow-wrap:anywhere }
+body.no-hit-shake #gameShell .hit canvas { animation:none }
