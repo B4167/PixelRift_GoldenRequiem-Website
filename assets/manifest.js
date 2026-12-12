@@ -7847,6 +7847,16 @@ const RIFT_ASSETS = {
       "source": "docs/ARENAS.md",
       "author": "ImageGen",
       "license": "Generated for Pixel Rift"
+    },
+    "map.jojo": {
+      "group": "map",
+      "key": "jojo",
+      "file": "assets/arenas/atlas.webp",
+      "sha256": "02c7d97a4b0ea4ceee362f61d1e68fcdd4380c6f04fa5eb32e184f4e001b5e17",
+      "mime": "image/webp",
+      "source": "docs/ALPHA.md",
+      "author": "ImageGen",
+      "license": "Generated for Pixel Rift"
     }
   }
 };

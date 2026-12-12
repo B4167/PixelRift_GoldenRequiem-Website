@@ -1,6 +1,6 @@
 const VARIANTS=['Обычный','Мега','Гигант','Титан','Искра','Искра Мега','Искра Гигант','Искра Титан'];
 const MULT=[1,4,8,12,1.5,6,12,18], CHANCES=[88,7,2.5,1,1,.35,.12,.03];
-const WORLDS=[{name:'Морио',anime:'JoJo',icon:'◆',groups:[['Двор Джоске',['josuke'],.55],['Школьный двор',['okuyasu','koichi'],.65],['Переулок',['jotaro'],.85],['Городской парк',['josuke','okuyasu','koichi'],.9],['Призрачная улица',['kira'],1],['Особняк DIO',['dio','kira','jotaro'],1],['Рим — испытание стендов',['jotaro','okuyasu'],1],['Флорида — бой на выбывание',['dio','koichi'],1.15],['Финальная схватка',['dio','kira','jotaro','josuke'],1.1]]},{name:'Коноха',anime:'Naruto',icon:'✦',groups:[['Академия',['naruto'],.6],['Команда 7',['sasuke','sakura'],.75],['Лес',['kakashi','shika','lee'],.85],['Песчаный двор',['gaara','hinata'],1],['Перевал',['itachi','jiraiya','naruto','sasuke'],1]]},{name:'Намек',anime:'Dragon Ball',icon:'●',groups:[['Остров',['goku'],.65],['Побережье',['vegeta','piccolo'],.8],['Деревня',['gohan','krillin','trunks'],.9],['Корабль',['frieza','a18'],1],['Равнина',['cell','buu','goku','vegeta'],1]]}];
+const WORLDS=[{name:'JoJo',location:'Морио',anime:'JoJo',icon:'◆',groups:[]},{name:'Naruto',location:'Коноха',anime:'Naruto',icon:'✦',groups:[['Академия',['naruto'],.6],['Команда 7',['sasuke','sakura'],.75],['Лес',['kakashi','shika','lee'],.85],['Песчаный двор',['gaara','hinata'],1],['Перевал',['itachi','jiraiya','naruto','sasuke'],1]]},{name:'Dragon Ball',location:'Намек',anime:'Dragon Ball',icon:'●',groups:[['Остров',['goku'],.65],['Побережье',['vegeta','piccolo'],.8],['Деревня',['gohan','krillin','trunks'],.9],['Корабль',['frieza','a18'],1],['Равнина',['cell','buu','goku','vegeta'],1]]}];
 // id, name, attack, HP, cooldown, skill type, skill name, color, hair, description
 const ROWS=[
 ['josuke','Джоске',6,32,2,'heal','Crazy Diamond','#3f447e','#23223e','Лечит другого союзника на 30%; в одиночку дополнительный удар 50%.'],['okuyasu','Окуясу',9,24,3,'pierce','The Hand','#465578','#202735','Дополнительный удар 130%, игнорирует щит.'],['koichi','Коичи',5,30,2,'stun','Echoes ACT 3','#489a76','#d1dce0','Противник пропускает следующее действие.'],['jotaro','Джотаро',8,34,3,'ora','Star Platinum','#252c50','#202237','Три удара по 45% и пропуск действия цели.'],['rohan','Рохан',6,28,3,'silence','Heaven’s Door','#dee1ce','#437f66','Запрещает цели использовать навык на один ход.'],['kira','Кира',10,35,2,'bomb','Killer Queen','#d494c1','#e6cb77','Бомба при следующем действии цели: 120% и 30% остальным.'],['joseph','Джозеф',5,38,2,'shield','Hermit Purple','#8c7557','#c8c8d1','Щит 25% HP наиболее раненому союзнику.'],['yukako','Юкако',7,30,3,'bind','Love Deluxe','#a06c92','#252035','Два удара по 60%, одна цель пропускает ход.'],['shigechi','Шигэчи',5,26,1,'harvest','Harvest','#c8a644','#a8804c','Два дополнительных удара по 20%.'],['mik','Микитака',6,33,3,'adapt','Earth Wind and Fire','#a9b5b9','#dce9b8','Первый удар снижен на 70%; щит 15% себе.'],['reimi','Рэйми',4,28,2,'teamheal','Ghost Girl','#f0a3bd','#ac7b57','Лечит команду на 10%; при смерти оставляет щит.'],['dio','DIO',12,42,3,'world','The World','#e2b63f','#f4d369','Три удара по 40% и пропуск хода цели.'],
@@ -27,12 +27,6 @@ for(const [id,name,atk,hp,period,type,color] of [
  DATA[id]={id,name,atk,hp,period,type,color,hair:'#27272f',skill:'',desc:'',w:0,main:true};
 }
 
-// Append encounters so existing indices, rewards and multipliers remain stable.
-WORLDS[0].groups.push(
- ['Каир — засада',['kakyoin','holhorse'],1],
- ['У ворот особняка',['polnareff','avdol'],1]
-);
-
 // Laboratory-only forms. Keep archived Joseph / Ultimate Kars and their saves intact.
 const PILLARS_PREVIEW=['vanilla_ice','stroheim','kars_base','joseph_young'];
 for(const [id,name,atk,hp,type,color,power,part] of [
@@ -42,4 +36,28 @@ for(const [id,name,atk,hp,type,color,power,part] of [
  ['joseph_young','Джозеф · юный',8,33,'bind','#edcc65','Хамон',2]
 ]){
  DATA[id]={id,name,atk,hp,period:3,type,color,hair:'#27272f',skill:'',desc:'',w:0,main:false,power,part};
+}
+
+// Preserve legacy group slots for prepared battles. Rewards travel with the encounter.
+const JOJO_STAGES=[
+ [['josuke'],.55,'morioh.home',4,'Морио','Двор Джоске','Знакомство с Crazy Diamond.','morioh',1,45],
+ [['okuyasu','koichi'],.65,'morioh.school',4,'Морио','Школьный двор','Выдержите контроль Echoes и удар The Hand.','morioh',2],
+ [['jotaro'],.85,'japan.student',3,'Япония','Улицы Токио','Начало пути Джотаро.','morioh',3],
+ [['josuke','okuyasu','koichi'],.9,'morioh.park',4,'Морио','Городской парк','Бой против друзей из Морио.','parkAnime',4],
+ [['kira'],1,'morioh.alley',4,'Морио','Призрачный переулок','Найдите Киру до взрыва Killer Queen.','morioh',5],
+ [['dio','kira','jotaro'],1,'extra.mansion',0,'Египет','Особняк DIO','Особая встреча разных поколений.','mansion',5],
+ [['jotaro','okuyasu'],1,'extra.rome',0,'Италия','Рим · испытание','Смешанная пара из двух частей.','ruins',5],
+ [['dio','koichi'],1.15,'extra.florida',0,'США','Флорида · побережье','Выдержите остановку времени и контроль.','coast',5],
+ [['dio','kira','jotaro','josuke'],1.1,'extra.finale',0,'Египет','Финальная схватка','Сборный бой четырёх противников.','mansion',5],
+ [['kakyoin','holhorse'],1,'cairo.ambush',3,'Египет','Каир · засада','Ловушки Какёина и точность Emperor.','cairo',5],
+ [['polnareff','avdol'],1,'cairo.gate',3,'Египет','У ворот особняка','Последний рубеж перед особняком.','cairo',5]
+].map(([enemies,scale,id,part,region,location,description,arena,reward,chance=35])=>{
+ const group=[location,enemies,scale];
+ WORLDS[0].groups.push(group);
+ const stage={id,part,region,location,description,arena,reward,chance,enemies:group[1],drops:group[1],requiresWorld:0};
+ Object.assign(group,stage);
+ return stage;
+});
+for(const [w,prefix,names] of [[1,'konoha',['academy','seven','forest','court','pass']],[2,'namek',['island','coast','village','ship','plain']]]){
+ WORLDS[w].groups.forEach((g,i)=>Object.assign(g,{id:prefix+'.'+names[i],reward:[1,2,3,4,5][i],chance:i===0?45:35}));
 }
