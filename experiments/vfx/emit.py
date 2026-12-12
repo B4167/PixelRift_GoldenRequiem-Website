@@ -57,4 +57,3 @@ for key, count, color, radius, velocity in [
         if target.read_bytes()[:4] != b"EFKE":
             raise ValueError(f"{target}: missing EFKE header")
         print(target.name, target.stat().st_size)
-
