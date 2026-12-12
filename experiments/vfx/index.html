@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Rift · Атлас эффектов</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0b141a;color:#fff4da;font:15px/1.5 system-ui;margin:auto;max-width:1540px;padding:3vw}
+h1,h2,p{margin:0 0 12px}
+small,.meta{color:#ebc38a;letter-spacing:1px}
+header,footer,.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+header{justify-content:space-between}
+main{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px;margin-top:22px}
+aside,article{background:#13232b;border:1px solid #31444a;border-radius:12px;min-width:0;padding:16px}
+button,input,select{font:inherit;color:#fff2dc;background:#1a3039;border:1px solid #45606c;padding:8px 11px;border-radius:7px;accent-color:#ecc48b}
+button,select{cursor:pointer}
+button:hover,select:hover{border-color:#e4b974}
+button[aria-pressed=true],#save{background:#e8bc83;color:#15232b}
+#catalog{max-height:62vh;overflow:auto;scrollbar-color:#6b766e #102129;margin-top:14px}
+#catalog button{display:block;width:100%;margin-bottom:5px;text-align:left;border-color:transparent}
+input[type=search]{width:100%}
+input[type=range]{flex:1;min-width:100px;padding:0}
+canvas{display:block;width:100%;background-size:cover;background-position:center;border-radius:8px;image-rendering:pixelated;margin-block:16px}
+#stage{aspect-ratio:3/1;background-color:#080e11}
+#film{background:repeating-conic-gradient(#10202a 0% 25%,#192e39 0% 50%) 0/24px 24px;cursor:pointer}
+#status{color:#ccdae0}
+footer{justify-content:space-between}
+@media(max-width:750px){main{grid-template-columns:1fr}#catalog{max-height:170px}aside,article{padding:10px}}
+</style>
+<header><div><small>PIXEL RIFT　 /　 ЛАБОРАТОРИЯ</small><h1>Атлас эффектов</h1></div>
+<label>Сцена <select id="scene"><option value="cairo">Ночной Каир</option><option value="mansion">Особняк</option><option value="ruins">Рим</option><option value="">Темнота</option></select></label></header>
+<main>
+<aside><input type="search" aria-label="Поиск" id="search" placeholder="Поиск по названию"><div id="catalog"></div></aside>
+<article>
+<small id="meta"></small><h2 id="title"></h2>
+<canvas id="stage" width="960" height="320"></canvas>
+<div class="row"><button id="pause">Пауза</button><button id="prev" title="Предыдущий кадр">◀</button><button id="next" title="Следующий кадр">▶</button>
+<input type="range" min="0" value="0" aria-label="Кадр" id="timeline"><output id="count"></output></div>
+<canvas id="film" title="Выберите кадр мышью"></canvas>
+<footer><div class="row"><label>Скорость <select id="speed"><option>0.5</option><option selected>1</option><option>2</option><option>3</option><option>4</option></select></label><label>Размер <select id="zoom"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label></div>
+<button id="save">Сохранить PNG</button></footer>
+<p id="status" role="status"></p>
+</article></main>
+<script src="../../assets/manifest.js"></script>
+<script src="preview.js"></script>
+</html>
