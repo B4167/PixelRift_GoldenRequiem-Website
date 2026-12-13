@@ -28,6 +28,8 @@ This preview is awaiting visual review. The [technical notes](docs/COMBAT_EXPERI
 | **Avdol · Magician’s Red** | **Okuyasu · The Hand** |
 | ![Crossfire Hurricane](docs/gallery/en-avdol.webp) | ![The Hand](docs/gallery/en-okuyasu.webp) |
 
+**Try DIO in Training.** Add him to either team and open **DIO · Animations and effects**. Select a clip and press **Preview**. For the full time stop with sound and enemy reactions, use his ultimate in manual combat.
+
 <a id="start"></a>
 ## Download and play
 

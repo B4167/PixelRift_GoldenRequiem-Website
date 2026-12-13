@@ -36,4 +36,3 @@ def render(name, seconds):
 if __name__ == '__main__':
     for cue, length in [('impact',.24),('freeze',.62),('resume',.48)]:
         render(cue,length)
-
