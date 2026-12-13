@@ -41,7 +41,7 @@ if (typeof document !== 'undefined') {
   document.body.append(book);
   function openBook(about=false) {
     const chapters=riftChapters(about);
-    book.innerHTML=`<header><div><small>PIXEL RIFT　 /　 ALPHA 0.1</small><h2 id="bookTitle">${about?'Об игре':'Руководство'}</h2></div>
+    book.innerHTML=`<header><div><small>PIXEL RIFT　 /　 ALPHA 0.2</small><h2 id="bookTitle">${about?'Об игре':'Руководство'}</h2></div>
       <button type="button" aria-label="Закрыть" autofocus>✕</button></header>
       <div class="bookGrid"><div><input type="search" aria-label="Поиск по разделам" placeholder="Поиск по тексту"><nav></nav></div><article tabindex="0"></article></div>`;
     const article=book.querySelector('article'), nav=book.querySelector('nav');

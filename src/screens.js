@@ -107,7 +107,7 @@ window.RiftScreens=(()=>{
         <h3>Текущий прогресс</h3><p>Победы · ${S.wins}　Поражения · ${S.loss}　Поимки · ${S.caught}　Слияния · ${S.fusions}　Боссы · ${S.bosses}</p>
         ${btn('Начать заново','reset',busy())}`:`<p>${RiftFront.demo?'Тренировка не изменяет прогресс.':'После выбора первого бойца здесь появятся экспорт, импорт и резервная копия. Настройки уже сохраняются в браузере.'}</p>`;
     view.innerHTML=`<section class="game-settings">
-      <div class="pref-head"><div><small>PIXEL RIFT　/　ALPHA 0.1</small><h1 ${menu?'id="frontSettingsTitle"':''}>Настройки</h1></div>
+      <div class="pref-head"><div><small>PIXEL RIFT　/　ALPHA 0.2</small><h1 ${menu?'id="frontSettingsTitle"':''}>Настройки</h1></div>
       <button id="${idOf('prefReset')}" ${busy()?'disabled':''} title="Сбросить параметры всех вкладок, сохранив прогресс">↺ По умолчанию</button>
       ${menu?'<button class="front-close" type="button" data-front-close aria-label="Закрыть">×</button>':''}</div>
       <div class="pref-nav">${Object.entries(tabs).map(([k,n])=>`<button aria-controls="${idOf('pref-'+k)}" aria-pressed="${selected===k}" data-pref="${k}">${n}</button>`).join('')}</div>

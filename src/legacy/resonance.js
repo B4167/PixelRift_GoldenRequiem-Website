@@ -221,29 +221,63 @@
   function position(u,feet=false){
     const arena=document.querySelector('.arena'),el=u&&document.querySelector(`[data-fighter="${u.uid}"]`);if(!arena||!el)return null;
     const a=arena.getBoundingClientRect(),r=el.getBoundingClientRect(),c=el.querySelector('.actor-body, .arena-placeholder'),s=c?.getBoundingClientRect()||r;
-    return{x:s.left-a.left+s.width/2,y:s.top-a.top+s.height*(feet?.92:.55)};
+    // DOM rectangles include UI zoom, canvas units and CSS translations do not.
+    if(!a.width||!a.height)return null;
+    return{x:(s.left-a.left+s.width/2)*arena.offsetWidth/a.width-arena.clientLeft,
+           y:(s.top-a.top+s.height*(feet?.92:.55))*arena.offsetHeight/a.height-arena.clientTop};
   }
   function fx(key,p,scale=2.2,{delay=0,ttl=0,flip=false,rate=1,tint='',duringStop=false,to=null,bend=0}={}){
     if(!p||!images.has(key)||!getSurface()||document.hidden)return;
     if(fxObjects.length>=(lite()?16:56))fxObjects.shift();
     const def=RIFT_PACK.vfx[key];fxObjects.push({key,x:p.x,y:p.y,scale:scale*(surface.width<600?.8:1),age:-delay,ttl:ttl||def.duration,rate,flip,tint,duringStop,to,bend});stats.fx++;
   }
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  // Cache a cutout around each stat card for the lifetime of a cast.
+  function cardMask(){
+    const a=surface.getBoundingClientRect(),mask=new Path2D();
+    mask.rect(0,0,surface.width,surface.height);
+    for(const node of surfaceArena.querySelectorAll('.fighter > .tag')){
+      const r=node.getBoundingClientRect();
+      mask.rect((r.left-a.left)*surface.width/a.width,(r.top-a.top)*surface.height/a.height,
+        r.width*surface.width/a.width,r.height*surface.height/a.height);
+    }
+    return mask;
+  }
+  function signature(e,kind,ttl){
+    const id=e.a?.isBomb?'kira':e.a?.id||e.source;
+    if(!RiftCombatArt.tones[id]||lite()||reducedMotion.matches||!level('particles')||!getSurface())return;
+    const cast=kind==='skill'||kind==='ultimate';
+    const p=position(cast?e.a:e.t);
+    const target=id==='josuke'?(kind==='skill'?e.ally||e.a:e.a):e.t;
+    const to=cast?position(target):p;
+    if(!p||!to||fxObjects.length>=48)return;
+    const crowd=B?Math.max(B.a.length,B.b.length):1;
+    const scale=Math.min(1,surface.width/650)*(crowd>3?.68:crowd>1?.83:1);
+    fxObjects.push({kind,id,...p,to,scale,mask:cast?cardMask():null,age:0,ttl,rate:1,
+      strong:!e.combo&&e.amount>=Math.max(8,e.t?.max*.25),
+      duringStop:!!activeTimeStop||id==='dio'||id==='jotaro'});
+  }
   function unitFX(key,u,scale=2.2,opts={}){fx(key,position(u,['heal','bloom','summon','revive','fusion','life'].includes(key)),scale,opts);}
-  function stardustCast(a,target,scale,speed){
+  function stardustCast(a,target,scale,speed,flight){
     const cue=stardustCues[a.id];
     if(cue.melee){
       choreography(a,target,true);
       unitFX(cue.effect,target,scale,{rate:Math.sqrt(speed)});
       return;
     }
+    if(!flight&&!lite()&&!reducedMotion.matches&&['kakyoin','holhorse','avdol','stroheim','joseph_young'].includes(a.id))return;
     const from=position(a),to=position(target);
-    if(from&&to)fx(cue.effect,from,scale*.65,{to,bend:a.id==='holhorse'?45:0,ttl:Math.max(90,240/speed)});
+    if(from&&to)fx(cue.effect,from,scale*.65,{to,bend:a.id==='holhorse'?45:0,ttl:flight||Math.max(90,240/speed)});
   }
   function loopFX(key,u,scale,phase=0){
     if(!images.has(key))return;const p=position(u);if(!p)return;
     const def=RIFT_PACK.vfx[key];drawEffect(surface.getContext('2d'),{key,x:p.x,y:p.y,scale,age:((activeTimeStop?.started??performance.now())+phase)%def.duration,ttl:def.duration,flip:false});
   }
   function drawEffect(c,e){
+    if(e.kind){
+      if(!lite()&&!reducedMotion.matches)RiftCombatArt.paint(c,e,level('particles')*(options().flashes===false?.6:1));
+      return;
+    }
     const def=RIFT_PACK.vfx[e.key],img=images.get(e.key);if(!img||!def)return;
     let t=e.age%def.duration;if(t<0)return;let f=def.frames[def.frames.length-1];for(const fr of def.frames){f=fr;if(t<fr[4])break;t-=fr[4];}
     const fraction=e.to?e.age/e.ttl:0;
@@ -412,6 +446,7 @@
   function impact(e){
     const target=e.t;if(!target)return;const dead=e.hp===0,huge=e.amount>=Math.max(8,target.max*.25);
     if(e.dodged){unitFX(e.dodged==='erase'?'blink':'cleanse',target,2);floating(target,sourceText(e.dodged==='erase'?'missFloat':'zeroFloat'),'guard');sound(e.dodged==='erase'?'erase':'dispel',{gain:.33});return;}
+    if(e.amount&&!e.stardustDot)signature(e,'hit',Math.max(96,(e.combo?145:245)/Math.sqrt(speed)));
     const dioHit=e.a?.id==='dio'&&e.amount>0,jotaroHit=e.a?.id==='jotaro'&&e.amount>0;
     const tint=dioHit?dioImpactTint:jotaroHit?jotaroTint:'';
     const dioHitScale=e.combo?1.52:huge?2.26:1.9;
@@ -446,6 +481,12 @@
     if(document.hidden)return 0;
     if(!['battle','studio'].includes(page))return 20;
     const sp=Math.max(1,speed);
+    if(e.type==='skill'||e.type==='ultimate'){
+      const ult=e.type==='ultimate',clock=e.a.id==='dio'||e.a.id==='jotaro';
+      const duration=ult?(clock?950:620):(clock?230:300);
+      signature(e,e.type,Math.max(ult?180:110,duration/sp));
+    }else if(e.type==='heal'&&e.source==='josuke')signature(e,'heal',Math.max(100,270/sp));
+    else if(e.type==='passive')signature(e,'passive',Math.max(100,270/sp));
     if(e.type==='passive'){
       if(e.a.id==='jotaro'){
         const resist=e.label===timeResistance;
@@ -458,7 +499,7 @@
     }
     if(e.type==='attack'){
       if(!e.effect&&!e.dodged&&!e.combo&&!e.stardustDot){
-        if(stardustCues[e.a?.id]&&!stardustCues[e.a.id].melee)stardustCast(e.a,e.t,.95,sp);
+        if(stardustCues[e.a?.id]&&!stardustCues[e.a.id].melee)stardustCast(e.a,e.t,.95,sp,Math.max(50,170/sp));
         else{choreography(e.a,e.t);sound('dash',{gain:.18,rate:1.12});}
       }
       const delay=e.effect||e.combo?0:Math.max(50,170/sp),ep=epoch;

@@ -9,7 +9,7 @@ const pages=chapters.map(([,title,text])=>[title,text]);
 const roster=fighters.map(([,name,text])=>[name,text]);
 const write=(name,body)=>fs.writeFileSync('docs/'+name,body+'\n');
 function md(title,rows) {
-  return '# '+title+' · Alpha 0.1\n\n'+rows.map(([t,p])=>'## '+t+'\n\n'+p.replaceAll('\n','<br>\n')).join('\n\n');
+  return '# '+title+' · Alpha 0.2\n\n'+rows.map(([t,p])=>'## '+t+'\n\n'+p.replaceAll('\n','<br>\n')).join('\n\n');
 }
 write('PLAYER.md',md('Руководство игрока',pages)+'\n\n[Энциклопедия бойцов](FIGHTERS.md)');
 write('FIGHTERS.md',md('Энциклопедия бойцов',roster));
@@ -26,7 +26,7 @@ function guide(lang){
 write('guide.html',`<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Полевое руководство · Pixel Rift</title>
 <style>body{margin:auto;max-width:880px;padding:5vw;background:#0d1920;color:#dfecef;font:16px/1.65 system-ui}a,small{color:#ecc483}small{letter-spacing:.24em}h1,h2{font-family:Georgia;color:#fff4d8;line-height:1.15}h1{font-size:clamp(34px,6vw,68px)}nav{display:flex;flex-wrap:wrap;gap:8px;margin:2em auto}a{text-decoration:none;border:1px solid #547074;padding:.25em .7em;border-radius:20px}a:hover{background:#30434a}section{border-top:1px solid #ab9460;padding:1em 4%;margin-bottom:20px;background:#162932;break-inside:avoid}p{white-space:pre-line}section:target{outline:2px solid #ecc483}@media print{body,section,h1,h2,small{background:white;color:black}nav,a{display:none}}</style>
-<body id="top"><small>PIXEL RIFT　 /　 ALPHA 0.1</small>
+<body id="top"><small>PIXEL RIFT　 /　 ALPHA 0.2</small>
 <style>input,button{font:inherit;background:#162932;color:#ffe9bf;border:1px solid #53666e;padding:.55em 1em;border-radius:12px;margin:6px 0}button[aria-pressed=true]{background:#e8bc83;color:#102129}input{width:min(90%,340px)}[hidden]{display:none}</style>
 <div><button lang="ru">Русский</button> <button lang="en">English</button></div><input type="search">
 ${guide('ru')}${guide('en')}<script>

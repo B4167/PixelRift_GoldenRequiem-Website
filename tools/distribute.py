@@ -1,4 +1,4 @@
-"""Package the review edition of Alpha 0.1. Never reads the private registry."""
+"""Package the review edition of Alpha 0.2. Never reads the private registry."""
 import argparse
 from hashlib import sha256
 import json
@@ -10,7 +10,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 from assets import ROOT, read_manifest, sha
 from bundle import build
 
-NAME = "Pixel Rift - Golden Requiem - Alpha 0.1.zip"
+NAME = "Pixel Rift - Golden Requiem - Alpha 0.2.zip"
 # Fingerprint of the reviewed path -> SHA-256 list. Re-audit before changing.
 REVIEWED = "8b354e9e37677ac00f646253605ce869a58c8741461014bbdbec83392b7869a9"
 SILENCE = "f971a9aaa8626894132d1d3d7139e0f06b01f3beb894f680f5033eccfbbcd969"
@@ -43,7 +43,7 @@ def git(*args):
 
 
 def credits(commit, approved):
-    return f"""Pixel Rift · Golden Requiem — Alpha 0.1
+    return f"""Pixel Rift · Golden Requiem — Alpha 0.2
 B4167 · developed with Codex · Source revision {commit}
 Test edition for gameplay review. JoJo and its characters belong to their
 respective owners. No affiliation with the original publishers. All 14 fighter sprites are
@@ -102,7 +102,7 @@ def package(directory, commit):
     files = {
         "Pixel Rift.html": html.replace("<head>", f'<head>\n<meta name="revision" content="{commit}">', 1),
         "Как начать играть.txt": f"""PIXEL RIFT · GOLDEN REQUIEM
-Alpha 0.1 · Test edition / Тестовая версия
+Alpha 0.2 · Test edition / Тестовая версия
 
 1. Extract the entire ZIP into a permanent folder.
 2. Double-click Pixel Rift.html to open it in Chrome or Edge.
@@ -130,7 +130,8 @@ Source revision {commit}
 Собрано из коммита {commit}
 """,
         "Руководство игрока.html": guide,
-        "История изменений.txt": """Alpha 0.1 · English summary
+        "История изменений.txt": """Alpha 0.2 · English summary
+Combat Experience preview with individual effects for 14 fighters.
 Russian and English on first launch, instant language switching in Interface,
 bilingual searchable field guide and localized battle reports. Includes the
 journey map, training lab, shared settings, save recovery and updated sprite
