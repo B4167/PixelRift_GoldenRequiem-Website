@@ -6341,17 +6341,6 @@ const RIFT_ASSETS = {
       "localLicense": "UNVERIFIED — local only",
       "sha256": "9a4b2256552128c8b35297ab4e817a6c423efb849a82ca396075d696f33a3d23"
     },
-    "character.dio-sheet": {
-      "group": "dio",
-      "key": "dio",
-      "file": null,
-      "localFile": "assets/private/characters/dio-sheet.png",
-      "localSha256": "442799a705fb7961ea6f3107d6cf8d7c3ca3b2e68892cb360c7990650364572c",
-      "mime": "image/png",
-      "source": "User supplied Jump Super Stars sheet",
-      "author": "Rightsholders; rip credited to Harsh29",
-      "license": "UNVERIFIED — local only"
-    },
     "background.front": {
       "group": "extra",
       "key": "background.front",
@@ -6433,16 +6422,6 @@ const RIFT_ASSETS = {
       "license": "Project artwork; underlying characters belong to their rights holders",
       "sha256": "e92ba947cc7db4a1ae9d91bcfdd7d627a0bb3692622298aee343b84ac61ab148"
     },
-    "visual.jotaro.stand": {
-      "group": "extra",
-      "key": "jotaro.stand",
-      "file": null
-    },
-    "visual.jotaro.portrait": {
-      "group": "extra",
-      "key": "jotaro.portrait",
-      "file": null
-    },
     "visual.dio.body": {
       "group": "extra",
       "key": "dio.body",
@@ -6462,16 +6441,6 @@ const RIFT_ASSETS = {
       "localSource": "User supplied DIO and The World sprite; chroma key and crop",
       "localAuthor": "Unverified",
       "localLicense": "UNVERIFIED — local only"
-    },
-    "visual.dio.stand": {
-      "group": "extra",
-      "key": "dio.stand",
-      "file": null
-    },
-    "visual.dio.portrait": {
-      "group": "extra",
-      "key": "dio.portrait",
-      "file": null
     },
     "sound.jotaro.ora": {
       "file": null,

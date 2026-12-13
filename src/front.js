@@ -7,8 +7,6 @@ window.RiftFront = (() => {
   const prompt = $('frontPrompt');
   const play = $('bootStart');
   const returnButton = $('frontReturn');
-  const fullscreen = $('frontFullscreen');
-  const settingsStatus = $('frontSettingsStatus');
   const preferenceKey = 'pixel-rift-front-preferences';
   const demoFighter = { '#jojo-lab': 'dio', '#stardust-training': 'kakyoin', '#morioh-training': 'josuke', '#dio-demo': 'dio', '#jotaro-demo': 'jotaro' }[location.hash];
   const demoOnly = Boolean(demoFighter);
@@ -50,10 +48,9 @@ window.RiftFront = (() => {
     click: createAudio('ui.menu-click'),
     confirm: createAudio('ui.menu-confirm')
   };
-  const defaults = {
-    sound: true, music: true, volume: .55, musicVolume: .22, ambient: false,
-    quiet: matchMedia('(prefers-reduced-motion: reduce)').matches, fx: 'high'
-  };
+  const defaults={quiet:matchMedia('(prefers-reduced-motion: reduce)').matches,fx:'high',air:'full',particles:1,shake:true,flashes:true,scale:100,fps:0,
+    sound:true,music:true,volume:.55,master:1,musicVolume:.22,voiceLevel:1,battleLevel:1,uiLevel:1,ambient:false,ambientLevel:1,adaptiveAudio:true,
+    copy:true,numbers:true,confirmFarm:false,notices:true};
   let localPreferences = {};
   try { localPreferences = JSON.parse(localStorage.getItem(preferenceKey)) || {}; } catch {}
   let playing = false;
@@ -271,43 +268,26 @@ window.RiftFront = (() => {
     $('frontPromptClose').focus();
   }
 
-  function updateFullscreenLabel() {
-    fullscreen.textContent = document.fullscreenElement ? 'Выйти из полноэкранного режима' : 'На весь экран';
+  function updatePreferences(changes) {
+    if (S && !demoOnly) {
+      Object.assign(S.settings, changes);
+      save();
+    } else {
+      storeLocalPreferences({ ...preferences(), ...changes });
+    }
+    updateMotion();
+    RiftScreens.applyAppearance();
+    RiftMedia.applyPreferences();
   }
 
   function openSettings() {
-    const current = preferences();
-    for (const field of settingsDialog.querySelectorAll('[name]')) {
-      const value = current[field.name];
-      if (field.type === 'checkbox') field.checked = value;
-      else if (field.type === 'range') {
-        field.value = Math.round(value * 100);
-        settingsDialog.querySelector(`output[for="${field.id}"]`).value = field.value + '%';
-      } else field.value = value;
-    }
-    settingsStatus.hidden = true;
-    updateFullscreenLabel();
+    RiftScreens.settings(settingsDialog);
     settingsDialog.showModal();
   }
-
-  function changeOption({ target: field }) {
-    if (!Object.hasOwn(defaults, field.name)) return;
-    let value = field.value;
-    if (field.type === 'checkbox') value = field.checked;
-    if (field.type === 'range') {
-      value = Number(field.value) / 100;
-      settingsDialog.querySelector(`output[for="${field.id}"]`).value = field.value + '%';
-    }
-    if (S && !demoOnly) {
-      S.settings[field.name] = value;
-      document.body.classList.toggle('quiet', S.settings.quiet);
-      save();
-    } else {
-      storeLocalPreferences({ ...preferences(), [field.name]: value });
-    }
-    updateMotion();
-    RiftMedia.applyPreferences();
-  }
+  settingsDialog.addEventListener('close', () => {
+    settingsDialog.replaceChildren();
+    if (S && !demoOnly) render();
+  });
 
   function renderProgress({ completed, total }) {
     $('bootBar').max = Math.max(1, total);
@@ -375,29 +355,12 @@ window.RiftFront = (() => {
     }));
   $('frontResume').addEventListener('click', () => show('menu'));
   $('frontOptions').addEventListener('click', openSettings);
-  $('frontAbout').addEventListener('click', () => ask('Об игре',
-    'Pixel Rift — Golden Requiem — одиночная коллекционная RPG с автоматическими боями. Браузерная версия работает офлайн.',
-    'Готово', null));
   $('frontPromptAccept').addEventListener('click', () => {
     const accept = confirmAction;
     prompt.close();
     accept?.();
   });
   returnButton.addEventListener('click', returnToMenu);
-  settingsDialog.addEventListener('input', changeOption);
-  fullscreen.addEventListener('click', async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else if (document.fullscreenEnabled) await document.documentElement.requestFullscreen();
-      else throw new Error('Fullscreen unavailable');
-      settingsStatus.hidden = true;
-    } catch {
-      settingsStatus.textContent = 'Полноэкранный режим недоступен. Попробуйте F11.';
-      settingsStatus.hidden = false;
-    }
-  });
-  document.addEventListener('fullscreenchange', updateFullscreenLabel);
-
   const media = window.RiftMedia;
   if (!media) {
     $('bootStatus').textContent = 'Игра не загрузилась. Переоткройте index.html.';
@@ -415,5 +378,5 @@ window.RiftFront = (() => {
     $('bootStatus').textContent = 'Загрузка прервана. Переоткройте index.html.';
   });
 
-  return { preferences, syncMusic, setRegion, demo: demoOnly, get playing() { return playing; } };
+  return { defaults, preferences, updatePreferences, syncMusic, setRegion, demo: demoOnly, get playing() { return playing; } };
 })();

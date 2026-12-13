@@ -230,18 +230,18 @@ await sleep(900);
 report.steps.menuAudioStopped = await evalJs(menuPlayer + '.paused');
 report.music = await evalJs('({paused: RiftMedia.music.paused, readyState: RiftMedia.music.readyState, hasSrc: !!RiftMedia.music.currentSrc})');
 report.ui = await evalJs('({nav: document.querySelectorAll("#nav > *").length, view: document.querySelectorAll("#view > *").length, squad: document.querySelectorAll("#squad > *").length, hud: document.querySelectorAll("#hud > *").length, worlds: document.querySelectorAll("#worlds > *").length})');
-// Graphics: sprites are painted into <canvas> elements. Every frame canvas must have
-// a non-transparent pixel and no image may fail to decode.
-report.graphicsPass = await evalJs(`(() => {
-  const canvases = Array.from(document.querySelectorAll('canvas')).filter(c => c.width > 0 && c.height > 0);
-  let painted = 0;
-  for (const c of canvases) {
-    const ctx = c.getContext('2d');
-    const data = ctx.getImageData(0, 0, c.width, c.height).data;
-    for (let i = 3; i < data.length; i += 4 * 7) { if (data[i] > 0) { painted++; break; } }
+// Starter cards must use the approved decoded bodies already on the first frame.
+report.graphicsPass = await evalJs(`(async () => {
+  const slots = [...document.querySelectorAll('#view [data-character]')];
+  const failedImages = [...RiftMedia.failed];
+  for (const slot of slots) {
+    const id = slot.dataset.character;
+    const art = RiftMedia.images.get('visual.'+id+'.body');
+    if (!art && slot.matches('.sprite-placeholder')) continue;
+    if (slot instanceof HTMLImageElement) await slot.decode().catch(() => {});
+    if (!art || slot.src !== art.src || !slot.naturalWidth) failedImages.push(id);
   }
-  const imgs = Object.values((window.RiftMedia && RiftMedia.images) || {}).filter(v => typeof v === 'string');
-  return { canvases: canvases.length, painted, failedImages: (RiftMedia.ready || {}).failed || [] };
+  return { slots:slots.length, legacy:!!document.querySelector('[data-art],.stand-ghost'), failedImages };
 })()`);
 await shot('03-entry');
 
@@ -618,9 +618,11 @@ report.steps.pillarVisuals=await evalJs(`(() => {
   };
   const rendered=PILLARS_PREVIEW.every(id=>{
     change(id);
-    const fighter=document.querySelector('.fighter.'+id+'-combined');
+    const fighter=document.querySelector('.fighter[data-fighter="'+B.a[0].uid+'"]');
+    const expected=RiftAssets.url('visual.'+id+'.body');
     const art=fighter?.querySelector('.actor-body img');
-    if(B.a[0].id!==id||!art||art.naturalHeight<70)return false;
+    if(B.a[0].id!==id||!fighter)return false;
+    if(expected ? art?.src!==expected||art.naturalHeight<70 : art||!fighter.querySelector('.arena-placeholder'))return false;
     fighter.querySelector('[data-media="profile:'+id+'"]').click();
     const profile=document.querySelector('.dio-profile');
     const ok=profile?.textContent.includes(DATA[id].power)&&profile.textContent.includes('Часть '+DATA[id].part);
@@ -691,7 +693,7 @@ report.pass = {
   menuAndSave: ['hiddenBoot','menuAppeared','keyboard','confirmBeforeStart','options','menuAudioInitiallyPaused','menuAudioStarted','menuAudioStopped','menuReturn','noMusicOverlap','keepSave','exit','reset','freshDioDemo','freshJotaroDemo','jotaroTimeStop','jotaroTrainingNoSave'].every(key => report.steps[key] === true),
   mediaLoaded: !!(report.media && report.media.images > 0 && report.media.sounds > 0 && report.media.failed.length === 0),
   musicPlaying: !!(report.music && report.music.paused === false && report.steps.battleMusicDucks),
-  graphicsVisible: !!(report.graphicsPass && report.graphicsPass.painted > 0 && report.graphicsPass.failedImages.length === 0),
+  graphicsVisible: !!(report.graphicsPass && report.graphicsPass.slots > 0 && !report.graphicsPass.legacy && report.graphicsPass.failedImages.length === 0),
   battleCompleted: report.steps.battleCompleted === true,
   moriohInteractions: report.steps.moriohInteractions === true,
   activeRoster: report.steps.activeRoster === true,

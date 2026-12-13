@@ -26,21 +26,6 @@
 #gameShell .transfer th:first-child { text-align:left }
 #gameShell .transfer #preview { font-size:.95rem; color:var(--gold); font-variant-numeric:tabular-nums }
 #gameShell .transfer .row label { padding:7px; cursor:pointer }
-#gameShell .game-settings .pref-nav { gap:6px }
-#gameShell .game-settings .pref-nav button { flex:1 1 120px }
-#gameShell .game-settings [aria-pressed=true] { border-color:var(--gold); background:#374445; color:var(--gold) }
-#gameShell .settings-pane[hidden] { display:none }
-#gameShell .settings-pane { padding:clamp(14px,2vw,28px) }
-#gameShell .settings-pane h2 { margin:0 0 14px }
-#gameShell .settings-pane h3 { font-size:.98rem; margin:24px 0 5px }
-#gameShell .settings-pane label { display:flex; align-items:center; flex-wrap:wrap; gap:9px; padding:12px 0; border-top:1px solid #5b778358; color:var(--ink); font-size:.88rem; cursor:pointer }
-#gameShell .settings-pane label>:is(select,input[type=checkbox],output) { margin-left:auto }
-#gameShell .settings-pane select { min-width:min(100%,180px); max-width:100% }
-#gameShell .settings-pane output { color:var(--gold); font-variant-numeric:tabular-nums }
-#gameShell .settings-pane input[type=range] { width:clamp(130px,35%,340px); accent-color:var(--gold); cursor:pointer }
-#gameShell .settings-pane :is(input[type=checkbox],select),#gameShell .transfer input[type=checkbox] { accent-color:var(--gold); cursor:pointer }
-#gameShell .settings-pane .row { margin-block:12px }
-#gameShell .settings-pane [data-action=reset] { color:#f1b3a5; border-color:#a36255 }
 @media(max-width:1100px){
   #gameShell .transfer-pair { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px }
   #gameShell .transfer-pair>span { display:none }
@@ -57,3 +42,79 @@
 #gameShell [data-page=codex] .codex-hero { background-size:cover; background-position:center; background-repeat:no-repeat }
 #gameShell .transfer table { table-layout:fixed; overflow-wrap:anywhere }
 body.no-hit-shake #gameShell .hit canvas { animation:none }
+/* One mixer and preferences panel shared by the title screen and the game. */
+#frontSettings { width:min(740px,96vw); max-height:94dvh; padding:0; border-radius:16px; background:#0f2029; color:#f5eee2 }
+:is(#frontSettings,#gameShell) .game-settings {
+  --gold:#efc489; --muted:#aec4c9; --ink:#f3eee6;
+  display:block; min-width:0; padding:clamp(14px,2vw,28px); border-radius:14px;
+  background:radial-gradient(ellipse at 98% 0,#29434c73,transparent 54%),linear-gradient(125deg,#142933,#0d1d25);
+  border:1px solid #405961; box-shadow:inset 0 1px #ffffff0f,0 12px 32px #05131a44;
+}
+.game-settings :is(.pref-head,.pref-nav,.row) { display:flex; flex-wrap:wrap; gap:8px; align-items:center }
+.game-settings .pref-head { padding-bottom:16px; border-bottom:1px solid #54737c80 }
+.game-settings .pref-head div { margin-right:auto }
+.game-settings .pref-head small { font-size:10px; letter-spacing:.11em; font-weight:700; color:var(--gold) }
+:is(#frontSettings,#gameShell) .pref-head h1 { font-weight:700; line-height:1.15; font-size:clamp(23px,2vw,32px); margin:4px 0 0; letter-spacing:-.03em; text-align:left; color:var(--ink) }
+#frontSettings .game-settings :is(button:not(.front-close),select) { font:600 13px/1.3 system-ui; padding:8px 12px; min-height:34px; background:#213741; border:1px solid #536a72; border-radius:7px; color:var(--ink); cursor:pointer }
+#frontSettings .game-settings button:not(.front-close):hover:enabled { background:#304b56; border-color:#bc9c74 }
+:is(#frontSettings,#gameShell) .game-settings .pref-nav { gap:4px; margin:15px 0 }
+:is(#frontSettings,#gameShell) .game-settings .pref-nav button[data-pref] { border-radius:24px; padding:7px 12px; color:#bed0d4; font-size:13px; font-weight:600; background:none; box-shadow:none; border:1px solid transparent }
+:is(#frontSettings,#gameShell) .game-settings .pref-nav button[data-pref]:hover { color:var(--ink); background:#29424a }
+:is(#frontSettings,#gameShell) .game-settings .pref-nav button[data-pref][aria-pressed=true] { color:var(--gold); border-color:#8b79625e; background:#0b181e; box-shadow:inset 0 2px 6px #0004 }
+:is(#frontSettings,#gameShell) .game-settings .settings-pane { background:#0a1a2152; padding:clamp(12px,1.35vw,22px); border:1px solid #3c58626e; border-radius:10px; text-align:left; color:var(--ink); min-width:0; max-width:100% }
+.game-settings .settings-pane[hidden] { display:none }
+:is(#frontSettings,#gameShell) .game-settings .settings-pane h2 { margin:0 0 12px; letter-spacing:.11em; color:var(--muted); font-size:12px; font-weight:700; text-transform:uppercase; text-align:left }
+.game-settings .settings-pane h3 { margin:20px 0 8px; font-size:16px }
+.game-settings .settings-pane .row { margin:12px 0 }
+.game-settings .settings-pane p,.game-settings .settings-pane small { display:block; color:var(--muted); line-height:1.55; margin:3px 0; font-size:13px }
+.game-settings .pref-status:not(:empty) { margin-top:10px; color:var(--gold) }
+:is(#frontSettings,#gameShell #view) .game-settings label {
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px; min-height:42px; padding:9px 3px; margin:0;
+  color:var(--ink); font-size:14px; cursor:pointer; border-top:1px solid #516b753b;
+}
+.game-settings label span { flex:1 1 175px }
+.game-settings label :is(output,select,input[type=checkbox]) { margin-left:auto }
+.game-settings output { color:var(--gold); font-variant-numeric:tabular-nums }
+:is(#frontSettings,#gameShell) .game-settings select { min-width:min(100%,160px); max-width:100%; border-radius:7px; cursor:pointer; margin-left:auto }
+:is(#frontSettings,#gameShell) .game-settings .row select { margin-left:0 }
+:is(#frontSettings,#gameShell) .game-settings select:hover { border-color:#c5a37b }
+:is(#frontSettings,#gameShell) .game-settings input { appearance:none; padding:0; cursor:pointer; border:0; box-shadow:none }
+:is(#frontSettings,#gameShell) .game-settings input[type=checkbox] { width:38px; height:21px; margin:0 0 0 auto; border-radius:18px; background:#374e59; box-shadow:inset 0 2px 5px #0005; transition:background .16s }
+.game-settings input[type=checkbox]::before { content:""; display:block; border-radius:50%; margin:3px; background:#e9eeee; width:15px; height:15px; box-shadow:0 1px 3px #0007; transition:transform .16s }
+:is(#frontSettings,#gameShell) .game-settings input[type=checkbox]:checked { background:#dfb478 }
+.game-settings input[type=checkbox]:checked::before { transform:translateX(17px); background:#202f33 }
+:is(#frontSettings,#gameShell) .game-settings input[type=range] {
+  flex:1 0 100%; width:100%; min-height:18px; height:18px; margin:0; border-radius:12px;
+  background:linear-gradient(90deg,#c59e6e var(--pct),#2c424a var(--pct)) center / 100% 6px no-repeat;
+}
+.game-settings input[type=range]::-webkit-slider-thumb { appearance:none; width:15px; height:15px; background:#fff3dc; box-shadow:0 2px 5px #0009; border-radius:50% }
+.game-settings input:hover:enabled { filter:brightness(1.16) }
+.game-settings input:disabled { opacity:.45; cursor:not-allowed }
+#gameShell .transfer input[type=checkbox] { cursor:pointer }
+@media(prefers-reduced-motion:no-preference){
+  body:not(.quiet) .settings-pane:not([hidden]) { animation:pref-enter .18s ease-out }
+}
+@keyframes pref-enter { from{opacity:.55;transform:translateY(3px)} }
+#gameShell button:where(.primary,[data-action]) { transition:background-color .15s,box-shadow .15s,border-color .15s; border-radius:7px }
+#gameShell :is(.row,.controls) button:where(:not(.primary)) { box-shadow:inset 0 1px #ffffff0c,0 2px 3px #06121a33 }
+:is(#gameShell,#frontSettings .game-settings) button:is(.primary,[data-action^="claim:"]) {
+  border-radius:8px; color:#32271c; font-weight:750; border:1px solid #e6bf8c;
+  background:linear-gradient(180deg,#f6d5aa,#e6bd8b 60%,#dcae78);
+  box-shadow:inset 0 0 0 3px #f8d9ac,inset 0 0 0 4px #a579488f,0 3px #906744,0 5px 9px #0b111632;
+  text-shadow:0 1px #ffedc06b; padding:9px 16px;
+}
+#gameShell button:is(.primary,[data-action^="claim:"]):hover:enabled { background:linear-gradient(#ffe3b7,#e9bd89); border-color:#ffe4b9; color:#31241b }
+#gameShell button:is([data-action=start],[data-action=copy],[data-action=autofuse]).primary::before { content:"◆"; color:#815e3d; margin-right:9px; font-size:.8em }
+:is(#gameShell,#frontSettings .game-settings) button:is([data-action=reset],[data-action^="delete:"]) { border-color:#865750; color:#f2b8a9; background:#402d2f }
+:is(#gameShell,#frontSettings .game-settings) button:is([data-action=reset],[data-action^="delete:"]):hover:enabled { background:#603d3e; border-color:#ba8075 }
+:is(#gameShell,#frontSettings .game-settings) button:active:enabled { transform:translateY(1px); box-shadow:inset 0 2px 4px #0003 }
+:is(#gameShell,#frontSettings .game-settings) button:disabled { cursor:not-allowed; box-shadow:none; filter:saturate(.52); opacity:.58 }
+:is(#gameShell,#frontSettings .game-settings) :is(button,input,select):focus-visible { outline:2px solid #f1ce96; outline-offset:3px }
+#gameShell #squad .unitrow { display:grid; grid-template-columns:auto minmax(0,1fr); gap:5px 8px; container-type:inline-size }
+#gameShell #squad .unitrow > div { overflow-wrap:normal; word-break:normal; line-height:1.25 }
+#gameShell #squad .unitrow b { text-wrap:balance }
+#gameShell #squad .unitrow .dio-profile-button { grid-column:1/-1; width:100%; justify-self:stretch }
+@container (max-width:155px) {
+  #gameShell #squad .unitrow > div { grid-column:1/-1 }
+  #gameShell #squad .unitrow .mini { justify-self:center }
+}

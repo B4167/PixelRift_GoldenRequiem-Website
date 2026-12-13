@@ -59,7 +59,6 @@ window.RiftScreens=(()=>{
         panel.innerHTML=`<div class="transfer-art">${pic(u)}</div><h2>${DATA[u.id].name}</h2><strong class="variant-best">${VARIANTS[u.v]}</strong>
         <table><thead><tr><th></th><th>База</th><th>Сейчас</th>${role==='target'?'<th>После</th>':''}</tr></thead><tbody>
         ${checks.map(([key,title,id])=>`<tr><th>${title}</th><td>${stat(u,key,true)}</td><td>${stat(u,key)}</td>${role==='target'?`<td class="gold">${can&&$(id).checked?stat(a,key):stat(u,key)}</td>`:''}</tr>`).join('')}</tbody></table>`;
-        paint(panel);
       }
       view.querySelector('[data-action="copy"]').disabled=busy()||!can||!chosen.length;
       view.querySelector('[data-action="uncopy"]').disabled=busy()||!activeFighter(b?.id)||!chosen.some(([k])=>b[k]!=null);
@@ -79,98 +78,137 @@ window.RiftScreens=(()=>{
     draw();
   }
 
-  const defaults={quiet:matchMedia('(prefers-reduced-motion: reduce)').matches,fx:'high',air:'full',particles:1,shake:true,flashes:true,scale:100,fps:0,
-    sound:true,music:true,volume:.55,master:1,musicVolume:.22,voiceLevel:1,battleLevel:1,uiLevel:1,ambient:false,ambientLevel:1,adaptiveAudio:true,
-    copy:true,numbers:true,confirmFarm:false,notices:true};
   let tab='video';
-  function settings(view){
-    const cfg={...defaults,...S.settings};
-    const choose=(key,title,id,values)=>`<label>${title}<select data-option="${key}" id="${id}">${values.map(([value,text])=>`<option value="${value}" ${cfg[key]===value?'selected':''}>${text}</option>`).join('')}</select></label>`;
-    const tick=(key,title,id=key)=>`<label>${title}<input type="checkbox" id="${id}" data-option="${key}" ${cfg[key]?'checked':''} ${key==='copy'&&busy()?'disabled':''}></label>`;
+  let sample;
+  function stopSample(){
+    try{sample?.stop();}catch{}
+    sample=null;
+  }
+  function settings(view,initialTab){
+    const menu=view.id==='frontSettings';
+    const cfg=RiftFront.preferences(),defaults=RiftFront.defaults;
+    const progress=S&&!RiftFront.demo;
+    const idOf=id=>menu?'front-'+id:id;
+    const field=id=>view.querySelector('#'+idOf(id));
+    const choose=(key,title,id,values)=>`<label>${title}<select data-option="${key}" id="${idOf(id)}">${values.map(([value,text])=>`<option value="${value}" ${cfg[key]===value?'selected':''}>${text}</option>`).join('')}</select></label>`;
+    const tick=(key,title,id=key,hint='')=>`<label><span>${title}${hint?`<small>${hint}</small>`:''}</span><input type="checkbox" id="${idOf(id)}" data-option="${key}" ${cfg[key]?'checked':''} ${key==='copy'&&busy()?'disabled':''}></label>`;
     const level=(key,title,id=key)=>{
       const pct=Math.max(0,Math.min(100,Math.round(Number(cfg[key])*100)||0));
-      return `<label>${title}<output for="${id}">${pct}%</output><input type="range" id="${id}" data-option="${key}" value="${pct}" min="0" max="100"></label>`;
+      return `<label class="pref-level">${title}<output for="${idOf(id)}">${pct}%</output><input type="range" id="${idOf(id)}" style="--pct:${pct}%" data-option="${key}" value="${pct}" min="0" max="100"></label>`;
     };
-    const tabs={video:'Графика',audio:'Звук',play:'Игровой процесс',saves:'Сохранения'};
-    const section=(key,content)=>`<section class="panel settings-pane" id="pref-${key}" ${key===tab?'':'hidden'}><h2>${tabs[key]}</h2>${content}</section>`;
-    view.innerHTML=`<section class="stack game-settings">
-      <div class="row spread"><h1>Настройки</h1><button id="prefReset" ${busy()?'disabled':''}>Вернуть настройки по умолчанию</button></div>
-      <div class="row pref-nav">${Object.entries(tabs).map(([k,n])=>`<button aria-controls="pref-${k}" aria-pressed="${tab===k}" data-pref="${k}">${n}</button>`).join('')}</div>
-      ${section('video',choose('fx','Боевые эффекты','fxQuality',[['high','Полные'],['low','Упрощённые']])+
+    const tabs={audio:'Звук',video:'Графика',play:'Игровой процесс',ui:'Интерфейс',saves:'Сохранения'};
+    let selected=initialTab||(menu?'audio':tab);
+    const section=(key,title,content)=>`<section class="panel settings-pane" id="${idOf('pref-'+key)}" ${key===selected?'':'hidden'}><h2>${title}</h2>${content}</section>`;
+    const saves=progress?`<p>Прогресс сохраняется в этом браузере. Для переноса на другое устройство скачай JSON.</p>
+        <div class="row">${btn('Экспорт JSON','export',busy(),'primary')}${btn('Импорт JSON','import',busy())}</div>
+        <h3>Локальная резервная копия</h3><p id="${idOf('snapshotInfo')}"></p>
+        <div class="row"><button id="${idOf('snapshotSave')}" ${busy()?'disabled':''}>Создать копию</button><button id="${idOf('snapshotLoad')}" disabled>Восстановить</button></div>
+        <h3>Текущий прогресс</h3><p>Победы · ${S.wins}　Поражения · ${S.loss}　Поимки · ${S.caught}　Слияния · ${S.fusions}　Боссы · ${S.bosses}</p>
+        ${btn('Начать заново','reset',busy())}`:`<p>${RiftFront.demo?'Тренировка не изменяет прогресс.':'После выбора первого бойца здесь появятся экспорт, импорт и резервная копия. Настройки уже сохраняются в браузере.'}</p>`;
+    view.innerHTML=`<section class="game-settings">
+      <div class="pref-head"><div><small>PIXEL RIFT　/　ALPHA 0.1</small><h1 ${menu?'id="frontSettingsTitle"':''}>Настройки</h1></div>
+      <button id="${idOf('prefReset')}" ${busy()?'disabled':''} title="Сбросить параметры всех вкладок, сохранив прогресс">↺ По умолчанию</button>
+      ${menu?'<button class="front-close" type="button" data-front-close aria-label="Закрыть">×</button>':''}</div>
+      <div class="pref-nav">${Object.entries(tabs).map(([k,n])=>`<button aria-controls="${idOf('pref-'+k)}" aria-pressed="${selected===k}" data-pref="${k}">${n}</button>`).join('')}</div>
+      ${section('audio','Аудиомикшер',`<div class="row"><button ${menu?'data-sound':'data-action="setting:sound"'} aria-pressed="${cfg.sound}">Звук · ${cfg.sound?'ВКЛ':'ВЫКЛ'}</button>
+        <select id="${idOf('sampleChannel')}" aria-label="Образец звука"><option value="shield">Бой</option><option value="click">Интерфейс</option><option value="wind">Окружение</option><option value="jotaro-ora">Реплика</option></select><button id="${idOf('sampleCue')}">▷ Проверить звук</button></div>`+
+        level('master','Общая громкость')+tick('music','Музыка','musicOn')+level('musicVolume','Громкость музыки')+
+        level('volume','Все эффекты и голоса','mediaVolume')+level('voiceLevel','Голоса персонажей')+level('battleLevel','Боевые эффекты')+level('uiLevel','Звуки интерфейса')+
+        tick('ambient','Звуки окружения','ambienceSetting','На арене слышны ветер и птицы.')+level('ambientLevel','Атмосфера')+tick('adaptiveAudio','Адаптивный звук','adaptiveAudio','На высоких скоростях повторяющиеся звуки звучат реже.'))}
+      ${section('video','Изображение и движение',choose('fx','Боевые эффекты','fxQuality',[['high','Полные'],['low','Упрощённые']])+
         choose('air','Окружение','airMotion',[['full','Динамичное'],['low','Статичное'],['off','Выкл.']])+
         level('particles','Интенсивность частиц')+tick('shake','Сотрясение при ударе')+tick('flashes','Вспышки попаданий')+
         tick('quiet','Уменьшить движение')+
-        choose('scale','Масштаб интерфейса','prefScale',[90,100,110,120].map(v=>[v,v+'%']))+
         choose('fps','Частота отрисовки эффектов','prefFps',[[0,'Без ограничения'],[60,'60 FPS'],[30,'30 FPS']])+
-        '<div class="row"><button id="prefFull">Полноэкранный режим · F11</button></div>')}
-      ${section('audio',`<div class="row">${btn('Звук · '+(cfg.sound?'ВКЛ':'ВЫКЛ'),'setting:sound')}<select id="sampleChannel" aria-label="Образец звука"><option value="shield">Бой</option><option value="click">Интерфейс</option><option value="wind">Окружение</option><option value="jotaro-ora">Реплика</option></select><button id="sampleCue">Проверить звук</button></div>`+
-        level('master','Общая громкость')+tick('music','Музыка','musicOn')+level('musicVolume','Громкость музыки')+
-        level('volume','Все эффекты','mediaVolume')+level('voiceLevel','Реплики')+level('battleLevel','Звуки боя')+level('uiLevel','Интерфейс')+
-        tick('ambient','Звуки окружения','ambienceSetting')+level('ambientLevel','Атмосфера')+tick('adaptiveAudio','Адаптация звука к скорости боя'))}
-      ${section('play',tick('numbers','Числа урона и лечения')+tick('confirmFarm','Подтверждать включение автофарма')+
-        tick('notices','Всплывающие уведомления')+tick('copy','Применять скопированные характеристики'))}
-      ${section('saves',`<p>Прогресс сохраняется в этом браузере. Для переноса на другое устройство скачай JSON.</p>
-        <div class="row">${btn('Экспорт JSON','export',busy(),'primary')}${btn('Импорт JSON','import',busy())}</div>
-        <h3>Локальная резервная копия</h3><p id="snapshotInfo"></p>
-        <div class="row"><button id="snapshotSave" ${busy()?'disabled':''}>Создать копию</button><button id="snapshotLoad" disabled>Восстановить</button></div>
-        <h3>Текущий прогресс</h3><p>Победы · ${S.wins}　Поражения · ${S.loss}　Поимки · ${S.caught}　Слияния · ${S.fusions}　Боссы · ${S.bosses}</p>
-        ${btn('Начать заново','reset',busy())}`)}
+        `<div class="row"><button id="${idOf('prefFull')}">${document.fullscreenElement?'Выйти из полноэкранного режима':'На весь экран'}</button></div>`)}
+      ${section('play','Правила отряда',tick('confirmFarm','Подтверждать включение автофарма','confirmFarm','Спрашивать перед запуском серии автоматических боёв.')+
+        tick('copy','Применять скопированные характеристики','copy','Можно отключить без потери перенесённых значений.'))}
+      ${section('ui','Игровой интерфейс',choose('scale','Масштаб в игре','prefScale',[90,100,110,120].map(v=>[v,v+'%']))+
+        tick('numbers','Числа урона и лечения')+tick('notices','Всплывающие уведомления'))}
+      ${section('saves','Данные игрока',saves)}
+      <div class="pref-status" role="status"></div>
     </section>`;
+    const notify=msg=>view.querySelector('.pref-status').textContent=msg;
+    if(menu){
+      const sound=view.querySelector('[data-sound]');
+      sound.onclick=()=>{
+        const on=!RiftFront.preferences().sound;
+        RiftFront.updatePreferences({sound:on});
+        sound.setAttribute('aria-pressed',String(on));
+        sound.textContent='Звук · '+(on?'ВКЛ':'ВЫКЛ');
+      };
+      for(const b of view.querySelectorAll('[data-action]'))b.onclick=()=>view.close();
+      view.onclose=stopSample;
+    }
     for(const button of view.querySelectorAll('[data-pref]'))button.onclick=()=>{
-      tab=button.dataset.pref;
-      for(const b of view.querySelectorAll('[data-pref]'))b.setAttribute('aria-pressed',String(tab===b.dataset.pref));
-      for(const k of Object.keys(tabs))$('pref-'+k).hidden=k!==tab;
+      selected=button.dataset.pref;
+      if(!menu)tab=selected;
+      stopSample();notify('');
+      for(const b of view.querySelectorAll('[data-pref]'))b.setAttribute('aria-pressed',String(selected===b.dataset.pref));
+      for(const k of Object.keys(tabs))field('pref-'+k).hidden=k!==selected;
     };
-    for(const field of view.querySelectorAll('[data-option]')){
-      const key=field.dataset.option;
+    for(const control of view.querySelectorAll('[data-option]')){
+      const key=control.dataset.option;
       const change=()=>{
         if(key==='copy'&&busy())return;
-        if(field.type==='range'){
-          S.settings[key]=+field.value/100;
-          field.previousElementSibling.value=field.value+'%';
-        }else S.settings[key]=field.type==='checkbox'?field.checked:typeof defaults[key]==='number'?+field.value:field.value;
-        applyAppearance();RiftMedia.applyPreferences();save();
+        let value=control.type==='checkbox'?control.checked:typeof defaults[key]==='number'?+control.value:control.value;
+        if(control.type==='range'){
+          value/=100;
+          control.previousElementSibling.value=control.value+'%';
+          control.style.setProperty('--pct',control.value+'%');
+        }
+        RiftFront.updatePreferences({[key]:value});
       };
-      if(field.type==='range')field.oninput=change;else field.onchange=change;
+      if(control.type==='range')control.oninput=change;else control.onchange=change;
     }
-    $('sampleCue').onclick=async()=>{
-      if(!S.settings.sound){toast('Сначала включи звук.');return;}
-      const key=$('sampleChannel').value;
+    field('sampleCue').onclick=async()=>{
+      stopSample();notify('');
+      if(!RiftFront.preferences().sound){notify('Сначала включи звук.');return;}
+      const key=field('sampleChannel').value;
       if(await RiftMedia.unlock()){
-        const voice=RiftMedia.sound(key,{gain:.55});
-        if(!voice)toast('Образец недоступен. Проверь локальные материалы.');
-        if(key==='wind'&&voice)setTimeout(()=>{try{voice.stop();}catch{}},2200);
-      }
+        if(!field('sampleCue')||menu&&!view.open||selected!=='audio')return;
+        const voice=RiftMedia.sound(key,{gain:.55,preview:true});
+        sample=voice;
+        if(!voice)notify('Образец недоступен. Проверь локальные материалы.');
+        if(key==='wind'&&voice)setTimeout(()=>{if(sample===voice)stopSample();},2200);
+      }else notify('Браузер заблокировал звук.');
     };
-    $('prefReset').onclick=()=>{
+    field('prefReset').onclick=()=>{
       if(!busy()&&confirm('Восстановить настройки по умолчанию? Прогресс сохранится.')){
-        Object.assign(S.settings,defaults,{arena:'auto'});RiftMedia.applyPreferences();commit();
+        RiftFront.updatePreferences({...defaults,arena:'auto'});
+        if(menu)settings(view,selected);else render();
       }
     };
-    $('prefFull').onclick=async()=>{
+    field('prefFull').onclick=async()=>{
       try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}
-      catch{toast('Полноэкранный режим недоступен. Попробуй F11.');}
+      catch{notify('Полноэкранный режим недоступен. Попробуй F11.');}
     };
+    if(!progress)return;
+
     // A manual snapshot survives autosaves and is distinct from the rotating fallback.
     const manual=KEY+'-manual';
     function snapshot(){
       try{return parseSave(localStorage.getItem(manual));}catch{return null;}
     }
     const stored=snapshot();
-    $('snapshotInfo').textContent=stored?'Бойцов · '+stored.units.length+'　Побед · '+stored.wins+'. Копия сохраняется до ручной замены.':'Копия ещё не создана. Автоматический резерв хранится отдельно.';
-    $('snapshotLoad').disabled=busy()||!stored;
-    $('snapshotSave').onclick=()=>{
+    field('snapshotInfo').textContent=stored?'Бойцов · '+stored.units.length+'　Побед · '+stored.wins+'. Копия сохраняется до ручной замены.':'Копия ещё не создана. Автоматический резерв хранится отдельно.';
+    field('snapshotLoad').disabled=busy()||!stored;
+    field('snapshotSave').onclick=()=>{
       if(busy()||(snapshot()&&!confirm('Заменить резервную копию?')))return;
-      try{localStorage.setItem(manual,JSON.stringify(S));render();}catch{toast('Нет места для копии. Экспортируй JSON.');}
+      try{localStorage.setItem(manual,JSON.stringify(S));if(menu)settings(view,selected);else render();}catch{notify('Нет места для копии. Экспортируй JSON.');}
     };
-    $('snapshotLoad').onclick=()=>{
+    field('snapshotLoad').onclick=()=>{
       const data=snapshot();
       if(busy()||!data||!confirm('Заменить текущий прогресс резервной копией?'))return;
+      if(menu)view.close();
       S=data;world=0;group=0;auto=false;event=null;last='';prepare();RiftMedia.applyPreferences();commit();
     };
   }
+  document.addEventListener('fullscreenchange',()=>{
+    for(const button of document.querySelectorAll('#prefFull,#front-prefFull'))button.textContent=document.fullscreenElement?'Выйти из полноэкранного режима':'На весь экран';
+  });
   function applyAppearance(){
-    const cfg=S?.settings||{};
+    const cfg=window.RiftFront?.preferences()||S?.settings||{};
     $('gameShell').style.zoom=[90,110,120].includes(cfg.scale)?cfg.scale/100:'';
     document.body.classList.toggle('quiet',!!cfg.quiet);
     document.body.classList.toggle('no-hit-shake',cfg.shake===false);

@@ -1,0 +1,19 @@
+#riftBook{width:min(1060px,94vw);max-width:96vw;height:min(800px,90vh);max-height:94vh;padding:0;border:1px solid #85704e;border-radius:20px;background:radial-gradient(ellipse at 92% 0,#29454a,transparent 58%),#0f1d24;color:#fff4df;box-shadow:0 28px 100px #000b}
+#riftBook[open]{display:flex;flex-direction:column}
+#riftBook::backdrop{background:#020a10bf;backdrop-filter:blur(6px)}
+#riftBook header{position:static;background:none;display:flex;justify-content:space-between;padding:20px 4%;align-items:center;border-bottom:1px solid #ffffff20}
+#riftBook h2{margin:5px 0 0;font:700 28px Georgia,serif}
+#riftBook small{color:#efc888;letter-spacing:2px;font:600 11px system-ui}
+.bookGrid{display:grid;grid-template-columns:205px 1fr;gap:3%;padding:22px 4%;min-height:0;flex:1}
+.bookGrid>div,.bookGrid article{position:relative;overflow:auto;scrollbar-color:#826e50 transparent}
+.bookGrid nav{display:grid;gap:3px;margin-top:12px}
+.bookGrid input{width:100%;padding:10px;border-radius:10px;background:#0a141b;color:inherit;border:1px solid #ffffff30}
+.bookGrid nav button{text-align:left;background:none;border:1px solid transparent;box-shadow:none;padding:9px 12px;color:#cadadf}
+.bookGrid nav button:hover,.bookGrid nav button.selected{background:#e8c18019;border-color:#e8c18055;color:#f6cb86}
+.bookGrid [hidden]{display:none}
+.bookGrid section{overflow:auto;padding:21px 24px;margin:0 8px 14px 0;background:#09141c91;border:1px solid #ffffff14;border-radius:14px}
+.bookGrid h3{color:#f5ce92;font:600 21px Georgia,serif;margin:0 0 10px}
+.bookGrid p{font:15px/1.65 system-ui;color:#d4e0e5;white-space:pre-line;margin:0}
+.bookGrid .mini{float:right;width:104px;height:120px;object-fit:contain;margin:0 0 12px 18px}
+@media(max-width:750px){.bookGrid{grid-template-columns:1fr;grid-template-rows:auto 1fr}.bookGrid nav{display:flex;overflow:auto}.bookGrid nav button{white-space:nowrap}.bookGrid section{padding:14px}.bookGrid .mini{width:64px;height:78px}}
+@media(max-height:680px){#mainMenu .front-nav button{min-height:32px;padding-block:5px}#mainMenu .front-nav{margin-top:12px}}

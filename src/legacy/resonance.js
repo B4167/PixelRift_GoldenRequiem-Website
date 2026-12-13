@@ -45,7 +45,6 @@
     kira:{effect:'mark',sound:'tension'}
   };
   const moriohHits={josuke:'punch2',okuyasu:'heavy',koichi:'punch1',kira:'punch3'};
-  const visualLayers=['body','stand','portrait'];
   const dioImpactTint='sepia(.44) saturate(1.25)';
   const dioTimeTint='sepia(.54) hue-rotate(52deg) saturate(.7)';
   const jotaroTint='sepia(.85) saturate(1.65) hue-rotate(172deg)';
@@ -113,8 +112,8 @@
     try{await c.resume();unlocked=c.state==='running';master.gain.setTargetAtTime(vol(),c.currentTime,.02);for(const v of voices)if(v.player)v.player.volume=v.gain*vol()*level(v.channel);return unlocked;}catch{return false;}
   }
   function hush(){for(const v of voices){try{v.stop();}catch{}}voices.clear();ambientVoice=null;}
-  function sound(key,{gain=.6,rate=1,pan=0,loop=false,bypass=false,battleCue=false}={}){
-    if(!musicAllowed||(!options().sound&&!bypass)||!unlocked||!ctxAudio||document.hidden)return null;
+  function sound(key,{gain=.6,rate=1,pan=0,loop=false,bypass=false,battleCue=false,preview=false}={}){
+    if((!musicAllowed&&!preview)||(!options().sound&&!bypass)||!unlocked||!ctxAudio||document.hidden)return null;
     if(!buffers.has(key))return null;
     const now=performance.now();
     const group=Object.keys(combatGroups).find(name=>combatGroups[name].has(key));
@@ -164,46 +163,30 @@
     }
   }
   function loadImage(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('image decode'));i.src=src;});}
-  function visualId(id,layer){return `visual.${id}.${layer}`;}
-  function visualAsset(id,layer){
-    const key=visualId(id,layer);
+  // Every surface shares the same approved PNG. A missing file never selects a different drawing.
+  function visualAsset(id){
+    const key='visual.'+id+'.body';
     const image=images.get(key);
     return image?{image,meta:RiftAssets.entries[key].meta||{}}:null;
   }
-  function hasCombinedBody(id){return featured.has(id)&&visualAsset(id,'body')?.meta.combined===true;}
-  function visualScale(meta,enemy){
-    return (meta.facesRight!==false)===!enemy?1:-1;
-  }
-  function standVisual(id,enemy){
-    const art=visualAsset(id,'stand');
-    if(!art)return standArt(id);
-    return `<img class="stand-image" src="${art.image.src}" alt="" style="scale:${visualScale(art.meta,enemy)} 1">`;
-  }
-  function standLayer(u,name,enemy){
-    const art=visualAsset(u.id,'stand');
-    let style='';
-    if(art){
-      const {meta,image}=art;
-      const x=Number.isFinite(meta.offsetX)?meta.offsetX:.2;
-      const y=Number.isFinite(meta.offsetY)?meta.offsetY:-.04;
-      const height=Number.isFinite(meta.height)?meta.height:1.04;
-      style=`style="--stand-x:${(enemy?x:-x)*100}%;--stand-y:${y*100}%;--stand-height:${height*100}%;--stand-ratio:${image.naturalWidth}/${image.naturalHeight}"`;
-    }
-    return `<div class="stand-ghost ${art?'part-stand':''}" title="${name}" ${style}>${standVisual(u.id,enemy)}</div>`;
+  function placeholder(id,cls){
+    const text=featured.has(id)?'Спрайт недоступен':'Спрайт в разработке';
+    const name=DATA[id].name;
+    const mark=name.split(' ').length>1?name.split(' ').map(word=>word[0]).join('').slice(0,2):name.slice(0,2);
+    return `<span class="${cls} sprite-placeholder" data-mark="${mark.toUpperCase()}" data-character="${id}" role="img" aria-label="${name} · ${text}" title="${name} · ${text}"><span>${text}</span></span>`;
   }
   function bodyVisual(u){
-    const art=visualAsset(u.id,'body');
-    if(!art)return pic(u,'sprite');
-    const {image,meta}=art, flip=visualScale(meta,u.side==='enemy');
+    const art=visualAsset(u.id);
+    if(!art)return placeholder(u.id,'arena-placeholder');
+    const {image,meta}=art, flip=(meta.facesRight!==false)===(u.side!=='enemy')?1:-1;
     const x=Number.isFinite(meta.feetX)?meta.feetX:.5;
     const y=Number.isFinite(meta.feetY)?meta.feetY:1;
-    return `<span class="actor-body" style="--foot-x:${(flip===1?x:1-x)*100}%;--foot-y:${y*100}%;--body-ratio:${image.naturalWidth}/${image.naturalHeight}"><img src="${image.src}" alt="" style="scale:${flip} 1"></span>`;
+    return `<span class="actor-body" style="--foot-x:${(flip===1?x:1-x)*100}%;--foot-y:${y*100}%;--body-ratio:${image.naturalWidth}/${image.naturalHeight}"><img data-character="${u.id}" src="${image.src}" alt="" style="scale:${flip} 1"></span>`;
   }
-  const previousPic=pic;
   pic=function(u,cls='mini'){
-    if(cls!=='mini'||!featured.has(u.id))return previousPic(u,cls);
-    const combined=hasCombinedBody(u.id),art=visualAsset(u.id,combined?'body':'portrait');
-    return art?`<img class="mini part-portrait ${combined?'combined-portrait':''}" data-character="${u.id}" src="${art.image.src}" alt="">`:previousPic(u,cls);
+    if(cls==='sprite')return bodyVisual(u);
+    const art=visualAsset(u.id);
+    return art?`<img class="${cls} part-portrait combined-portrait" data-character="${u.id}" src="${art.image.src}" alt="${DATA[u.id].name}">`:placeholder(u.id,cls);
   };
   const loadProgress={completed:0,total:0};
   async function preload(){
@@ -217,8 +200,8 @@
     for(const [k,v]of Object.entries(RIFT_PACK.vfx))tasks.push(loadImage(v.src).then(i=>{images.set(k,i);stats.images++;}).catch(()=>failed.push(k)).finally(step));
     for(const [k,v]of Object.entries(RIFT_PACK.environment))tasks.push(loadImage(v).then(i=>{images.set('env:'+k,i);stats.images++;}).catch(()=>failed.push(k)).finally(step));
     for(const [k,v]of Object.entries(GOLDEN_MEDIA.images))tasks.push(loadImage(v).then(i=>{images.set('gold:'+k,i);stats.images++;}).catch(()=>failed.push('gold:'+k)).finally(step));
-    for(const id of featured)for(const layer of visualLayers){
-      const key=visualId(id,layer),src=RiftAssets.entries[key]&&RiftAssets.url(key);
+    for(const id of featured){
+      const key='visual.'+id+'.body',src=RiftAssets.entries[key]&&RiftAssets.url(key);
       if(!src)continue;
       loadProgress.total++;
       tasks.push(loadImage(src).then(i=>{images.set(key,i);stats.images++;}).catch(()=>failed.push(key)).finally(step));
@@ -247,7 +230,7 @@
   }
   function position(u,feet=false){
     const arena=document.querySelector('.arena'),el=u&&document.querySelector(`[data-fighter="${u.uid}"]`);if(!arena||!el)return null;
-    const a=arena.getBoundingClientRect(),r=el.getBoundingClientRect(),c=el.querySelector('.actor-body, .actor-wrap > canvas'),s=c?.getBoundingClientRect()||r;
+    const a=arena.getBoundingClientRect(),r=el.getBoundingClientRect(),c=el.querySelector('.actor-body, .arena-placeholder'),s=c?.getBoundingClientRect()||r;
     return{x:s.left-a.left+s.width/2,y:s.top-a.top+s.height*(feet?.92:.55)};
   }
   function fx(key,p,scale=2.2,{delay=0,ttl=0,flip=false,rate=1,tint='',duringStop=false,to=null,bend=0}={}){
@@ -419,7 +402,7 @@
     if(!a||!t||options().quiet||!['battle','studio'].includes(page))return;
     const arena=document.querySelector('.arena'),p=position(a),q=position(t),el=document.querySelector(`[data-fighter="${a.uid}"]`);if(!arena||!p||!q)return;
     if(stardustCues[a.id]&&!stardustCues[a.id].melee)return;
-    if(a.id==='jotaro'||hasCombinedBody(a.id)){
+    if(visualAsset(a.id)){
       if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
       const actor=el?.querySelector('.actor-wrap');
       if(!actor)return;
@@ -434,12 +417,6 @@
         {translate:'0px 0px',offset:1}
       ],{duration});
     }
-    const ghost=document.createElement('div');ghost.className='stand-flight'+(a.side==='enemy'?' reverse':'');
-    const duration=Math.max(170,(ult?650:470)/speed);
-    ghost.style.cssText=`left:${p.x}px;top:${p.y}px;--dx:${(q.x-p.x)*.91}px;--dy:${q.y-p.y}px;--duration:${duration}ms;`;
-    if(STANDS[a.id])ghost.innerHTML=standVisual(a.id,a.side==='enemy');else {const c=el?.querySelector('canvas');if(c){const cc=document.createElement('canvas');cc.width=c.width;cc.height=c.height;cc.getContext('2d').drawImage(c,0,0);ghost.append(cc);}}
-    arena.append(ghost);el?.classList.add('summoning');el?.classList.add('attack');
-    setTimeout(()=>{ghost.remove();el?.classList.remove('summoning','attack');},duration+30);
   };
   function emit(e){B?.observe?.(e);if(queue)queue.push(e);else play(e);}
   function impact(e){
@@ -879,14 +856,13 @@
       report={draw:true,name,kind,turns:150,money:0,drops:[]};
       log(last);syncMusic();render();return;
     }
-    const battle=B,money=S.money,before=new Set(S.units.map(u=>u.uid)),known=new Set(Object.keys(S.dex)),turns=B.round,wasRun=!!run;
+    const battle=B,money=S.money,before=new Set(S.units.map(u=>u.uid)),known=new Set(Object.keys(S.dex)),turns=B.round;
     clearJobs();fxObjects=[];originalFinish(win);
     const drops=S.units.filter(u=>!before.has(u.uid));report={win,turns,money:S.money-money,drops:drops.map(u=>{const fresh=!known.has(u.id);known.add(u.id);return {...u,fresh};}),name:battle.config.name,kind:battle.config.kind};
     if(!win)sound('lose',{gain:.33,battleCue:true});
     else if(drops.length)sound(drops.some(u=>u.v>=3)?'legend':'rare',{gain:.4,battleCue:true});
     syncMusic();
     if(page==='battle'){render();if(drops.length)elementFX('reveal',document.querySelector('.reward-unit'),1.8);if(report.money>0)elementFX('gem',document.querySelector('.receipt-top'),1.3);}
-    if(wasRun&&run&&$('modal').open)paint($('modal'));
   };
   function currentScene(){
     if(page==='studio')return document.body.dataset.labArena||(characterDemo?'morioh':'training');
@@ -919,9 +895,9 @@
     const head=isFeatured
       ? `<div class="fighter-identity"><span class="fighter-portrait">${pic(u)}</span><b title="${u.name}">${u.name}</b>${profileButton(u.id)}</div>`
       : `<b>${u.name}</b>`;
-    const combined=hasCombinedBody(u.id),stand=s&&!combined?standLayer(u,s[0],enemy):'';
+    const combined=visualAsset(u.id);
     return `<div class="fighter ${isFeatured?'part-three':''} ${combined?u.id+'-combined':''} ${enemy?'enemy':''} ${u.hp<=0?'dead':''}" data-fighter="${u.uid}" style="--unit-accent:${s?s[1]:DATA[u.id].color}">
-      <div class="actor-wrap"><div class="unit-shadow"></div>${stand}${isFeatured?bodyVisual(u):pic(u,'sprite')}</div>
+      <div class="actor-wrap"><div class="unit-shadow"></div>${bodyVisual(u)}</div>
       <div class="tag">${head}${u.v?`<span class="variant-label">${VARIANTS[u.v]}</span>`:''}
         <div class="bar" role="progressbar" aria-label="Здоровье" aria-valuenow="${Math.max(0,u.hp)}" aria-valuemax="${u.max}"><i style="width:${100*Math.max(0,u.hp)/u.max}%"></i></div>
         <div class="statline"><span class="hp">${u.hp}/${u.max}</span><span class="red">${u.atk} ATK</span><span class="cd">${u.period-u.turn%u.period}</span></div>
@@ -986,11 +962,10 @@
     const part=data.part||(['dio','jotaro',...STARDUST_PREVIEW].includes(id)?3:4);
     const hp=unit?stat(unit,'hp'):data.hp;
     const atk=unit?stat(unit,'atk'):data.atk;
-    const art=hasCombinedBody(id)?visualAsset(id,'body'):null;
     modal(data.name,`<article class="dio-profile">
       <button class="dio-profile-close" type="button" aria-label="Закрыть досье" data-action="close">×</button>
       <div class="dio-profile-hero">
-        <figure>${art?`<img src="${art.image.src}" alt="${data.name} и ${stand}">`:pic(mk(id))}<figcaption>${stand}</figcaption></figure>
+        <figure>${pic(mk(id),'profile-sprite')}<figcaption>${stand}</figcaption></figure>
         <div>
           <div class="eyebrow">JoJo’s Bizarre Adventure · Часть ${part}</div>
           <h3>${part===2?'Battle Tendency':part===3?'Stardust Crusaders':'Diamond is Unbreakable'}</h3>
@@ -1010,7 +985,7 @@
   }
   function addProfileLinks(view){
     for(const id of featured){
-      const art=`[data-character="${id}"],[data-art="${id}"]`;
+      const art=`[data-character="${id}"]`;
       for(const row of $('squad').querySelectorAll(`.unitrow:has(${art})`))row.insertAdjacentHTML('beforeend',profileButton(id));
       if(page==='dex'||page==='codex'){
         for(const card of view.querySelectorAll(`.codex-head:has(${art}), .card:not(.locked):has(${art})`))card.insertAdjacentHTML('beforeend',profileButton(id));
@@ -1324,7 +1299,7 @@
       }:null;
       const selector=view.querySelector('#trainingHero');
       if(selector)selector.onchange=()=>{previewSerial++;clearJobs();demoId=selector.value;render();};
-      paint();getSurface();
+      getSurface();
       return;
     }
     const previousPage=view.dataset.page;
@@ -1367,7 +1342,7 @@
       window.RiftFront?.setRegion?.(key==='ruins'?'tendency':['cairo','mansion'].includes(key)?'stardust':'morioh');
     }
     addProfileLinks(view);
-    paint();attachControls();getSurface();ambient();syncMusic();
+    attachControls();getSurface();ambient();syncMusic();
   };
   const baseAction=action;
   action=function(a,confirmed=false){
@@ -1453,6 +1428,11 @@
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();ctxAudio?.suspend().catch(()=>{});}else if(unlocked){ctxAudio?.resume().then(ambient).catch(()=>{});}});
   document.body.style.setProperty('--golden-bg',`url('${GOLDEN_MEDIA.images.naples}')`);
-  window.RiftMedia={leaveLab,seededRandom,music,stats,failed,ready:preload(),preview,sound,unlock,images,buffers,applyPreferences,setSessionActive,openCharacterDemo,closeCharacterDemo,get loadProgress(){return {...loadProgress};},get activeEffects(){return fxObjects.length;},get activeVoices(){return voices.size;},get queueRunning(){return queueRunning;}};
-  requestAnimationFrame(frame);render();
+  window.RiftMedia={leaveLab,seededRandom,music,stats,failed,ready:preload().then(result=>{
+    // The menu releases input only after the actual sprites have reached the first frame.
+    if(S)prepare();
+    render();
+    return result;
+  }),preview,sound,unlock,images,buffers,applyPreferences,setSessionActive,openCharacterDemo,closeCharacterDemo,get loadProgress(){return {...loadProgress};},get activeEffects(){return fxObjects.length;},get activeVoices(){return voices.size;},get queueRunning(){return queueRunning;}};
+  requestAnimationFrame(frame);
 })();
