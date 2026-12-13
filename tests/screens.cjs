@@ -15,6 +15,8 @@ fs.mkdirSync(out,{recursive:true});
  const shot=async n=>{await sleep(330);await p.screenshot({path:out+'/'+n+'.png'})};
  const act=k=>click('[data-action="'+k+'"]');
  await p.goto(pathToFileURL(process.argv[3]||'index.local.html').href);
+ await p.click('[data-lang=ru]');await p.click('#gateContinue');
+
  await click('#frontOptions');
  assert.equal(await p.locator('#frontSettings [data-pref]').count(),5);
  await shot('menu-mixer');

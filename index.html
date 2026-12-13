@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="styles/journey.css">
   <link rel="stylesheet" href="styles/sprites.css">
   <link rel="stylesheet" href="styles/book.css">
+  <link rel="stylesheet" href="styles/language.css">
 </head>
 <body>
   <div id="front" class="front" data-screen="loading">
@@ -28,6 +29,20 @@
       </div>
       <noscript>Для запуска игры включите JavaScript.</noscript>
     </div>
+
+    <section id="languageGate" data-bilingual hidden aria-labelledby="gateTitle">
+      <div class="gate-panel">
+        <div class="gate-brand">PIXEL RIFT</div>
+        <div class="gate-rule"><span>GOLDEN REQUIEM</span></div>
+        <h1 id="gateTitle"><span lang="ru">Выберите язык</span><span lang="en">Select language</span></h1>
+        <div class="gate-options" role="radiogroup" aria-labelledby="gateTitle">
+          <button type="button" role="radio" data-lang="ru" lang="ru"><b>RU</b>Русский<small lang="en">Russian</small></button>
+          <button type="button" role="radio" data-lang="en" lang="en"><b>EN</b>English<small lang="ru">Английский</small></button>
+        </div>
+        <button type="button" id="gateContinue" class="front-button front-primary"><span lang="ru">Продолжить</span>　/　<span lang="en">Continue</span></button>
+        <p><span lang="ru">Язык можно изменить в настройках.</span><br><span lang="en">You can change your language in Settings.</span></p>
+      </div>
+    </section>
 
     <section id="mainMenu" class="front-menu" aria-label="Главное меню" hidden>
       <h1>PIXEL RIFT <span>GOLDEN REQUIEM</span></h1>
@@ -97,6 +112,12 @@
   <div id="toast" role="status"></div>
   </div>
 
+  <script src="src/i18n/core.js"></script>
+  <script src="src/i18n/data.js"></script>
+  <script src="src/i18n/game.js"></script>
+  <script src="src/i18n/battle.js"></script>
+  <script src="src/i18n/ui.js"></script>
+  <script src="src/i18n/guide.js"></script>
   <script src="assets/manifest.js"></script>
   <!-- LOCAL_ASSETS: optional registry is inserted here by tools/assets.py local. -->
   <script src="assets/loader.js"></script>

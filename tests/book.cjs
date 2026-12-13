@@ -13,6 +13,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
   p.on('request',r=>{if(!/^(data:|blob:)/.test(r.url())&&r.url()!==url)errors.push(r.url().slice(0,120))});
   await p.context().setOffline(true);
   await p.goto(url);
+ await p.click('[data-lang=ru]');await p.click('#gateContinue');
+
   const shot=async n=>{await p.waitForTimeout(360);await p.screenshot({path:out+'/'+n+'.png'})};
   await p.waitForSelector('#bootStart:enabled');
   assert.equal(await p.evaluate(()=>!!S),false);

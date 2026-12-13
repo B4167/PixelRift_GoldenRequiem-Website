@@ -18,6 +18,8 @@ fs.mkdirSync(out,{recursive:true});
  const cue=k=>click('[data-media="'+k+'"]');
  await p.context().setOffline(true);
  await p.goto(pathToFileURL(process.argv[2]||'index.local.html').href);
+ await p.click('[data-lang=ru]');await p.click('#gateContinue');
+
  await p.waitForSelector('#bootStart:enabled');await shot('menu');
  assert.equal(await p.textContent('.alpha-label'),'Alpha 0.1');
  await click('#bootStart');await act('starter:josuke');
