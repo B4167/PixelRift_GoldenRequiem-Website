@@ -69,3 +69,11 @@ test_*.png
 # macOS.
 .DS_Store
 /morioh.demo.html
+
+# Local player exports, standalone copies and recovery archives
+pixel-rift-save*.json
+Pixel Rift*.html
+*.bundle
+*.bak
+*.zip.sha256
+/Backups/

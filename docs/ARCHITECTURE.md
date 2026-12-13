@@ -24,12 +24,10 @@ src/journey.js → src/legacy/resonance.js → src/front.js → src/screens.js �
 | `B` | `game.js` | текущий бой (стороны `a` и `b`, раунд) |
 | `page`, `world`, `group`, `speed` | `game.js` | навигация и скорость боя |
 | `mk`, `initial`, `valid`, `save`, `add`, `owned`, `combat`, `prepare`, `start`, `tick`, `finish`, `hit`, `skill`, `ultimate`, `act` | `game.js` | игровое ядро |
-| `DIO_SHEET` | `assets.js` | спрайт-лист DIO |
 | `STANDS`, `ULT` | `stands.js` | стенды и ультимейты |
 | `RIFT_PACK` | `asset-pack.js` | атласы VFX, звуки, окружение |
 | `GOLDEN_MEDIA` | `golden-media.js` | изображения и музыка |
 | `CANON` | `canon.js` | профили JoJo |
-| `HERO_LOOK` | `golden-art.js` | внешний вид бойцов |
 | `window.RiftMedia` | `resonance.js` | загрузка и воспроизведение медиа, звуки, музыка |
 
 ## Данные и сохранения
@@ -42,7 +40,7 @@ src/journey.js → src/legacy/resonance.js → src/front.js → src/screens.js �
 
 ## Ресурсы
 
-Во время обычной игры ресурсы читаются из `assets/` через `assets/manifest.js` и `assets/loader.js`; большие Base64-объекты больше не обязательны. `asset-pack.js`, `golden-media.js` и `assets.js` сохраняют прежние глобальные имена как совместимые обёртки. `assets/private/` подключается только через игнорируемый `index.local.html`. Отсутствующие приватные материалы используют fallback. `tools/bundle.py` создаёт Base64 только в игнорируемом `dist/`.
+Во время обычной игры ресурсы читаются из `assets/` через `assets/manifest.js` и `assets/loader.js`; большие Base64-объекты больше не обязательны. `asset-pack.js` и `golden-media.js` сохраняют прежние глобальные имена как совместимые обёртки. `assets/private/` подключается через игнорируемый `index.local.html` или флаг `--with-private`. Отсутствующие приватные материалы используют fallback. `tools/bundle.py` создаёт Base64 в автономном HTML вне Git.
 
 ## Инструменты и тесты
 
@@ -58,9 +56,3 @@ src/journey.js → src/legacy/resonance.js → src/front.js → src/screens.js �
 
 - `game.js` и `resonance.js` используют общие глобальные имена. Порядок их загрузки важен.
 - Автономная HTML-сборка встраивает CSS, JS и файлы из манифеста; в обычном запуске они читаются отдельно.
-
-## Что сознательно не сделано
-
-Каталоги `src/core`, `src/battle`, `src/interface`, `data/`, `assets/characters`, `assets/stands`
-и подобные **не создавались**: они появятся, когда в них будет реальный код и ресурсы.
-Пустые заготовки только запутывают агентов.
