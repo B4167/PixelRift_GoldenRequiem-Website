@@ -9,6 +9,8 @@ async function check(browser,file){
   p.on('pageerror',e=>errors.push(e.message));
   await p.context().setOffline(true);
   await p.goto(pathToFileURL(file).href);
+ await p.click('[data-lang=ru]');await p.click('#gateContinue');
+
   const enter=()=>p.click('#bootStart:enabled');
   async function verify(selector){
     const count=await p.evaluate(async selector=>{

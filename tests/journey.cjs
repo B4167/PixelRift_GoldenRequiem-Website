@@ -21,6 +21,8 @@ fs.mkdirSync(out,{recursive:true});
    await click('[data-action="'+k+'"]');
  };
  await p.goto(pathToFileURL(process.argv[3]||'index.local.html').href);
+ await p.click('[data-lang=ru]');await p.click('#gateContinue');
+
  await click('#bootStart');await act('starter:josuke');
  await shot('start');
  await p.locator('.journey').scrollIntoViewIfNeeded();

@@ -14,6 +14,8 @@ fs.mkdirSync(out,{recursive:true});
  const click=s=>p.locator(s).first().click();
  const act=k=>click('[data-action="'+k+'"]');
  await p.goto(pathToFileURL(process.argv[3]||'index.local.html').href);
+ await p.click('[data-lang=ru]');await p.click('#gateContinue');
+
  await click('#bootStart');await act('starter:josuke');
  const session=await p.context().newCDPSession(p);
  await session.send('Performance.enable');

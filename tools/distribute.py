@@ -42,6 +42,17 @@ def git(*args):
 
 def credits(commit, approved):
     return f"""Pixel Rift · Golden Requiem — Alpha 0.1
+B4167 · developed with Codex · Source revision {commit}
+Test edition for gameplay review. JoJo and its characters belong to their
+respective owners. No affiliation with the original publishers. Character
+artwork, original voices, anime clips and unverified audio are excluded.
+Music by Kevin MacLeod, converted to Ogg Vorbis (CC BY 4.0).
+Interface sounds by Kenney, Emperor sound by kurt, fire and smoke by
+Reactorcore, and selected PVFX Foundry sheets and metadata by Studio
+Deimos (CC0). Pixel Rift also includes custom effects. Arena scenes use
+Legacy Fantasy and Debug Map by Anokolisa. Menu backgrounds, panoramas
+and map created with ImageGen. Audex font by GGBotNet. Credits and links below.
+
 Проект B4167 · разработка с помощью Codex
 Исходный коммит {commit}
 
@@ -87,7 +98,19 @@ def package(directory, commit):
     files = {
         "Pixel Rift.html": html.replace("<head>", f'<head>\n<meta name="revision" content="{commit}">', 1),
         "Как начать играть.txt": f"""PIXEL RIFT · GOLDEN REQUIEM
-Alpha 0.1 · тестовая версия без рисунков бойцов и озвучки
+Alpha 0.1 · Test edition / Тестовая версия
+
+1. Extract the entire ZIP into a permanent folder.
+2. Double-click Pixel Rift.html to open it in Chrome or Edge.
+3. Choose English, select Continue, then Play. No installation or network needed.
+4. Open the Player Guide from the menu or use the second HTML file.
+
+This edition uses neutral icons and excludes private voice recordings.
+Progress is local to your browser. Export a JSON save in Settings before
+moving the game or switching browsers. Use a separate profile to start fresh.
+Source revision {commit}
+
+Тестовая версия без рисунков бойцов и озвучки
 
 1. Распакуйте архив в постоянную папку.
 2. Откройте «Pixel Rift.html» двойным щелчком в Chrome или Edge.
@@ -104,7 +127,13 @@ Alpha 0.1 · тестовая версия без рисунков бойцов 
 Собрано из коммита {commit}
 """,
         "Руководство игрока.html": guide,
-        "История изменений.txt": re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", changes).replace(chr(96), ""),
+        "История изменений.txt": """Alpha 0.1 · English summary
+Russian and English on first launch, instant language switching in Interface,
+bilingual searchable field guide and localized battle reports. Includes the
+journey map, training lab, shared settings, save recovery and updated sprite
+loading. Ten core JoJo fighters, four more in training. Save format remains v2.
+
+""" + re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", changes).replace(chr(96), ""),
         "Сведения о материалах.txt": credits(commit, approved),
     }
     for name, text in files.items():

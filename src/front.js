@@ -53,6 +53,38 @@ window.RiftFront = (() => {
     copy:true,numbers:true,confirmFarm:false,notices:true};
   let localPreferences = {};
   try { localPreferences = JSON.parse(localStorage.getItem(preferenceKey)) || {}; } catch {}
+  if(!localPreferences||typeof localPreferences!=='object'||Array.isArray(localPreferences))localPreferences={};
+  let locale=localPreferences.language;
+  RiftI18n.setLanguage(locale);
+  RiftI18n.observe();
+  const gate=$('languageGate');
+  const choices=[...gate.querySelectorAll('[data-lang]')];
+  let pending=navigator.language.startsWith('ru')?'ru':'en';
+  function highlight(choice){
+    pending=choice;
+    for(const card of choices){
+      const on=card.dataset.lang===choice;
+      card.setAttribute('aria-checked',String(on));
+      card.tabIndex=on?0:-1;
+      if(on)card.focus({preventScroll:true});
+    }
+  }
+  for(const card of choices)card.onclick=()=>highlight(card.dataset.lang);
+  gate.addEventListener('keydown',e=>{
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+    e.preventDefault();
+    highlight(pending==='ru'?'en':'ru');
+  });
+  function language(value){
+    if(!RiftI18n.locales.includes(value))return;
+    locale=value;
+    RiftI18n.setLanguage(value);
+    try{localStorage.setItem(preferenceKey,JSON.stringify({...localPreferences,language:value}))}catch{}
+  }
+  $('gateContinue').onclick=()=>{
+    language(pending);
+    show('menu');
+  };
   let playing = false;
   let confirmAction;
   let musicUnlocked = false;
@@ -206,6 +238,8 @@ window.RiftFront = (() => {
     activeCue = null;
   }
 
+  if(localPreferences)delete localPreferences.language;
+
   function preferences() {
     return { ...defaults, ...(!demoOnly && S ? S.settings : localPreferences) };
   }
@@ -213,7 +247,7 @@ window.RiftFront = (() => {
   function storeLocalPreferences(values) {
     localPreferences = Object.fromEntries(Object.keys(defaults).map(key => [key, values[key]]));
     if (demoOnly) return;
-    try { localStorage.setItem(preferenceKey, JSON.stringify(localPreferences)); } catch {}
+    try { localStorage.setItem(preferenceKey, JSON.stringify({...localPreferences,language:locale})); } catch {}
   }
 
   function updateMotion() {
@@ -226,6 +260,8 @@ window.RiftFront = (() => {
     root.hidden = playing;
     $('gameShell').inert = !playing;
     document.body.classList.toggle('rift-session', playing);
+    gate.hidden=screen!=='language';
+    if(!gate.hidden)highlight(pending);
     $('boot').hidden = screen !== 'loading';
     menu.hidden = screen !== 'menu';
     $('frontEnded').hidden = screen !== 'ended';
@@ -269,6 +305,7 @@ window.RiftFront = (() => {
   }
 
   function updatePreferences(changes) {
+    if ('language' in changes) return language(changes.language);
     if (S && !demoOnly) {
       Object.assign(S.settings, changes);
       save();
@@ -373,7 +410,7 @@ window.RiftFront = (() => {
   renderProgress(media.loadProgress);
   media.ready.then(() => {
     play.disabled = false;
-    show('menu');
+    show(RiftI18n.locales.includes(locale)?'menu':'language');
   }).catch(() => {
     $('bootStatus').textContent = 'Загрузка прервана. Переоткройте index.html.';
   });

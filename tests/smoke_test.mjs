@@ -195,6 +195,15 @@ if (process.env.RIFT_AUDIO_SIGNAL) {
 // 1. Loading screen reaches the enabled entry button.
 await waitFor('!!(window.RiftMedia && document.getElementById("bootStart") && !document.getElementById("bootStart").disabled)', 60000, 'boot complete');
 report.steps.bootComplete = true;
+await waitFor('!document.querySelector("#languageGate").hidden',5000,'explicit first launch');
+await click('[data-lang="en"]');
+await click('#gateContinue');
+report.steps.localization=await evalJs(`document.documentElement.lang==='en' &&
+  document.querySelector('#frontNew').textContent==='New Game' &&
+  !RiftI18n.validate().length && !RiftI18n.missing.size &&
+  RiftI18n.number(12345)==='12,345' && RiftI18n.translate('21 осколок')==='21 shards'`);
+await evalJs("RiftFront.updatePreferences({language:'ru'})");
+await sleep(100);
 report.media = await evalJs('RiftMedia.ready');
 report.title = await evalJs('document.title');
 await sleep(300);
@@ -690,6 +699,7 @@ report.pass = {
   winSoundDisabled: report.winSoundDisabled === true,
   documentLoaded: report.steps.documentLoaded === true,
   bootComplete: report.steps.bootComplete === true,
+  localization: report.steps.localization===true,
   menuAndSave: ['hiddenBoot','menuAppeared','keyboard','confirmBeforeStart','options','menuAudioInitiallyPaused','menuAudioStarted','menuAudioStopped','menuReturn','noMusicOverlap','keepSave','exit','reset','freshDioDemo','freshJotaroDemo','jotaroTimeStop','jotaroTrainingNoSave'].every(key => report.steps[key] === true),
   mediaLoaded: !!(report.media && report.media.images > 0 && report.media.sounds > 0 && report.media.failed.length === 0),
   musicPlaying: !!(report.music && report.music.paused === false && report.steps.battleMusicDucks),

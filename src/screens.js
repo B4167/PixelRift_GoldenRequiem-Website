@@ -71,7 +71,7 @@ window.RiftScreens=(()=>{
       view.querySelector('[data-action="'+cmd+'"]').onclick=e=>{
         const target=owned($('target').value);
         const summary=cmd==='copy'?$('preview').textContent:checks.filter(([, ,id])=>$(id).checked).map(([k,t])=>t+' → '+stat(target,k,true)).join(' · ');
-        if(!confirm((cmd==='copy'?'Скопировать характеристики?':'Восстановить исходные характеристики '+DATA[target.id].name+'?')+'\n'+summary))e.stopPropagation();
+        if(!askConfirm((cmd==='copy'?'Скопировать характеристики?':'Восстановить исходные характеристики '+DATA[target.id].name+'?')+'\n'+summary))e.stopPropagation();
         else pendingTransfer={a:owned($('source').value),b:target,atk:$('copyAtk').checked,hp:$('copyHp').checked};
       };
     }
@@ -84,9 +84,10 @@ window.RiftScreens=(()=>{
     try{sample?.stop();}catch{}
     sample=null;
   }
+  const askConfirm=message=>confirm(RiftI18n.translate(message));
   function settings(view,initialTab){
     const menu=view.id==='frontSettings';
-    const cfg=RiftFront.preferences(),defaults=RiftFront.defaults;
+    const cfg={...RiftFront.preferences(),language:RiftI18n.language},defaults=RiftFront.defaults;
     const progress=S&&!RiftFront.demo;
     const idOf=id=>menu?'front-'+id:id;
     const field=id=>view.querySelector('#'+idOf(id));
@@ -123,7 +124,7 @@ window.RiftScreens=(()=>{
         `<div class="row"><button id="${idOf('prefFull')}">${document.fullscreenElement?'Выйти из полноэкранного режима':'На весь экран'}</button></div>`)}
       ${section('play','Правила отряда',tick('confirmFarm','Подтверждать включение автофарма','confirmFarm','Спрашивать перед запуском серии автоматических боёв.')+
         tick('copy','Применять скопированные характеристики','copy','Можно отключить без потери перенесённых значений.'))}
-      ${section('ui','Игровой интерфейс',choose('scale','Масштаб в игре','prefScale',[90,100,110,120].map(v=>[v,v+'%']))+
+      ${section('ui','Игровой интерфейс',choose('language','Язык игры','prefLanguage',[['ru','RU · Русский'],['en','EN · English']])+choose('scale','Масштаб в игре','prefScale',[90,100,110,120].map(v=>[v,v+'%']))+
         tick('numbers','Числа урона и лечения')+tick('notices','Всплывающие уведомления'))}
       ${section('saves','Данные игрока',saves)}
       <div class="pref-status" role="status"></div>
@@ -194,12 +195,12 @@ window.RiftScreens=(()=>{
     field('snapshotInfo').textContent=stored?'Бойцов · '+stored.units.length+'　Побед · '+stored.wins+'. Копия сохраняется до ручной замены.':'Копия ещё не создана. Автоматический резерв хранится отдельно.';
     field('snapshotLoad').disabled=busy()||!stored;
     field('snapshotSave').onclick=()=>{
-      if(busy()||(snapshot()&&!confirm('Заменить резервную копию?')))return;
+      if(busy()||(snapshot()&&!askConfirm('Заменить резервную копию?')))return;
       try{localStorage.setItem(manual,JSON.stringify(S));if(menu)settings(view,selected);else render();}catch{notify('Нет места для копии. Экспортируй JSON.');}
     };
     field('snapshotLoad').onclick=()=>{
       const data=snapshot();
-      if(busy()||!data||!confirm('Заменить текущий прогресс резервной копией?'))return;
+      if(busy()||!data||!askConfirm('Заменить текущий прогресс резервной копией?'))return;
       if(menu)view.close();
       S=data;world=0;group=0;auto=false;event=null;last='';prepare();RiftMedia.applyPreferences();commit();
     };
@@ -214,7 +215,7 @@ window.RiftScreens=(()=>{
     document.body.classList.toggle('no-hit-shake',cfg.shake===false);
   }
   document.addEventListener('click',e=>{
-    if(e.target.closest('[data-action="auto"]:enabled')&&!auto&&S?.settings.confirmFarm&&!confirm('Начать автоматическое повторение боёв?'))e.stopPropagation();
+    if(e.target.closest('[data-action="auto"]:enabled')&&!auto&&S?.settings.confirmFarm&&!askConfirm('Начать автоматическое повторение боёв?'))e.stopPropagation();
   },true);
   return {archive,transfer,settings,applyAppearance};
 })();

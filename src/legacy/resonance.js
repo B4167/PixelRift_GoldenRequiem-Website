@@ -4,26 +4,16 @@
  * queue then displays its events in order; speed never multiplies damage.
  */
 (() => {
-  const RU = {
-    ready:'\u0413\u043e\u0442\u043e\u0432\u043e', loading:'\u041f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043a\u0430 \u0440\u0435\u0441\u0443\u0440\u0441\u043e\u0432',
-    enter:'\u0412\u043e\u0439\u0442\u0438 \u0432 \u0438\u0433\u0440\u0443', studio:'\u0422\u0440\u0435\u043d\u0438\u0440\u043e\u0432\u043a\u0430',
-    settings:'\u0417\u0432\u0443\u043a \u0438 \u044d\u0444\u0444\u0435\u043a\u0442\u044b', volume:'\u0413\u0440\u043e\u043c\u043a\u043e\u0441\u0442\u044c',
-    ambient:'\u0410\u0442\u043c\u043e\u0441\u0444\u0435\u0440\u0430', quality:'\u042d\u0444\u0444\u0435\u043a\u0442\u044b',
-    high:'\u041f\u043e\u043b\u043d\u044b\u0435', low:'\u041b\u0451\u0433\u043a\u0438\u0435',
-    audio:'\u0417\u0432\u0443\u043a', on:'\u0412\u043a\u043b',off:'\u0412\u044b\u043a\u043b', auto:'\u041f\u043e \u0440\u0430\u0439\u043e\u043d\u0443',
-    city:'\u0423\u043b\u0438\u0446\u044b \u041c\u043e\u0440\u0438\u043e',park:'\u041f\u0430\u0440\u043a \u041c\u043e\u0440\u0438\u043e',
-    stage:'\u0410\u0440\u0435\u043d\u0430', impact:'\u0423\u0434\u0430\u0440', ult:'\u0423\u043b\u044c\u0442\u0430', heal:'\u041b\u0435\u0447\u0435\u043d\u0438\u0435', shield:'\u0429\u0438\u0442',
-    back:'\u0412 \u0431\u043e\u0439', win:'\u041f\u043e\u0431\u0435\u0434\u0430',loss:'\u041f\u043e\u0440\u0430\u0436\u0435\u043d\u0438\u0435',newUnit:'\u041d\u041e\u0412\u042b\u0419',
-    noLoot:'\u0411\u0435\u0437 \u043f\u043e\u0438\u043c\u043a\u0438. \u0417\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u043d\u0435\u0432\u0435\u0437\u0435\u043d\u0438\u044f \u0434\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442.',
-    shards:'\u043e\u0441\u043a\u043e\u043b\u043a\u043e\u0432',trySound:'\u041f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c \u0437\u0432\u0443\u043a',
-    safe:'\u041f\u0440\u0435\u0434\u043f\u0440\u043e\u0441\u043c\u043e\u0442\u0440 \u0431\u0435\u0437 \u043d\u0430\u0433\u0440\u0430\u0434. \u041a\u043e\u043b\u043b\u0435\u043a\u0446\u0438\u044f \u0438 \u043a\u043e\u043c\u0430\u043d\u0434\u0430 \u043d\u0435 \u043c\u0435\u043d\u044f\u044e\u0442\u0441\u044f.',
-    restored:'\u041a\u043e\u043c\u0430\u043d\u0434\u0430 \u0432\u043e\u0441\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u0430. \u041a\u043e\u043b\u043b\u0435\u043a\u0446\u0438\u044f \u043d\u0435 \u043f\u043e\u0442\u0435\u0440\u044f\u043d\u0430.',
-    soundHint:'\u0417\u0432\u0443\u043a \u0432\u043a\u043b\u044e\u0447\u0430\u0435\u0442\u0441\u044f \u043f\u043e\u0441\u043b\u0435 \u043d\u0430\u0436\u0430\u0442\u0438\u044f. \u041c\u0443\u0437\u044b\u043a\u0430 \u0438\u0437 \u0430\u043d\u0438\u043c\u0435 \u043d\u0435 \u0434\u043e\u0431\u0430\u0432\u043b\u0435\u043d\u0430.',
-    single:'\u0421\u0442\u0435\u043d\u0434\u044b \u00b7 \u0410\u0432\u0442\u043e\u0431\u043e\u0439 \u00b7 \u041a\u043e\u043b\u043b\u0435\u043a\u0446\u0438\u044f',
-    pending:'\u0414\u043e\u0436\u0434\u0438\u0441\u044c \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u0438\u044f \u0431\u043e\u044f \u0438\u043b\u0438 \u043e\u0441\u0442\u0430\u043d\u043e\u0432\u0438 \u0440\u0435\u0436\u0438\u043c.',
-    charged:'\u0417\u0430\u0440\u044f\u0434 \u0443\u043b\u044c\u0442\u044b',
-    yourTeam:'\u0422\u0412\u041e\u042f \u041a\u041e\u041c\u0410\u041d\u0414\u0410', enemy:'\u041f\u0420\u041e\u0422\u0418\u0412\u041d\u0418\u041a'
-  };
+  // Keep the source-language version in combat events and logs so a language
+  // switch can repaint them without replaying, altering or resetting the battle.
+  const sourceText=key=>RiftI18n.t('battle.'+key,{},'ru');
+  const message=(key,n)=>RiftI18n.t('battle.'+key,{n});
+  function countLabel(key,n){
+    return `<span data-i18n="battle.${key}" data-n="${n}">${message(key,n)}</span>`;
+  }
+  function cueOption(id){
+    return `<option value="${id}" data-i18n="battle.cue.${id}">${sourceText('cue.'+id)}</option>`;
+  }
   const music=new Audio(GOLDEN_MEDIA.music);music.loop=true;music.preload='none';let musicAllowed=false;
   function syncMusic(){window.RiftFront?.syncMusic();}
   const images=new Map(),buffers=new Map(),failed=[];
@@ -170,7 +160,7 @@
     return image?{image,meta:RiftAssets.entries[key].meta||{}}:null;
   }
   function placeholder(id,cls){
-    const text=featured.has(id)?'Спрайт недоступен':'Спрайт в разработке';
+    const text=featured.has(id)?sourceText('artMissing'):sourceText('artWip');
     const name=DATA[id].name;
     const mark=name.split(' ').length>1?name.split(' ').map(word=>word[0]).join('').slice(0,2):name.slice(0,2);
     return `<span class="${cls} sprite-placeholder" data-mark="${mark.toUpperCase()}" data-character="${id}" role="img" aria-label="${name} · ${text}" title="${name} · ${text}"><span>${text}</span></span>`;
@@ -313,12 +303,12 @@
     const el=u&&document.querySelector(`[data-fighter="${u.uid}"]`);if(!el)return;
     const b=el.querySelector('.bar i'),v=el.querySelector('.hp');if(b){b.style.width=100*Math.max(0,hp)/u.max+'%';b.parentElement.setAttribute('aria-valuenow',Math.max(0,hp));}if(v)v.textContent=Math.max(0,hp)+'/'+u.max;
     el.classList.toggle('dead',hp<=0);const sh=el.querySelector('.shield-value');
-    if(sh)sh.textContent=shieldValue?RU.shield+' '+shieldValue:'';
+    if(sh)sh.textContent=shieldValue?sourceText('shield')+' '+shieldValue:'';
   }
   function announce(a,title,type){
     if(page!=='battle'&&page!=='studio')return;const arena=document.querySelector('.arena');if(!arena)return;
     arena.querySelector('.ultimate-cut')?.remove();const b=document.createElement('div');b.className='ultimate-cut '+type;
-    const name=document.createElement('small');name.textContent=a.name+' // '+RU.ult;const h=document.createElement('strong');h.textContent=title;b.append(name,h);arena.append(b);
+    const name=document.createElement('small');name.textContent=a.name+' // '+sourceText('ult');const h=document.createElement('strong');h.textContent=title;b.append(name,h);arena.append(b);
     if(type!=='dio-time'&&type!=='jotaro-time')setTimeout(()=>b.remove(),Math.max(700,1500/speed));
     if(['time','erase','zero','gravity'].includes(type)){const cls=type==='time'?'time-stop':type==='erase'?'time-erase':type==='zero'?'zero-field':'gravity-field';arena.classList.remove('time-stop','time-erase','zero-field','gravity-field');arena.classList.add(cls);const tag=String(performance.now());arena.dataset.stopTag=tag;setTimeout(()=>{if(arena.dataset.stopTag===tag)arena.classList.remove(cls);},Math.max(500,2100/speed));}
     return b;
@@ -421,7 +411,7 @@
   function emit(e){B?.observe?.(e);if(queue)queue.push(e);else play(e);}
   function impact(e){
     const target=e.t;if(!target)return;const dead=e.hp===0,huge=e.amount>=Math.max(8,target.max*.25);
-    if(e.dodged){unitFX(e.dodged==='erase'?'blink':'cleanse',target,2);floating(target,e.dodged==='erase'?'MISS':'ZERO','guard');sound(e.dodged==='erase'?'erase':'dispel',{gain:.33});return;}
+    if(e.dodged){unitFX(e.dodged==='erase'?'blink':'cleanse',target,2);floating(target,sourceText(e.dodged==='erase'?'missFloat':'zeroFloat'),'guard');sound(e.dodged==='erase'?'erase':'dispel',{gain:.33});return;}
     const dioHit=e.a?.id==='dio'&&e.amount>0,jotaroHit=e.a?.id==='jotaro'&&e.amount>0;
     const tint=dioHit?dioImpactTint:jotaroHit?jotaroTint:'';
     const dioHitScale=e.combo?1.52:huge?2.26:1.9;
@@ -434,7 +424,7 @@
     unitFX(effect||(e.blocked&&!e.amount?'block':huge?'critical':'punch'),target,dioHit?dioHitScale:jotaroHit&&e.combo?1.53:detonation||stardustCues[e.a?.id]?1.1:['explosion','bomb'].includes(e.effect)?2.4:2.5,
       {flip:e.a?.side==='enemy',tint,duringStop:!!activeTimeStop});
     if(dioHit&&huge&&!e.combo&&!lite())unitFX('shockwave',target,1.4,{ttl:220,tint:dioImpactTint});
-    floating(target,e.amount?'\u2212'+e.amount:RU.shield,e.amount?(dioHit?'dio-damage':jotaroHit?'jotaro-damage':'damage'):'guard');setHealth(target,e.hp,e.shield);
+    floating(target,e.amount?'\u2212'+e.amount:sourceText('shield'),e.amount?(dioHit?'dio-damage':jotaroHit?'jotaro-damage':'damage'):'guard');setHealth(target,e.hp,e.shield);
     const bespoke=dioHit&&!e.combo&&buffers.has('dio-impact');
     if(bespoke)sound('dio-impact',{gain:.63});
     else if(jotaroHit&&!e.combo&&buffers.has('jotaro-impact'))sound('jotaro-impact',{gain:.58});
@@ -460,7 +450,7 @@
       if(e.a.id==='jotaro'){
         const resist=e.label===timeResistance;
         unitFX(resist?'cleanse':'aura',e.t,1.7,{tint:jotaroTint,duringStop:resist});
-        floating(e.t,resist?'СОПРОТИВЛЕНИЕ':e.label,'guard');
+        floating(e.t,resist?sourceText('resistance'):e.label,'guard');
         sound(resist?'dispel':'select',{gain:.27});
         return Math.max(100,300/sp);
       }
@@ -545,7 +535,7 @@
         return 60;
       }
       if(e.source==='koichi'&&e.status==='skip')unitFX('morioh-pressure',e.t,1.1,{rate:Math.sqrt(sp)});else unitFX(e.status==='skip'?'stun':e.status==='bomb'?'mark':'silence',e.t,1.9);return 60;}
-    if(e.type==='revive'){unitFX('revive',e.t,2);floating(e.t,'REVIVE','healing');setHealth(e.t,e.hp);sound('heal',{gain:.4});return 240/sp;}
+    if(e.type==='revive'){unitFX('revive',e.t,2);floating(e.t,sourceText('reviveFloat'),'healing');setHealth(e.t,e.hp);sound('heal',{gain:.4});return 240/sp;}
     return 40;
   }
   // Skills resolve against real, living targets; presentation is deliberately separate.
@@ -565,7 +555,7 @@
   };
   heal=function(u,n){if(!u||u.hp<=0)return;const val=Math.min(u.max-u.hp,Math.max(1,Math.floor(n)));if(!val)return;u.hp+=val;emit({type:'heal',t:u,amount:val,hp:u.hp,shield:u.shield,source:turnContext?.actor.id});log(u.name+' +'+val+' HP');};
   shield=function(u,n){if(!u||u.hp<=0||!B)return;const val=Math.max(u.shield,Math.max(1,Math.floor(n)));u.shield=val;u.shieldUntil=B.round+1;emit({type:'shield',t:u,amount:val});};
-  status=function(u,k){if(!u||u.hp<=0)return;if(u.immune){u.immune--;return;}if(k==='skip'&&u.id==='jotaro'&&!u.timeResist){u.timeResist=true;log(u.name+' / RESIST');return;}u[k]=1;emit({type:'status',t:u,status:k});};
+  status=function(u,k){if(!u||u.hp<=0)return;if(u.immune){u.immune--;return;}if(k==='skip'&&u.id==='jotaro'&&!u.timeResist){u.timeResist=true;log(u.name+' / '+sourceText('resistance'));return;}u[k]=1;emit({type:'status',t:u,status:k});};
   skill=function(a,x,y){
     let t=pick(live(y));if(!t)return;log(a.name+' / '+a.skill);emit({type:'skill',a,t});
     const strike=(target,m=1,p=false)=>hit(a,target?.hp>0?target:pick(live(y)),m,p);
@@ -592,7 +582,7 @@
   act=function(a,x,y){
     if(a.hp<=0)return;if(a.shieldUntil<B.round)a.shield=0;
     if(a.bomb){const bomb={...a.bomb,isBomb:true};a.bomb=null;hit(bomb,a,1.2);live(x).filter(u=>u!==a).forEach(u=>hit(bomb,u,.3));if(a.hp<=0)return;}
-    if(a.skip){a.skip=0;log(a.name+' / STOP');emit({type:'status',t:a,status:'skip'});return;}
+    if(a.skip){a.skip=0;log(a.name+' / '+sourceText('stopLog'));emit({type:'status',t:a,status:'skip'});return;}
     const sil=a.silence;a.silence=0;a.turn++;hit(a,pick(live(y)));
     if(a.turn%a.period===0&&!sil&&live(y).length)skill(a,x,y);
     const d=ULT[a.id];if(d&&a.hp>0){a.charge=Math.min(d[1],(a.charge||0)+1);if(a.charge>=d[1]&&!sil&&live(y).length){a.charge=0;ultimate(a,x,y);}}
@@ -629,15 +619,15 @@
       emit({type:'attack',a,t,dodged:'erase'});
       return;
     }
-    if(direct&&t.bladeGuard){t.bladeGuard=false;m*=.5;proc(t,'ПАРИРОВАНИЕ');}
+    if(direct&&t.bladeGuard){t.bladeGuard=false;m*=.5;proc(t,sourceText('parry'));}
     if(direct&&t.id==='joseph_young'&&!t.readTargets.has(a.uid)){
-      t.readTargets.add(a.uid);m*=.5;proc(t,'УГАДАЛ!');
+      t.readTargets.add(a.uid);m*=.5;proc(t,sourceText('prediction'));
     }
     if(a.id==='yukako'&&t.bound)m*=1.35;
-    if(t.id==='joseph'&&ready(t)){cooldown(t);m*=.4;proc(t,'ПРЕДУГАДАЛ УДАР');}
+    if(t.id==='joseph'&&ready(t)){cooldown(t);m*=.4;proc(t,sourceText('foreseen'));}
     if(t.id==='polnareff'&&!t.unarmored&&!stardustDot)m*=.85;
-    if(t.id==='cmoon'&&t.gravityRound!==(B?.round||1)){t.gravityRound=B?.round||1;m*=.75;proc(t,'ГРАВИТАЦИЯ');}
-    if(t.id==='kars'){const k=a.uid||a.id;t.adaptHits??={};const n=t.adaptHits[k]||0;t.adaptHits[k]=n+1;m*=1-Math.min(.3,n*.1);if(n===3)proc(t,'АДАПТАЦИЯ');}
+    if(t.id==='cmoon'&&t.gravityRound!==(B?.round||1)){t.gravityRound=B?.round||1;m*=.75;proc(t,sourceText('gravity'));}
+    if(t.id==='kars'){const k=a.uid||a.id;t.adaptHits??={};const n=t.adaptHits[k]||0;t.adaptHits[k]=n+1;m*=1-Math.min(.3,n*.1);if(n===3)proc(t,sourceText('adapt'));}
     if(t.id==='heaven'&&!t.rewriteUsed){t.rewriteUsed=true;proc(t,'REALITY OVERWRITE');return;}
     if(t.id==='valentine'&&ready(t)&&a.id!=='ger'){
       cooldown(t);const other=live(opposing(t)).find(u=>u!==a);proc(t,'LOVE TRAIN');if(other)legacyHit(t,other,Math.max(.05,a.atk*m/t.atk),pierce);return;
@@ -647,15 +637,15 @@
     const lethal=Math.max(1,Math.floor(a.atk*m))-(pierce?0:t.shield||0)>=t.hp;
     if(t.id==='kira'&&!t.rewindUsed&&lethal){t.rewindUsed=true;const old=t.hp;t.hp=Math.min(t.max,Math.max(t.hp,Math.ceil(t.max*.3),t.rewindHP||0));cleanse(t);if(t.hp>old)emit({type:'heal',t,amount:t.hp-old,hp:t.hp,shield:t.shield});if(a.hp>0)a.bomb={atk:t.atk,name:t.name,side:t.side,uid:t.uid,isBomb:true,canon:true};proc(t,'BITES THE DUST');return;}
     const survives=direct&&t.id==='vanilla_ice'&&!t.vampireSaved&&lethal&&!sunAttack;
-    if(survives){t.vampireSaved=true;proc(t,'КРОВЬ DIO');}
+    if(survives){t.vampireSaved=true;proc(t,sourceText('blood'));}
     legacyHit(a,t,m,pierce,{stardustDot,survives});
     if(direct&&t.id==='stroheim'&&!t.steelUsed&&t.hp>0&&before>t.hp&&t.hp*2<=t.max){
-      t.steelUsed=true;proc(t,'СТАЛЬНОЙ КОРПУС');shield(t,t.max*.2);
+      t.steelUsed=true;proc(t,sourceText('steel'));shield(t,t.max*.2);
     }
     if(a.id==='dio'&&a.hp>0&&before>t.hp)heal(a,Math.max(1,Math.floor((before-t.hp)*.2)));
   };
   status=function(t,k){if(!t||t.hp<=0)return;if(turnContext&&guard(turnContext.actor,t))return;if(t.immune){t.immune--;return;}if(k==='skip'&&t.controlUntil>=(B?.round||1))return;t[k]=1;if(k==='skip')t.controlUntil=(B?.round||1)+1;emit({type:'status',t,status:k,source:turnContext?.actor.id});};
-  const timeResistance='STAR PLATINUM / СОПРОТИВЛЕНИЕ';
+  const timeResistance='STAR PLATINUM / '+sourceText('resistance');
   function timeStop(a,y,event){
     const ger=live(y).find(u=>u.id==='ger'&&ready(u));
     if(ger&&guard(a,ger))return;
@@ -739,7 +729,7 @@
     case'kars':heal(a,a.max*.2);strike(1.25);break;
     case'diavolo':if(!live(y).some(u=>u.id==='ger'))a.dodge=1;strike(1.45);break;
   }}finally{inCombo=false;}};
-  ultimate=function(a,x,y){if(!CANON[a.id])return legacyUlt(a,x,y);const t=targetFor(a,y);if(!t||turnContext?.cancelled)return;const event={type:'ultimate',a,t,resisted:[]};emit(event);log('◆ УЛЬТА: '+a.name+' · '+ULT[a.id][0]);const h=weak(x);inCombo=true;try{switch(a.id){
+  ultimate=function(a,x,y){if(!CANON[a.id])return legacyUlt(a,x,y);const t=targetFor(a,y);if(!t||turnContext?.cancelled)return;const event={type:'ultimate',a,t,resisted:[]};emit(event);log('◆ '+sourceText('ultimate')+': '+a.name+' · '+ULT[a.id][0]);const h=weak(x);inCombo=true;try{switch(a.id){
     case'vanilla_ice':
       live(y).forEach(u=>{if(!guard(a,u)){if(!u.inVoid)u.shield=0;hit(a,u,.8);}});
       break;
@@ -791,14 +781,14 @@
     try{
       a.rewindHP=a.hp;if(a.shieldUntil<B.round)a.shield=0;
       if(a.bomb){const bomb={...a.bomb,isBomb:true};a.bomb=null;hit(bomb,a,bomb.canon?1.45:1.2);live(x).filter(u=>u!==a).forEach(u=>hit(bomb,u,bomb.canon?.25:.3));if(a.hp<=0)return;}
-      if(a.skip){a.skip=0;a.bound=0;log(a.name+' / STOP');emit({type:'status',t:a,status:'skip'});return;}
+      if(a.skip){a.skip=0;a.bound=0;log(a.name+' / '+sourceText('stopLog'));emit({type:'status',t:a,status:'skip'});return;}
       resolveStardust(a);if(a.hp<=0)return;
       if(a.id==='kars_base'&&a.hp<a.max)heal(a,a.max*.06);
       const sil=a.silence;a.silence=0;a.turn++;if(a.id==='kars')heal(a,a.max*.08);if(a.id==='mih')a.accel=Math.min(4,(a.accel||0)+1);
       const t=targetFor(a,y);if(!t)return;let m=a.bound?.65:1;a.bound=0;
-      if(a.id==='jotaro'&&a.turn%3===0){m*=1.45;proc(a,'ТОЧНОСТЬ');}if(a.id==='koichi'&&a.turn%3===0){m*=1.3;proc(a,'ECHOES');}
+      if(a.id==='jotaro'&&a.turn%3===0){m*=1.45;proc(a,sourceText('precision'));}if(a.id==='koichi'&&a.turn%3===0){m*=1.3;proc(a,'ECHOES');}
       if(['rohan','pucci'].includes(a.id)&&!a.readTargets.has(t.uid)){a.readTargets.add(t.uid);if(!guard(a,t))drain(t);}
-      if(a.id==='polnareff'&&!a.unarmored&&a.hp*2<=a.max){a.unarmored=true;proc(a,'СНЯТИЕ БРОНИ');}
+      if(a.id==='polnareff'&&!a.unarmored&&a.hp*2<=a.max){a.unarmored=true;proc(a,sourceText('unarmored'));}
       const before=t.hp;
       hit(a,t,m);if(turnContext.cancelled)return;
       if(a.id==='kakyoin'&&!a.firstThread&&t.hp<before&&t.hp>0){a.firstThread=true;markStardust(a,t,'green-thread');}
@@ -835,7 +825,7 @@
     const x=a.side==='ally'?b.a:b.b,y=a.side==='ally'?b.b:b.a;b.side=a.side==='ally'?0:1;
     document.querySelectorAll('.fighter.turn').forEach(e=>e.classList.remove('turn'));document.querySelector(`[data-fighter="${a.uid}"]`)?.classList.add('turn');
     queue=[];try{act(a,x,y);}finally{const events=queue;queue=null;runQueue(events,b,()=>{
-      if(B!==b)return;if(b.lab&&b.step){stopLab('Ход завершён');return;}const over=!live(b.a).length||!live(b.b).length||b.round>150;
+      if(B!==b)return;if(b.lab&&b.step){stopLab(sourceText('turnEnd'));return;}const over=!live(b.a).length||!live(b.b).length||b.round>150;
       timer=setTimeout(()=>{if(B!==b)return;if(over)finish(live(b.b).length===0&&live(b.a).length>0);else tick();},Math.max(60,(over?480:170)/speed));
     });}
   };
@@ -852,7 +842,7 @@
       const {name,kind}=B.config;
       B.done=true;clearTimeout(timer);clearTimeout(next);clearJobs();
       B=run=next=null;auto=false;fxObjects=[];
-      last='Ничья · 150 раундов. Наград нет, автофарм остановлен.';
+      last=sourceText('drawMessage');
       report={draw:true,name,kind,turns:150,money:0,drops:[]};
       log(last);syncMusic();render();return;
     }
@@ -880,10 +870,10 @@
   function conditionBadges(u){
     if(u.hp<=0)return '';
     const items=[
-      [u.skip,'control','Стоп'],
-      [u.bomb,'bomb','Бомба'], [u.burning,'fire','Огонь '+u.burning?.left],
-      [u.greenThread||u.hamonTrap,'trap','Ловушка'], [u.bound||u.weaken,'control','Ослабление'],
-      [u.silence,'control','Молчание'], [u.inVoid,'void','Пустота'], [u.revive,'guard','↻ '+u.revive]
+      [u.skip,'control',sourceText('stopped')],
+      [u.bomb,'bomb',sourceText('bomb')], [u.burning,'fire',sourceText('fire')+' '+u.burning?.left],
+      [u.greenThread||u.hamonTrap,'trap',sourceText('trap')], [u.bound||u.weaken,'control',sourceText('weakness')],
+      [u.silence,'control',sourceText('silence')], [u.inVoid,'void',sourceText('void')], [u.revive,'guard','↻ '+u.revive]
     ].filter(([active])=>active);
     const details=items.map(([,kind,label])=>label).join(' · ');
     return items.map(([,kind,label],i)=>i<2?`<span class="${kind}" title="${details}">${label}</span>`:
@@ -899,19 +889,19 @@
     return `<div class="fighter ${isFeatured?'part-three':''} ${combined?u.id+'-combined':''} ${enemy?'enemy':''} ${u.hp<=0?'dead':''}" data-fighter="${u.uid}" style="--unit-accent:${s?s[1]:DATA[u.id].color}">
       <div class="actor-wrap"><div class="unit-shadow"></div>${bodyVisual(u)}</div>
       <div class="tag">${head}${u.v?`<span class="variant-label">${VARIANTS[u.v]}</span>`:''}
-        <div class="bar" role="progressbar" aria-label="Здоровье" aria-valuenow="${Math.max(0,u.hp)}" aria-valuemax="${u.max}"><i style="width:${100*Math.max(0,u.hp)/u.max}%"></i></div>
+        <div class="bar" role="progressbar" aria-label="${sourceText('health')}" aria-valuenow="${Math.max(0,u.hp)}" aria-valuemax="${u.max}"><i style="width:${100*Math.max(0,u.hp)/u.max}%"></i></div>
         <div class="statline"><span class="hp">${u.hp}/${u.max}</span><span class="red">${u.atk} ATK</span><span class="cd">${u.period-u.turn%u.period}</span></div>
-        ${d?`<div class="ult-meter" title="${d[0]}" role="progressbar" aria-label="Заряд ультимейта" aria-valuenow="${u.charge||0}" aria-valuemax="${d[1]}"><i style="width:${100*(u.charge||0)/d[1]}%"></i><span>ULT ${u.charge||0}/${d[1]}</span></div>`:''}
+        ${d?`<div class="ult-meter" title="${d[0]}" role="progressbar" aria-label="${sourceText('charge')}" aria-valuenow="${u.charge||0}" aria-valuemax="${d[1]}"><i style="width:${100*(u.charge||0)/d[1]}%"></i><span>ULT ${u.charge||0}/${d[1]}</span></div>`:''}
         <div class="statusline">${conditionBadges(u)}</div>
         ${CANON[u.id]?`<small class="passive-label" title="${CANON[u.id][1]}">${CANON[u.id][0]}</small>`:''}
-        <span class="shield-value">${u.shield?RU.shield+' '+u.shield:''}</span>
+        <span class="shield-value">${u.shield?sourceText('shield')+' '+u.shield:''}</span>
       </div>
     </div>`;
   };
   const originalRefresh=refreshBattle;refreshBattle=function(){
     originalRefresh();
     if(!B||(page!=='battle'&&!B.lab))return;
-    if(B.lab){$('labRound').textContent='Раунд '+B.round;drawJournal();}
+    if(B.lab){$('labRound').textContent=sourceText('round')+' '+B.round;drawJournal();}
 
     for(const u of [...B.a,...B.b]){
       const fighterEl=document.querySelector(`[data-fighter="${u.uid}"]`);
@@ -930,7 +920,7 @@
         meter.setAttribute('aria-valuenow',charge);
       }
       const shield=fighterEl.querySelector('.shield-value');
-      if(shield)shield.textContent=u.shield?RU.shield+' '+u.shield:'';
+      if(shield)shield.textContent=u.shield?sourceText('shield')+' '+u.shield:'';
       const label=fighterEl.querySelector('.passive-label');
       if(label){
         label.classList.toggle('proc',!!u.passiveCount);
@@ -938,24 +928,7 @@
       }
     }
   };
-  pages.push(['studio',RU.studio],['codex','Архив стендов']);
-  const biographies={
-    vanilla_ice:'Ванилла Айс охраняет особняк DIO. Внутри Cream он исчезает вместе со стендом и стирает всё на пути. Чтобы вновь увидеть противника, приходится выглянуть из пустоты.',
-    stroheim:'Рудольф фон Штрохайм возвращается после столкновения с Сантаной в механическом теле. Против людей из колонны его главным козырем становится ультрафиолет.',
-    kars_base:'Карс ищет Красный камень Эйши, чтобы преодолеть уязвимость к солнцу. Свет на его лезвиях рождается от движения мельчайших зубцов. Это Карс до превращения в совершенную форму жизни.',
-    joseph_young:'Молодой Джозеф Джостар полагается на Хамон и хитрость. Пока соперник следит за летящим шаром, Джозеф уже готовит следующую уловку. До появления Hermit Purple ещё полвека.',
-    kakyoin:'Какёин присоединяется к Джостарам после освобождения от власти DIO. Hierophant Green расплетает тело в нити и атакует издалека изумрудными снарядами.',
-    polnareff:'Польнарефф отправляется в Египет в поисках убийцы сестры. Его Silver Chariot фехтует рапирой и может сбросить броню ради скорости.',
-    avdol:'Абдул — опытный владелец стенда и проводник группы Джостаров. Magician’s Red управляет пламенем и посылает огненные кресты.',
-    holhorse:'Хол Хорс полагается на партнёров и предпочитает держаться на расстоянии. Emperor выглядит как револьвер. Его пули остаются частью стенда и могут менять направление.',
-
-    josuke:'Джоске Хигашиката защищает родной Морио. Crazy Diamond возвращает разбитым вещам прежнюю форму и залечивает чужие раны. Собственные раны Джоске остаются его слабым местом.',
-    okuyasu:'Окуясу Ниджимура начинает со столкновения с Джоске и становится его другом. Правая ладонь The Hand стирает пространство. Когда края разрыва сходятся, даже далёкая цель оказывается рядом.',
-    koichi:'Коичи Хиросэ постепенно обретает уверенность вместе со своим стендом. Echoes ACT 3 концентрирует тяжесть на цели. В бою с Кирой это позволяет прижать к земле даже автономную бомбу.',
-    kira:'Ёсикагэ Кира скрывается среди жителей Морио. Killer Queen превращает предметы в бомбы одним прикосновением. Обычная вещь рядом с целью становится опаснее открытого удара.',
-    dio:'Спустя почти век под водой Дио Брандо возвращается в теле Джонатана Джостара. Из укрытия в Каире он посылает владельцев стендов против семьи Джостаров, пока сам осваивает силу The World — возможность остановить время.',
-    jotaro:'Семнадцатилетний Джотаро отправляется из Японии в Египет, чтобы спасти мать. Star Platinum сочетает силу с ювелирной точностью. В Каире Джотаро скрывает от DIO, что может двигаться в остановленном времени, и ждёт момента для ответного удара.'
-  };
+  pages.push(['studio',sourceText('studio')],['codex',sourceText('archive')]);
   function showCharacterProfile(id,unit){
     sound('page',{gain:.2});
     const data=DATA[id], canon=CANON[id], stand=STANDS[id]?.[0]||data.power;
@@ -963,25 +936,25 @@
     const hp=unit?stat(unit,'hp'):data.hp;
     const atk=unit?stat(unit,'atk'):data.atk;
     modal(data.name,`<article class="dio-profile">
-      <button class="dio-profile-close" type="button" aria-label="Закрыть досье" data-action="close">×</button>
+      <button class="dio-profile-close" type="button" aria-label="${sourceText('closeProfile')}" data-action="close">×</button>
       <div class="dio-profile-hero">
         <figure>${pic(mk(id),'profile-sprite')}<figcaption>${stand}</figcaption></figure>
         <div>
-          <div class="eyebrow">JoJo’s Bizarre Adventure · Часть ${part}</div>
+          <div class="eyebrow">JoJo’s Bizarre Adventure · ${sourceText('part')} ${part}</div>
           <h3>${part===2?'Battle Tendency':part===3?'Stardust Crusaders':'Diamond is Unbreakable'}</h3>
-          <p>${biographies[id]}</p>
-          <dl class="dio-profile-stats" aria-label="${unit?'Характеристики бойца':'Базовые характеристики'}"><div><dt>ОЗ</dt><dd>${hp}</dd></div><div><dt>Атака</dt><dd>${atk}</dd></div><div><dt>Заряд ульты</dt><dd>${canon[5]}</dd></div></dl>
+          <p>${sourceText('bio.'+id)}</p>
+          <dl class="dio-profile-stats" aria-label="${unit?sourceText('stats'):sourceText('baseStats')}"><div><dt>${sourceText('hp')}</dt><dd>${hp}</dd></div><div><dt>${sourceText('attack')}</dt><dd>${atk}</dd></div><div><dt>${sourceText('ultCharge')}</dt><dd>${canon[5]}</dd></div></dl>
         </div>
       </div>
       <div class="dio-profile-skills">
-        <section><small>Пассивная</small><h3>${canon[0]}</h3><p>${canon[1]}</p></section>
-        <section><small>Каждое ${data.period}-е личное действие</small><h3>${canon[2]}</h3><p>${canon[3]} Срабатывает после обычной атаки, если боец может применять способности.</p></section>
-        <section><small>Автоматически при ${canon[5]}/${canon[5]} заряда</small><h3>${id==='dio'?'ZA WARUDO':ULT[id][0]}</h3><p>${canon[6]} Заряд растёт после обычной атаки. Запрет способностей откладывает ульту.</p></section>
+        <section><small>${sourceText('passive')}</small><h3>${canon[0]}</h3><p>${canon[1]}</p></section>
+        <section><small>${countLabel('skillInterval',data.period)}</small><h3>${canon[2]}</h3><p>${canon[3]} ${sourceText('skillRule')}</p></section>
+        <section><small>${countLabel('ultTiming',canon[5])}</small><h3>${id==='dio'?'ZA WARUDO':ULT[id][0]}</h3><p>${canon[6]} ${sourceText('chargeRule')}</p></section>
       </div>
     </article>`);
   }
   function profileButton(id){
-    return `<button type="button" class="dio-profile-button" data-media="profile:${id}" aria-label="Открыть досье · ${DATA[id].name}">Досье</button>`;
+    return `<button type="button" class="dio-profile-button" data-media="profile:${id}" aria-label="${sourceText('openProfile')} · ${DATA[id].name}">${sourceText('profile')}</button>`;
   }
   function addProfileLinks(view){
     for(const id of featured){
@@ -994,17 +967,17 @@
   }
   const labSelection={a:['dio'],b:['jotaro']};
   const labWeapons=['hit','skill','ult'];
-  const labArenas={morioh:'Морио',cairo:'Ночной Каир',ruins:'Древние руины',mansion:'Особняк DIO'};
-  const labStates={shield:'Щит 25%',skip:'Стоп',silence:'Без навыков',bound:'Ослабление',burning:'Горение','green-thread':'Ловушка',bomb:'Бомба'};
+  const labArenas={morioh:sourceText('morioh'),cairo:sourceText('cairo'),ruins:sourceText('ruins'),mansion:sourceText('mansion')};
+  const labStates={shield:sourceText('shield')+' 25%',skip:sourceText('stopped'),silence:sourceText('skillsBlocked'),bound:sourceText('weakness'),burning:sourceText('burning'),'green-thread':sourceText('trap'),bomb:sourceText('bomb')};
   const labHistory=[];
   const labStart={};
   let labAuto=false,labMessage='',labArena='morioh',labSeed=42;
   let labReturn=null;
   const fullLab=()=>characterDemo&&(!!labReturn||location.hash==='#jojo-lab');
   function enterLab(id){
-    if(busy()||!S||characterDemo){toast('Сначала завершите бой и остановите автофарм.');return;}
+    if(busy()||!S||characterDemo){toast(sourceText('busy'));return;}
     labReturn={page,speed,scroll:window.scrollY,hero:demoId};
-    $('frontReturn').textContent='Вернуться в игру';
+    $('frontReturn').textContent=sourceText('returnToGame');
     if(featured.has(id)){labSelection.a=[id];clearStarts();}
     openCharacterDemo(id||labSelection.a[0]);
     window.scrollTo(0,0);
@@ -1012,7 +985,7 @@
   function leaveLab(){
     if(!labReturn)return;
     const previous=labReturn;labReturn=null;
-    closeCharacterDemo();$('frontReturn').textContent='Главное меню';page=previous.page;speed=previous.speed;demoId=previous.hero;
+    closeCharacterDemo();$('frontReturn').textContent=sourceText('mainMenu');page=previous.page;speed=previous.speed;demoId=previous.hero;
     render();window.scrollTo(0,previous.scroll);
   }
   function clearStarts(){for(const key of Object.keys(labStart))delete labStart[key];}
@@ -1050,16 +1023,16 @@
     switch(e.type){
       case 'attack':
         B.damage[side(e.a)]+=e.actual||0;
-        line=who+(e.a.isBomb?' · Бомба':e.stardustDot?' · Отложенный урон':'')+' → '+target+
-          (e.dodged?' · Промах':' −'+(e.actual||0)+(e.blocked?' · Щит −'+e.blocked:'')+' · '+e.hp+' ОЗ');
+        line=who+(e.a.isBomb?' · '+sourceText('bomb'):e.stardustDot?' · '+sourceText('delayed'):'')+' → '+target+
+          (e.dodged?' · '+sourceText('miss'):' −'+(e.actual||0)+(e.blocked?' · '+sourceText('shield')+' −'+e.blocked:'')+' · '+e.hp+' '+sourceText('hp'));
         break;
-      case 'heal':B.healing[side(e.t)]+=e.amount;line=target+' +'+e.amount+' · '+e.hp+' ОЗ';break;
+      case 'heal':B.healing[side(e.t)]+=e.amount;line=target+' +'+e.amount+' · '+e.hp+' '+sourceText('hp');break;
       case 'skill':line=who+' · '+e.a.skill;break;
-      case 'ultimate':line=who+' · Ульта · '+ULT[e.a.id][0];break;
+      case 'ultimate':line=who+' · '+sourceText('ult')+' · '+ULT[e.a.id][0];break;
       case 'passive':line=who+' · '+e.label;break;
-      case 'status':line=target+' · '+(labStates[e.status]||e.status);break;
-      case 'shield':line=target+' · Щит '+e.amount;break;
-      case 'revive':line=target+' · Возвращение · '+e.hp+' ОЗ';break;
+      case 'status':line=target+' · '+(labStates[e.status]||(e.status==='hamonTrap'?sourceText('hamonTrap'):e.status));break;
+      case 'shield':line=target+' · '+sourceText('shield')+' '+e.amount;break;
+      case 'revive':line=target+' · '+sourceText('revive')+' · '+e.hp+' '+sourceText('hp');break;
       default:return;
     }
     B.journal.push(B.round+' │ '+line);
@@ -1067,7 +1040,7 @@
   }
   function drawJournal(){
     const logEl=$('labJournal');
-    if(logEl)logEl.textContent=B.journal.slice().reverse().join('\n')||'Здесь появятся действия бойцов.';
+    if(logEl)logEl.textContent=B.journal.slice().reverse().join('\n')||sourceText('emptyLog');
   }
   function resetLab(){
     clearTimeout(timer);clearJobs();fxObjects=[];
@@ -1104,13 +1077,13 @@
     B.setup=setup.join(' / ');
     render();
   }
-  function stopLab(message='Бой остановлен'){
+  function stopLab(message=sourceText('halted')){
     clearTimeout(timer);clearJobs();labAuto=false;labMessage=message;
     if(B?.lab){
       B.step=false;
       if(!B.done&&(B.round>150||!live(B.a).length||!live(B.b).length)){
         B.done=true;
-        labMessage=!live(B.b).length&&live(B.a).length?'Победа первой команды':!live(B.a).length&&live(B.b).length?'Победа второй команды':'Ничья';
+        labMessage=!live(B.b).length&&live(B.a).length?sourceText('firstWins'):!live(B.a).length&&live(B.b).length?sourceText('secondWins'):sourceText('draw');
         labHistory.unshift({result:labMessage,seed:labSeed,round:Math.min(B.round,150),setup:B.setup,manual:B.manual,
           control:B.control.join(' / '),damage:B.damage.join(' / '),healing:B.healing.join(' / ')});
         if(labHistory.length>6)labHistory.pop();
@@ -1121,47 +1094,47 @@
   function labUI(){
     const locked=labAuto||queueRunning,disabled=locked?'disabled':'';
     const arenas=typeof Journey!=='undefined'?labArenas:{morioh:labArenas.morioh};
-    const lineup=(key,label)=>`<fieldset ${disabled}><legend>${label}</legend>${labSelection[key].map((id,index)=>`<label class="lab-slot">${pic(mk(id))} <select aria-label="${label} · ${index+1}" data-lab-side="${key}" data-lab-slot="${index}">${[...featured].map(hero=>`<option value="${hero}" ${id===hero?'selected':''}>${DATA[hero].name}</option>`).join('')}</select></label>`).join('')} <button data-media="lab-add:${key}" ${labSelection[key].length>=6?'disabled':''}>+ Слот</button> <button data-media="lab-remove:${key}" ${labSelection[key].length<=1?'disabled':''}>− Слот</button></fieldset>`;
+    const lineup=(key,label)=>`<fieldset ${disabled}><legend>${label}</legend>${labSelection[key].map((id,index)=>`<label class="lab-slot">${pic(mk(id))} <select aria-label="${label} · ${index+1}" data-lab-side="${key}" data-lab-slot="${index}">${[...featured].map(hero=>`<option value="${hero}" ${id===hero?'selected':''}>${DATA[hero].name}</option>`).join('')}</select></label>`).join('')} <button data-media="lab-add:${key}" ${labSelection[key].length>=6?'disabled':''}>+ ${sourceText('slot')}</button> <button data-media="lab-remove:${key}" ${labSelection[key].length<=1?'disabled':''}>− ${sourceText('slot')}</button></fieldset>`;
     const units=[...B.a,...B.b];
     const fields=['a','b'].flatMap(key=>B[key].map((u,i)=>{
       const slot=key+i,{hp,charge,states}=labStart[slot],max=ULT[u.id][1];
       return `<div data-start="${slot}"><b>${labUnit(u)}</b>
-        <label>ОЗ % <input type="number" min="1" max="100" value="${hp}"></label>
+        <label>${sourceText('hp')} % <input type="number" min="1" max="100" value="${hp}"></label>
         <label>ULT <input type="number" min="0" max="${max}" value="${charge}"> / ${max}</label>
-        <label>АТК <input type="number" min="0" max="100000" value="${labStart[slot].attack||0}" title="0 — базовая атака варианта"></label>
-        <label>Вариант <select>${VARIANTS.map((v,j)=>`<option value="${j}" ${u.v===j?'selected':''}>${v}</option>`).join('')}</select></label>
+        <label>${sourceText('atk')} <input type="number" min="0" max="100000" value="${labStart[slot].attack||0}" title="${sourceText('baseAttack')}"></label>
+        <label>${sourceText('variant')} <select>${VARIANTS.map((v,j)=>`<option value="${j}" ${u.v===j?'selected':''}>${v}</option>`).join('')}</select></label>
         ${Object.entries(labStates).map(([k,v])=>`<label><input type="checkbox" value="${k}" ${states.includes(k)?'checked':''}> ${v}</label>`).join('')}</div>`;
     })).join('');
     return `<div class="stack dio-demo-view lab-view">
-      <div class="row spread"><h1>Лаборатория JoJo</h1>
-      <label>Арена <select id="labArena" ${disabled}>${Object.entries(arenas).map(([id,name])=>`<option value="${id}" ${labArena===id?'selected':''}>${name}</option>`).join('')}</select></label></div>
-      <p class="location-caption">Свободный бой без наград и изменений прогресса · ${featured.size} бойцов</p>
-      <div class="row lab-presets">${labReturn?'<button data-media="lab-exit">← Вернуться</button>':''}
-        <button data-media="lab-preset:duel" ${disabled}>Дуэль</button>
-        <button data-media="lab-preset:team" ${disabled}>Команды 4×4</button>
-        <button data-media="lab-preset:six" ${disabled}>Проверка 6×6</button></div>
-      <div class="lab-teams">${lineup('a','Первая команда')}${lineup('b','Вторая команда')}</div>
-      <details id="labSetup"><summary>Стартовые условия · Seed ${labSeed}</summary>
-        <fieldset ${disabled}><p>Перезапуск сохраняет применённые условия. Для бомбы, ловушки и горения источник — Кира, Какёин и Абдул соответственно, при отсутствии — первый соперник.</p>
+      <div class="row spread"><h1>${sourceText('lab')}</h1>
+      <label>${sourceText('stage')} <select id="labArena" ${disabled}>${Object.entries(arenas).map(([id,name])=>`<option value="${id}" ${labArena===id?'selected':''}>${name}</option>`).join('')}</select></label></div>
+      <p class="location-caption">${countLabel('labHint',featured.size)}</p>
+      <div class="row lab-presets">${labReturn?`<button data-media="lab-exit">← ${sourceText('goBack')}</button>`:''}
+        <button data-media="lab-preset:duel" ${disabled}>${sourceText('duel')}</button>
+        <button data-media="lab-preset:team" ${disabled}>${sourceText('team')}</button>
+        <button data-media="lab-preset:six" ${disabled}>${sourceText('test')}</button></div>
+      <div class="lab-teams">${lineup('a',sourceText('firstTeam'))}${lineup('b',sourceText('secondTeam'))}</div>
+      <details id="labSetup"><summary>${sourceText('setup')} · ${sourceText('seed')} ${labSeed}</summary>
+        <fieldset ${disabled}><p>${sourceText('setupHint')}</p>
         ${fields}
-        <div class="row"><label>Seed <input id="labSeed" type="number" min="0" max="4294967295" value="${labSeed}"></label>
-        <button data-media="lab-roll">Случайный seed</button><button data-media="lab-apply" class="primary">Применить и начать заново</button>
-        <button data-media="lab-clear">Сброс условий</button></div></fieldset></details>
-      <div class="arena studio-arena ${Math.max(B.a.length,B.b.length)>4?'lab-six':''}">${scene()}<div class="arena-top"><span id="labRound">Раунд ${B.round}</span><span>${labArenas[labArena]}</span></div>
+        <div class="row"><label>${sourceText('seed')} <input id="labSeed" type="number" min="0" max="4294967295" value="${labSeed}"></label>
+        <button data-media="lab-roll">${sourceText('randomSeed')}</button><button data-media="lab-apply" class="primary">${sourceText('apply')}</button>
+        <button data-media="lab-clear">${sourceText('clear')}</button></div></fieldset></details>
+      <div class="arena studio-arena ${Math.max(B.a.length,B.b.length)>4?'lab-six':''}">${scene()}<div class="arena-top"><span id="labRound">${sourceText('round')} ${B.round}</span><span>${labArenas[labArena]}</span></div>
         <div class="field"><div class="side">${B.a.map(fighter).join('')}</div><div class="vs">VS</div><div class="side">${B.b.map(fighter).join('')}</div></div></div>
-      <div class="row controls"><button data-media="lab-auto" ${locked||B.done?'disabled':''}>Автобой</button>
-        <button data-media="lab-step" ${locked||B.done?'disabled':''}>Шаг</button><button data-media="lab-stop" ${!locked?'disabled':''}>Пауза</button><button data-media="lab-reset">Повторить с начала</button>
-        <button data-media="demo-speed">Скорость ×${speed}</button><span role="status">${labMessage}</span></div>
-      <details id="labTargets"><summary>Цели ручных действий и проба эффектов</summary>
-      <div class="row">${['a','b'].map(key=>`<label>Цель в ${key==='a'?'I':'II'} <select data-target-team="${key}" ${disabled}><option value="">Авто</option>${live(B[key]).map(u=>`<option value="${u.uid}" ${u.uid===B['target'+key]?'selected':''}>${labUnit(u)}</option>`).join('')}</select></label>`).join('')}
-      <select id="labCue">${Object.keys(RIFT_PACK.vfx).map(id=>`<option>${id}</option>`).join('')}</select>
-      <button data-media="lab-vfx" ${disabled}>Эффект</button>
-      <select id="labAudio">${[...buffers.keys()].map(id=>`<option>${id}</option>`).join('')}</select>
-      <button data-media="lab-audio" ${disabled}>Звук</button></div></details>
-      <details id="labResults" ${B.done?'open':''}><summary>Результаты · ${labHistory.length} из 6 последних боёв</summary>
-      <div class="lab-history">${labHistory.map(r=>`<details><summary>${r.result} · ${r.manual?'Ручной режим':'Авто'} · Seed ${r.seed} · Раунд ${r.round} · Урон I / II: ${r.damage} · Лечение I / II: ${r.healing} · Контроль: ${r.control}</summary><small>${r.setup}</small></details>`).join('')||'Завершите бой для сравнения.'}</div></details>
-      <details id="labEvents"><summary>Журнал боя · последние 600 событий</summary><pre id="labJournal" tabindex="0"></pre></details>
-      <div class="lab-moves">${units.map(u=>`<div class="row"><b>${labUnit(u)}</b>${labWeapons.map((type,i)=>`<button data-media="lab-move:${u.uid}:${type}" ${locked||B.done||u.hp<=0?'disabled':''}>${['Удар','Навык','Ульта'][i]}</button>`).join('')}${profileButton(u.id)}</div>`).join('')}</div></div>`;
+      <div class="row controls"><button data-media="lab-auto" ${locked||B.done?'disabled':''}>${sourceText('autoBattle')}</button>
+        <button data-media="lab-step" ${locked||B.done?'disabled':''}>${sourceText('step')}</button><button data-media="lab-stop" ${!locked?'disabled':''}>${sourceText('pause')}</button><button data-media="lab-reset">${sourceText('restart')}</button>
+        <button data-media="demo-speed">${sourceText('speed')} ×${speed}</button><span role="status">${labMessage}</span></div>
+      <details id="labTargets"><summary>${sourceText('targets')}</summary>
+      <div class="row">${['a','b'].map(key=>`<label>${sourceText('targetIn')} ${key==='a'?'I':'II'} <select data-target-team="${key}" ${disabled}><option value="">${sourceText('autoTarget')}</option>${live(B[key]).map(u=>`<option value="${u.uid}" ${u.uid===B['target'+key]?'selected':''}>${labUnit(u)}</option>`).join('')}</select></label>`).join('')}
+      <select id="labCue" aria-label="${sourceText('previewVfx')}">${Object.keys(RIFT_PACK.vfx).map(cueOption).join('')}</select>
+      <button data-media="lab-vfx" ${disabled}>${sourceText('effect')}</button>
+      <select id="labAudio" aria-label="${sourceText('previewAudio')}">${[...buffers.keys()].map(cueOption).join('')}</select>
+      <button data-media="lab-audio" ${disabled}>${sourceText('audio')}</button></div></details>
+      <details id="labResults" ${B.done?'open':''}><summary>${sourceText('results')} · ${labHistory.length} ${sourceText('recent')}</summary>
+      <div class="lab-history">${labHistory.map(r=>`<details><summary>${r.result} · ${r.manual?sourceText('manual'):sourceText('autoTarget')} · ${sourceText('seed')} ${r.seed} · ${sourceText('round')} ${r.round} · ${sourceText('damage')} I / II: ${r.damage} · ${sourceText('heal')} I / II: ${r.healing} · ${sourceText('control')}: ${r.control}</summary><small>${r.setup}</small></details>`).join('')||sourceText('compareHint')}</div></details>
+      <details id="labEvents"><summary>${sourceText('events')}</summary><pre id="labJournal" tabindex="0"></pre></details>
+      <div class="lab-moves">${units.map(u=>`<div class="row"><b>${labUnit(u)}</b>${labWeapons.map((type,i)=>`<button data-media="lab-move:${u.uid}:${type}" ${locked||B.done||u.hp<=0?'disabled':''}>${[sourceText('impact'),sourceText('skill'),sourceText('ult')][i]}</button>`).join('')}${profileButton(u.id)}</div>`).join('')}</div></div>`;
   }
   function readLabSetup(){
     const number=input=>clamp(Math.trunc(Number(input.value)),Number(input.min),Number(input.max));
@@ -1207,22 +1180,22 @@
   }
   function studioUI(){
     if(fullLab())return labUI();
-    if(busy())return `<div class="panel"><h1>${RU.studio}</h1><p>${RU.pending}</p>${btn(RU.back,'page:battle')}</div>`;
+    if(busy())return `<div class="panel"><h1>${sourceText('studio')}</h1><p>${sourceText('pending')}</p>${btn(sourceText('back'),'page:battle')}</div>`;
     const {a,b,ally,extra}=studioFighters();
     const dio=demoId==='dio';
     if(characterDemo)return `<div class="stack dio-demo-view">
-      <div><h1>${dio?'DIO · The World':DATA[demoId].name+' · '+(STANDS[demoId]?.[0]||DATA[demoId].power)}</h1><p class="location-caption">Тренировка на арене Морио без наград и изменений прогресса</p></div>
-      <div class="arena studio-arena">${scene()}<div class="arena-top"><span>Морио</span><span>Тренировка</span></div>
+      <div><h1>${dio?'DIO · The World':DATA[demoId].name+' · '+(STANDS[demoId]?.[0]||DATA[demoId].power)}</h1><p class="location-caption">${sourceText('demoNote')}</p></div>
+      <div class="arena studio-arena">${scene()}<div class="arena-top"><span>${sourceText('morioh')}</span><span>${sourceText('studio')}</span></div>
         <div class="field"><div class="side">${fighter(a)}${demoId==='josuke'?fighter(ally):''}</div><div class="vs">VS</div><div class="side">${fighter(b)}${extra?fighter(extra):''}</div></div>
       </div>
       <div class="row controls">
-        <select id="trainingHero" aria-label="Боец полигона">${[...featured].filter(id=>activeFighter(id)||(location.hash==='#stardust-training'&&STARDUST_PREVIEW.includes(id))).map(id=>`<option value="${id}" ${id===demoId?'selected':''}>${DATA[id].name}</option>`).join('')}</select>
-        <button data-media="demo:hit">Обычный удар</button>
+        <select id="trainingHero" aria-label="${sourceText('demoHero')}">${[...featured].filter(id=>activeFighter(id)||(location.hash==='#stardust-training'&&STARDUST_PREVIEW.includes(id))).map(id=>`<option value="${id}" ${id===demoId?'selected':''}>${DATA[id].name}</option>`).join('')}</select>
+        <button data-media="demo:hit">${sourceText('basic')}</button>
         <button data-media="demo:skill">${dio?'Muda Muda':CANON[demoId][2]}</button>
         <button data-media="demo:ult" class="primary">${dio?'ZA WARUDO':ULT[demoId][0]}</button>
         ${profileButton(demoId)}
-        ${dio?(buffers.has('dio-laugh')?'<button data-media="demo:laugh">Смех DIO</button>':''):
-          `${demoId==='jotaro'?'<button data-media="demo:resist">Сопротивление ZA WARUDO</button>':''}<button data-media="demo-speed">Скорость ×${speed}</button>`}
+        ${dio?(buffers.has('dio-laugh')?`<button data-media="demo:laugh">${sourceText('laugh')}</button>`:''):
+          `${demoId==='jotaro'?`<button data-media="demo:resist">${sourceText('resistTime')}</button>`:''}<button data-media="demo-speed">${sourceText('speed')} ×${speed}</button>`}
       </div>
     </div>`;
 
@@ -1270,8 +1243,8 @@
     if($('sceneChoice'))$('sceneChoice').onchange=e=>{S.settings.arena=e.target.value;save();render();};
   }
   function resultUI(){
-    if(report?.draw)return '<section class="battle-receipt"><h2>Ничья · 150 раундов</h2>Обе команды выстояли. Наград нет, автофарм остановлен.</section>';
-    if(!report)return'';return `<section class="battle-receipt ${report.win?'won':'lost'}"><div class="receipt-top"><div><small>${report.name}</small><h2>${report.win?RU.win:RU.loss}</h2></div><b class="gold">+${report.money} ${RU.shards}</b><span>${report.turns} R</span></div>${report.drops.length?`<div class="row reward-drops">${report.drops.map(u=>`<div class="reward-unit" data-tier="${u.v}">${pic(u)}<div><b>${DATA[u.id].name}</b><small class="variant-best">${VARIANTS[u.v]} · ⚔ ${stat(u,'atk')} · HP ${stat(u,'hp')}</small>${u.fresh?`<em>${RU.newUnit}</em>`:''}</div></div>`).join('')}</div>`:`<small>${report.win?RU.noLoot:RU.restored}</small>`}</section>`;
+    if(report?.draw)return `<section class="battle-receipt"><h2>${sourceText('drawTitle')}</h2>${sourceText('drawBody')}</section>`;
+    if(!report)return'';return `<section class="battle-receipt ${report.win?'won':'lost'}"><div class="receipt-top"><div><small>${report.name}</small><h2>${report.win?sourceText('win'):sourceText('loss')}</h2></div><b class="gold">${countLabel('shards',report.money)}</b><span>${report.turns} R</span></div>${report.drops.length?`<div class="row reward-drops">${report.drops.map(u=>`<div class="reward-unit" data-tier="${u.v}">${pic(u)}<div><b>${DATA[u.id].name}</b><small class="variant-best">${VARIANTS[u.v]} · ⚔ ${stat(u,'atk')} · HP ${stat(u,'hp')}</small>${u.fresh?`<em>${sourceText('newUnit')}</em>`:''}</div></div>`).join('')}</div>`:`<small>${report.win?sourceText('noLoot'):sourceText('restored')}</small>`}</section>`;
   }
   const baseRender=render;
   render=function(){
@@ -1328,10 +1301,10 @@
     }
 
     if(page==='battle'){
-      const top=$('view').querySelector('.row.spread');if(top){const h=top.querySelector('h1');if(h)h.insertAdjacentHTML('afterend',`<p class="location-caption">${RU.single}</p>`);}
-      const controls=$('view').querySelector('.controls');if(controls)controls.insertAdjacentHTML('beforeend',`<button data-media="audio" class="audio-toggle">${RU.audio}: ${options().sound?RU.on:RU.off}</button>${world===0?`<label class="scene-control">${RU.stage}<select id="sceneChoice"><option value="auto">${RU.auto}</option><option value="morioh">${RU.city}</option>${Object.entries(Journey.art).map(([key,title])=>`<option value="${key}">${title}</option>`).join('')}<option value="park">${RU.park} (pixel)</option><option value="bridge">Мост Морио</option><option value="parkAnime">Парк Морио</option><option value="naples">Неаполь</option><option value="rome">Рим · закат</option><option value="coast">Побережье</option><option value="oceanLoop">Океан · GIF</option></select></label>`:''}`);
+      const top=$('view').querySelector('.row.spread');if(top){const h=top.querySelector('h1');if(h)h.insertAdjacentHTML('afterend',`<p class="location-caption">${sourceText('single')}</p>`);}
+      const controls=$('view').querySelector('.controls');if(controls)controls.insertAdjacentHTML('beforeend',`<button data-media="audio" class="audio-toggle">${sourceText('audio')}: ${options().sound?sourceText('on'):sourceText('off')}</button>${world===0?`<label class="scene-control">${sourceText('stage')}<select id="sceneChoice"><option value="auto">${sourceText('auto')}</option><option value="morioh">${sourceText('city')}</option>${Object.entries(Journey.art).map(([key,title])=>`<option value="${key}">${title}</option>`).join('')}<option value="park">${sourceText('park')} (pixel)</option><option value="bridge">${sourceText('bridge')}</option><option value="parkAnime">${sourceText('park')}</option><option value="naples">${sourceText('naples')}</option><option value="rome">${sourceText('rome')}</option><option value="coast">${sourceText('coast')}</option><option value="oceanLoop">${sourceText('ocean')}</option></select></label>`:''}`);
       if($('sceneChoice'))$('sceneChoice').value=options().arena||'auto';
-      const ar=$('view').querySelector('.arena');if(ar){ar.insertAdjacentHTML('afterbegin',`<div class="team-captions"><span>${RU.yourTeam}</span><span>${RU.enemy}</span></div>`);}
+      const ar=$('view').querySelector('.arena');if(ar){ar.insertAdjacentHTML('afterbegin',`<div class="team-captions"><span>${sourceText('yourTeam')}</span><span>${sourceText('enemy')}</span></div>`);}
       paintTimeStop(ar);
       if(report){const r=$('view').querySelector('.result');if(r)r.outerHTML=resultUI();else controls?.insertAdjacentHTML('afterend',resultUI());}
       document.querySelectorAll('.group').forEach((el,i)=>{const bar=document.createElement('div');bar.className='encounter-strip';for(const id of WORLDS[world].groups[i][1])bar.insertAdjacentHTML('beforeend',pic(mk(id)));el.prepend(bar);const label=el.querySelector('b');if(label)label.insertAdjacentHTML('beforebegin',`<small class="encounter-index">${String(i+1).padStart(2,'0')}</small>`);});
@@ -1360,12 +1333,12 @@
       speed=speed%4+1;
       cancelFastVoices();
       const control=$('view').querySelector('[data-action="speed"]');
-      if(control)control.textContent='Скорость ×'+speed;
+      if(control)control.textContent=sourceText('speed')+' ×'+speed;
       return;
     }
     const beforeFusion=S?.fusions||0,wasSound=options().sound;
     if(a==='reset'){
-      if(busy()||(!confirmed&&!confirm('Удалить прогресс и начать сначала?')))return;
+      if(busy()||(!confirmed&&!confirm(message('reset'))))return;
       clearJobs();hush();report=null;demoAuto=false;music.currentTime=0;
     }
     if(a.startsWith('page:')||a.startsWith('world:')||a.startsWith('group:')){endTimeStop(false);stopStandVoice();fxObjects=[];surfaceArena=null;if(!a.endsWith('studio'))demoAuto=false;}
@@ -1373,7 +1346,7 @@
     baseAction(a,a==='reset');
     if(a==='setting:sound'&&wasSound&&!options().sound)hush();
     if(a.startsWith('starter:')&&S&&starterPreferences){Object.assign(S.settings,starterPreferences);save();render();}
-    if(S&&S.fusions>beforeFusion){elementFX('fusion',document.querySelector('.inventory-tools>.stack:nth-child(2)'),1.8);sound('fusion',{gain:.5});toast(RU.ready+' / '+(S.fusions-beforeFusion)+' fusion');}
+    if(S&&S.fusions>beforeFusion){elementFX('fusion',document.querySelector('.inventory-tools>.stack:nth-child(2)'),1.8);sound('fusion',{gain:.5});toast(message('fusionResult',S.fusions-beforeFusion));}
     if(a==='setting:sound')unlock().then(ambient);if(a.startsWith('claim:'))sound('quest',{gain:.25});if(a.startsWith('group:'))sound('select',{gain:.25});syncMusic();
   };
   function cancelFastVoices(){
@@ -1398,7 +1371,7 @@
       const [cmd,arg,type]=a.split(':');
       if(!labAuto&&!queueRunning){
         if(cmd==='lab-preset')preset(arg);
-        if(cmd==='lab-step'&&!B.done){B.step=true;labAuto=true;labMessage='Один ход';render();tick();}
+        if(cmd==='lab-step'&&!B.done){B.step=true;labAuto=true;labMessage=sourceText('oneTurn');render();tick();}
         if(cmd==='lab-vfx')unitFX($('labCue').value,B.a[0],1.6);
         if(cmd==='lab-audio')sound($('labAudio').value,{gain:.4});
       }
@@ -1410,7 +1383,7 @@
         if(cmd==='lab-apply')readLabSetup();
         if(cmd==='lab-clear'){for(const k of Object.keys(labStart))delete labStart[k];labSeed=42;resetLab();}
       }
-      if(cmd==='lab-auto'&&!B.done&&!labAuto&&!queueRunning){labAuto=true;labMessage='Автобой';render();tick();}
+      if(cmd==='lab-auto'&&!B.done&&!labAuto&&!queueRunning){labAuto=true;labMessage=sourceText('autoBattle');render();tick();}
       if(!labAuto&&!queueRunning&&labSelection[arg]){
         if(cmd==='lab-add'&&labSelection[arg].length<6){labSelection[arg].push(labSelection[arg][0]);resetLab();}
         if(cmd==='lab-remove'&&labSelection[arg].length>1){labSelection[arg].pop();delete labStart[arg+labSelection[arg].length];resetLab();}
@@ -1422,7 +1395,7 @@
     if(a==='demo-speed'&&characterDemo){
       speed=speed%4+1;
       cancelFastVoices();
-      b.textContent='Скорость ×'+speed;
+      b.textContent=sourceText('speed')+' ×'+speed;
     }
     if(a==='autodemo'){demoAuto=!demoAuto;demoNext=performance.now();render();}
   });
