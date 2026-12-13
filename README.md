@@ -11,6 +11,10 @@
 | 10 в коллекции | 14 всего | 11 | 4 | 8 |
 
 <a id="start"></a>
+**Русский / English** · Выбери язык при первом запуске. Для смены открой «Настройки → Интерфейс». [Как устроена локализация](docs/LOCALIZATION.md)
+
+**Quick start** · Extract the test ZIP, open **Pixel Rift.html**, choose **English** and press **Continue**. Select **Play** to start or **Player Guide** to learn the basics. Switch languages under **Settings → Interface**. The test edition uses neutral icons and excludes private audio. Export your save before moving the game.
+
 ## Первый запуск
 
 **Alpha 0.1 проходит проверку.** Готовый ZIP передаёт владелец проекта. Публичная загрузка пока закрыта. [Как устроены издания](docs/DISTRIBUTION.md) · [Страница выпусков для участников](https://github.com/B4167/PixelRift_GoldenRequiem-Website/releases).
