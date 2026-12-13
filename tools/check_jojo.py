@@ -7,10 +7,9 @@ problems = []
 for key, entry in entries.items():
     if not (key.startswith("visual.") and key.endswith(".body") and entry.get("meta", {}).get("combined")):
         continue
-    local = entry.get("localFile")
-    filename = local if local and inside(local).is_file() else entry.get("file")
+    filename = entry.get("file")
     if not filename:
-        print(key, "local artwork unavailable")
+        problems.append(key + " missing public artwork")
         continue
     with Image.open(inside(filename)) as image:
         alpha = image.convert("RGBA").getchannel("A")

@@ -6425,7 +6425,7 @@ const RIFT_ASSETS = {
     "visual.dio.body": {
       "group": "extra",
       "key": "dio.body",
-      "file": null,
+      "file": "assets/characters/pixelrift-dio.png",
       "meta": {
         "combined": true,
         "facesRight": true,
@@ -6433,14 +6433,10 @@ const RIFT_ASSETS = {
         "feetY": 1
       },
       "mime": "image/png",
-      "source": "User supplied DIO and The World sprite; chroma key and crop",
-      "author": "Unverified",
-      "license": "UNVERIFIED — local only",
-      "localFile": "assets/private/characters/visual-dio-body.png",
-      "localSha256": "01b26c9b90a2ff85d1ec6e8c9b1d2993d7a4749855ac015218de69224ce4f5d5",
-      "localSource": "User supplied DIO and The World sprite; chroma key and crop",
-      "localAuthor": "Unverified",
-      "localLicense": "UNVERIFIED — local only"
+      "source": "Owner artwork, DIO and The World; original approved chroma-keyed crop. Distribution authorised by owner.",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "sha256": "01b26c9b90a2ff85d1ec6e8c9b1d2993d7a4749855ac015218de69224ce4f5d5"
     },
     "sound.jotaro.ora": {
       "file": null,

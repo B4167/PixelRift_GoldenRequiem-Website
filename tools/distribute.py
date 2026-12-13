@@ -12,7 +12,7 @@ from bundle import build
 
 NAME = "Pixel Rift - Golden Requiem - Alpha 0.1.zip"
 # Fingerprint of the reviewed path -> SHA-256 list. Re-audit before changing.
-REVIEWED = "01ee80a1231d48710b455ac81e8046c50c547bfffd587095e7248437e3cd80c3"
+REVIEWED = "8b354e9e37677ac00f646253605ce869a58c8741461014bbdbec83392b7869a9"
 SILENCE = "f971a9aaa8626894132d1d3d7139e0f06b01f3beb894f680f5033eccfbbcd969"
 
 
@@ -21,8 +21,10 @@ def release_assets():
     approved = {"assets/placeholders/silence.wav": SILENCE}
     for key, entry in manifest["entries"].items():
         file = entry.get("file")
-        if file and file.startswith("assets/characters/"):
-            file = None
+        if key.startswith("visual.") and key.endswith(".body"):
+            expected = f"assets/characters/pixelrift-{key.split('.')[1]}.png"
+            if file != expected or not entry.get("sha256"):
+                raise ValueError(f"Missing or misassigned fighter artwork: {key}")
         if file and entry.get("sha256"):
             approved[file] = entry["sha256"]
         # Null loader fallback for excluded resources. Strip provenance for
@@ -44,8 +46,9 @@ def credits(commit, approved):
     return f"""Pixel Rift · Golden Requiem — Alpha 0.1
 B4167 · developed with Codex · Source revision {commit}
 Test edition for gameplay review. JoJo and its characters belong to their
-respective owners. No affiliation with the original publishers. Character
-artwork, original voices, anime clips and unverified audio are excluded.
+respective owners. No affiliation with the original publishers. All 14 fighter sprites are
+project artwork provided by B4167, including the original DIO and The World.
+Original voices, anime clips and unverified audio are excluded.
 Music by Kevin MacLeod, converted to Ogg Vorbis (CC BY 4.0).
 Interface sounds by Kenney, Emperor sound by kurt, fire and smoke by
 Reactorcore, and selected PVFX Foundry sheets and metadata by Studio
@@ -58,7 +61,8 @@ and map created with ImageGen. Audex font by GGBotNet. Credits and links below.
 
 Тестовая версия для проверки механик. Имена и образы JoJo принадлежат
 их правообладателям. Проект не связан с издателями оригинала.
-В архиве отсутствуют рисунки бойцов, оригинальные голоса, аниме-вставки
+14 рисунков предоставил B4167, включая оригинал DIO и The World.
+В архиве отсутствуют оригинальные голоса, аниме-вставки
 и аудио без подтверждённых условий распространения.
 
 Музыка Kevin MacLeod (incompetech.com) · CC BY 4.0
@@ -105,20 +109,19 @@ Alpha 0.1 · Test edition / Тестовая версия
 3. Choose English, select Continue, then Play. No installation or network needed.
 4. Open the Player Guide from the menu or use the second HTML file.
 
-This edition uses neutral icons and excludes private voice recordings.
+All 14 fighter sprites are included. Private voices are excluded.
 Progress is local to your browser. Export a JSON save in Settings before
 moving the game or switching browsers. Use a separate profile to start fresh.
 Source revision {commit}
 
-Тестовая версия без рисунков бойцов и озвучки
+Тестовая версия с 14 рисунками бойцов
 
 1. Распакуйте архив в постоянную папку.
 2. Откройте «Pixel Rift.html» двойным щелчком в Chrome или Edge.
 3. Нажмите «Играть». Интернет и установка программ не нужны.
 4. Для знакомства откройте «Руководство игрока.html».
 
-Вместо бойцов появятся нейтральные обозначения. Для проверки полной
-графики и звука нужна отдельная личная сборка владельца проекта.
+Все 14 рисунков доступны в лаборатории. Личные аудиозаписи не включены.
 
 Прогресс хранится в браузере. Перед перемещением файла или сменой
 браузера экспортируйте сохранение в JSON через настройки игры.
@@ -137,7 +140,7 @@ loading. Ten core JoJo fighters, four more in training. Save format remains v2.
         "Сведения о материалах.txt": credits(commit, approved),
     }
     for name, text in files.items():
-        if re.search(r"assets/(?:private|characters)/|localFile|[A-Za-z]:[\\/]Users[\\/]|file:///[A-Za-z]:", text, re.I):
+        if re.search(r"assets/(?:private)/|localFile|[A-Za-z]:[\\/]Users[\\/]|file:///[A-Za-z]:", text, re.I):
             raise ValueError("Unexpected local reference in " + name)
     directory.mkdir(exist_ok=True, parents=True)
     out = directory / NAME
