@@ -1,4 +1,12 @@
-# Pixel Rift: Resonance 1.2 - asset provenance
+# Pixel Rift · Golden Requiem — Alpha 0.1
+
+B4167 supplied and approved the 14 [fighter illustrations](assets/characters/) for inclusion with the game. The 13 owner-generated designs use Gemini. The owner separately confirmed authorship and distribution of the original DIO and The World drawing. Its approved transparent PNG is unchanged (SHA-256 `01b26c9b90a2ff85d1ec6e8c9b1d2993d7a4749855ac015218de69224ce4f5d5`). The legacy Jump Super Stars sheet described below is not used in Alpha.
+
+JoJo and its characters belong to their respective rights holders. This fan project does not claim endorsement or a licence to the franchise. See the [edition inventory](docs/DISTRIBUTION.md) for private recordings and excluded media.
+
+The Emperor sound by [kurt](https://opengameart.org/content/gunshots) and fire and smoke by [Reactorcore](https://opengameart.org/content/fire-smoke-animations) use CC0. See [the manifest](assets/manifest.js) for per-file credits and hashes.
+
+## Historical notes · Resonance 1.2
 
 This update integrates the user's supplied archives. It does not claim that
 these files were downloaded from the web or that any missing character sprites
@@ -13,7 +21,7 @@ Timing, source rectangles and pivots are read from the bundled manifests.
 The included LICENSE.txt dedicates rendered sheets and the listed accompanying
 materials to CC0 1.0; its scope excludes the studio software and product marks.
 Original licence and notices are reproduced under `licenses/PVFX_*`.
-The selection and exact source paths are in `assets/manifest.json`.
+The selection and exact source paths are in `assets/manifest.js`.
 
 ## Sound samples
 

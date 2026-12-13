@@ -23,7 +23,7 @@ In **Pixel Rift**, you recruit anime characters, build a squad and pick your bat
 
 ### New to GitHub?
 
-1. [Download the Alpha 0.1 source ZIP](https://github.com/B4167/PixelRift_GoldenRequiem-Website/archive/refs/tags/v0.1.0-alpha.zip). For the latest development version, use **Code → Download ZIP** on `main`.
+1. [Download the game ZIP](https://github.com/B4167/PixelRift_GoldenRequiem-Website/archive/refs/heads/main.zip) or select **Code → Download ZIP** on `main`.
 2. Right-click the ZIP, choose **Extract All** and open the extracted folder containing `assets`, `src` and `styles`.
 3. Double-click **`index.html`**. If it opens in an editor, right-click and choose **Open with → Chrome or Edge**. Keep the surrounding folders in place.
 4. Choose **English** or **Русский**, confirm your choice and select **Play**.
@@ -37,7 +37,7 @@ In **Pixel Rift**, you recruit anime characters, build a squad and pick your bat
 | A test ZIP from the developer | Extract the whole ZIP. Open **Pixel Rift.html**. The second HTML file, **Руководство игрока.html**, is a bilingual field guide. The archive also includes quick-start instructions, changes and credits. |
 | The owner’s personal edition | Open **Pixel Rift - Golden Requiem - Alpha 0.1.html**. This local build includes private originals and must not be shared. |
 
-The developer provides the test package separately. The GitHub archive contains the source tree with 13 fighter illustrations. DIO’s original sprite is local only. The test package uses initials for all 14 fighters and omits private voice recordings. [Edition details](docs/DISTRIBUTION.md)
+The GitHub download and the test ZIP include **all 14 fighter sprites**, including DIO and The World. Open Training to see the full roster. Original voice clips remain in the personal edition. [Edition details](docs/DISTRIBUTION.md)
 
 </details>
 
@@ -77,9 +77,9 @@ These screenshots come from the offline test edition. Select any image for a clo
 
 | Language selection | Battle and field log |
 |:---:|:---:|
-| ![First launch](docs/gallery/en-gate.webp) | ![A battle in Morioh](docs/gallery/en-battle.webp) |
+| ![First launch](docs/gallery/en-gate.webp) | ![Jotaro faces DIO in a three-on-three battle](docs/gallery/en-battle.webp) |
 | **Collection** | **Settings** |
-| ![Fighter cards with initials](docs/gallery/en-collection.webp) | ![Language and interface scale](docs/gallery/en-settings.webp) |
+| ![Josuke, Okuyasu, Koichi and Jotaro in the collection](docs/gallery/en-collection.webp) | ![Language and interface scale](docs/gallery/en-settings.webp) |
 
 <details><summary><b>Explore the Journey Map</b></summary>
 
