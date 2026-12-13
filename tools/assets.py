@@ -32,8 +32,8 @@ def local_registry(manifest):
     if html.count(marker) != 1:
         raise ValueError("Local registry insertion marker missing or ambiguous")
     (ROOT / "index.local.html").write_text(html.replace(marker, '  <script src="assets/private/local.js"></script>'), encoding="utf-8")
-    for ident, name in (("dio", "DIO"), ("jotaro", "Джотаро")):
-        target = f"index.local.html#{ident}-demo"
+    for ident, name in (("dio", "DIO"), ("jotaro", "Джотаро"), ("morioh", "Морио")):
+        target = "index.local.html#morioh-training" if ident == "morioh" else f"index.local.html#{ident}-demo"
         (ROOT / f"{ident}.demo.html").write_text(
             '<!doctype html><html lang="ru"><meta charset="utf-8">'
             f'<meta http-equiv="refresh" content="0;url={target}">'

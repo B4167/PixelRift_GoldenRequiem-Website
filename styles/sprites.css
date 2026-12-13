@@ -1,0 +1,29 @@
+/* An unavailable sprite is never a different model. Compact slots keep the full label accessible. */
+.sprite-placeholder {
+  display:inline-grid;
+  place-content:center;
+  justify-items:center;
+  gap:4px;
+  flex-shrink:0;
+  vertical-align:middle;
+  text-align:center;
+  background:linear-gradient(145deg,#283b43,#122029);
+  color:#e7dec9;
+  border:1px dashed #7b8b8d;
+  border-radius:7px;
+  font:500 10px/1.15 system-ui,sans-serif;
+  container-type:inline-size;
+}
+.sprite-placeholder::before {
+  content:attr(data-mark);
+  display:block;
+  color:#e7c599;
+  letter-spacing:.04em;
+  font:700 clamp(10px,27cqi,22px)/1.4 system-ui,sans-serif;
+}
+.sprite-placeholder span { max-width:9em; white-space:normal; }
+.arena-placeholder { width:min(96px,96%); height:90%; }
+.profile-sprite.sprite-placeholder { width:100%; min-height:160px; font-size:14px; }
+@container (max-width:65px) {
+  .sprite-placeholder span { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+}

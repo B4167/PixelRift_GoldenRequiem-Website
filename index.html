@@ -3,12 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pixel Anime Auto Battler</title>
+  <title>Pixel Rift — Golden Requiem · Alpha 0.1</title>
   <meta name="theme-color" content="#111c21">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles/style.css"><link rel="stylesheet" href="styles/resonance.css"><link rel="stylesheet" href="styles/golden.css">
   <link rel="stylesheet" href="styles/front.css">
   <link rel="stylesheet" href="styles/session.css">
+  <link rel="stylesheet" href="styles/screens.css">
+  <link rel="stylesheet" href="styles/journey.css">
+  <link rel="stylesheet" href="styles/sprites.css">
+  <link rel="stylesheet" href="styles/book.css">
+  <link rel="stylesheet" href="styles/language.css">
 </head>
 <body>
   <div id="front" class="front" data-screen="loading">
@@ -16,7 +21,7 @@
     <div class="front-shade" aria-hidden="true"></div>
     <div id="boot" class="front-load" aria-labelledby="bootHeading">
       <div class="front-loader-mark" aria-hidden="true"><i></i><i></i><i></i></div>
-      <h1 id="bootHeading">PIXEL ANIME <span>AUTO BATTLER</span></h1>
+      <h1 id="bootHeading">PIXEL RIFT <span>GOLDEN REQUIEM</span></h1>
       <progress id="bootBar" max="1" value="0" aria-label="Загрузка ресурсов"></progress>
       <div class="front-load-caption">
         <span id="bootStatus" role="status">Подготовка игры</span>
@@ -25,12 +30,28 @@
       <noscript>Для запуска игры включите JavaScript.</noscript>
     </div>
 
+    <section id="languageGate" data-bilingual hidden aria-labelledby="gateTitle">
+      <div class="gate-panel">
+        <div class="gate-brand">PIXEL RIFT</div>
+        <div class="gate-rule"><span>GOLDEN REQUIEM</span></div>
+        <h1 id="gateTitle"><span lang="ru">Выберите язык</span><span lang="en">Select language</span></h1>
+        <div class="gate-options" role="radiogroup" aria-labelledby="gateTitle">
+          <button type="button" role="radio" data-lang="ru" lang="ru"><b>RU</b>Русский<small lang="en">Russian</small></button>
+          <button type="button" role="radio" data-lang="en" lang="en"><b>EN</b>English<small lang="ru">Английский</small></button>
+        </div>
+        <button type="button" id="gateContinue" class="front-button front-primary"><span lang="ru">Продолжить</span>　/　<span lang="en">Continue</span></button>
+        <p><span lang="ru">Язык можно изменить в настройках.</span><br><span lang="en">You can change your language in Settings.</span></p>
+      </div>
+    </section>
+
     <section id="mainMenu" class="front-menu" aria-label="Главное меню" hidden>
-      <h1>PIXEL ANIME <span>AUTO BATTLER</span></h1>
+      <h1>PIXEL RIFT <span>GOLDEN REQUIEM</span></h1>
+      <small class="alpha-label">Alpha 0.1</small>
       <nav class="front-nav" aria-label="Действия">
         <button id="bootStart" type="button" disabled>Играть</button>
         <button id="frontNew" type="button">Новая игра</button>
         <button id="frontOptions" type="button">Настройки</button>
+        <button id="frontGuide" type="button">Руководство</button>
         <button id="frontAbout" type="button">Об игре</button>
         <button id="frontExit" type="button">Выход</button>
       </nav>
@@ -42,25 +63,7 @@
       <button id="frontResume" class="front-button" type="button">В главное меню</button>
     </section>
 
-    <dialog id="frontSettings" class="front-dialog" aria-labelledby="frontSettingsTitle">
-      <div class="front-dialog-title"><h2 id="frontSettingsTitle">Настройки</h2><button class="front-close" type="button" data-front-close aria-label="Закрыть">×</button></div>
-      <fieldset>
-        <legend>Звук</legend>
-        <label class="front-check">Звук игры <input type="checkbox" name="sound"></label>
-        <label class="front-range">Громкость эффектов <output for="frontVolume"></output><input id="frontVolume" name="volume" type="range" min="0" max="100"></label>
-        <label class="front-check">Музыка <input type="checkbox" name="music"></label>
-        <label class="front-range">Громкость музыки <output for="frontMusicVolume"></output><input id="frontMusicVolume" name="musicVolume" type="range" min="0" max="100"></label>
-        <label class="front-check">Звуки окружения <input type="checkbox" name="ambient"></label>
-      </fieldset>
-      <fieldset>
-        <legend>Изображение</legend>
-        <label class="front-check">Уменьшить анимацию <input type="checkbox" name="quiet"></label>
-        <label class="front-check">Качество эффектов <select name="fx"><option value="high">Высокое</option><option value="low">Низкое</option></select></label>
-        <button id="frontFullscreen" class="front-button front-fullscreen" type="button">На весь экран</button>
-        <p id="frontSettingsStatus" class="front-status" role="status" hidden></p>
-      </fieldset>
-      <div class="front-dialog-actions"><button class="front-button front-primary" type="button" data-front-close>Готово</button></div>
-    </dialog>
+    <dialog id="frontSettings" class="front-dialog" aria-labelledby="frontSettingsTitle"></dialog>
 
     <dialog id="frontPrompt" class="front-dialog front-prompt" aria-labelledby="frontPromptTitle" aria-describedby="frontPromptText">
       <div class="front-dialog-title"><h2 id="frontPromptTitle"></h2></div>
@@ -81,7 +84,7 @@
       <b>PIXEL<span> RIFT</span></b>
       <small>CLASSIC AUTO BATTLER · GOLDEN REQUIEM</small>
     </div>
-    <div class="session-controls"><div id="hud"></div><button id="frontReturn" type="button">Главное меню</button></div>
+    <div class="session-controls"><div id="hud"></div><button id="gameGuide" type="button">Справка</button><button id="frontReturn" type="button">Главное меню</button></div>
   </header>
 
   <main>
@@ -90,7 +93,7 @@
       <div id="worlds" role="group" aria-label="Выбор мира"></div>
       <div class="eyebrow">МЕНЮ</div>
       <nav id="nav" aria-label="Разделы игры"></nav>
-      <p class="muted">Одиночная игра · офлайн<br>v1.3 / Golden Requiem</p>
+      <p class="muted">Одиночная игра · офлайн<br>Alpha 0.1 / Golden Requiem</p>
     </aside>
 
     <section class="main">
@@ -109,18 +112,25 @@
   <div id="toast" role="status"></div>
   </div>
 
+  <script src="src/i18n/core.js"></script>
+  <script src="src/i18n/data.js"></script>
+  <script src="src/i18n/game.js"></script>
+  <script src="src/i18n/battle.js"></script>
+  <script src="src/i18n/ui.js"></script>
+  <script src="src/i18n/guide.js"></script>
   <script src="assets/manifest.js"></script>
   <!-- LOCAL_ASSETS: optional registry is inserted here by tools/assets.py local. -->
   <script src="assets/loader.js"></script>
   <script src="src/legacy/data.js"></script>
   <script src="src/legacy/game.js"></script>
-  <script src="src/legacy/assets.js"></script>
   <script src="src/legacy/stands.js"></script>
   <script src="src/legacy/asset-pack.js"></script>
   <script src="src/legacy/golden-media.js"></script>
   <script src="src/legacy/canon.js"></script>
-  <script src="src/legacy/golden-art.js"></script>
+  <script src="src/journey.js"></script>
   <script src="src/legacy/resonance.js"></script>
   <script src="src/front.js"></script>
+  <script src="src/screens.js"></script>
+  <script src="src/book.js"></script>
 </body>
 </html>

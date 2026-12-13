@@ -6341,17 +6341,6 @@ const RIFT_ASSETS = {
       "localLicense": "UNVERIFIED — local only",
       "sha256": "9a4b2256552128c8b35297ab4e817a6c423efb849a82ca396075d696f33a3d23"
     },
-    "character.dio-sheet": {
-      "group": "dio",
-      "key": "dio",
-      "file": null,
-      "localFile": "assets/private/characters/dio-sheet.png",
-      "localSha256": "442799a705fb7961ea6f3107d6cf8d7c3ca3b2e68892cb360c7990650364572c",
-      "mime": "image/png",
-      "source": "User supplied Jump Super Stars sheet",
-      "author": "Rightsholders; rip credited to Harsh29",
-      "license": "UNVERIFIED — local only"
-    },
     "background.front": {
       "group": "extra",
       "key": "background.front",
@@ -6420,32 +6409,18 @@ const RIFT_ASSETS = {
     "visual.jotaro.body": {
       "group": "extra",
       "key": "jotaro.body",
-      "file": null,
+      "file": "assets/characters/pixelrift-jotaro.png",
       "meta": {
         "combined": true,
-        "facesRight": true,
-        "feetX": 0.75,
+        "facesRight": false,
+        "feetX": 0.321,
         "feetY": 1
       },
       "mime": "image/png",
-      "source": "https://es.pixilart.com/art/jotaro-and-star-platinum-aede10f55f99849",
-      "author": "quinn-the-based",
-      "license": "UNVERIFIED — local only",
-      "localFile": "assets/private/characters/visual-jotaro-body.png",
-      "localSha256": "7ac7bed27205c4b9a8abb1e7724124c1f132e28bcbfba0ff79f1cd749ffb683c",
-      "localSource": "https://es.pixilart.com/art/jotaro-and-star-platinum-aede10f55f99849",
-      "localAuthor": "quinn-the-based",
-      "localLicense": "UNVERIFIED — local only"
-    },
-    "visual.jotaro.stand": {
-      "group": "extra",
-      "key": "jotaro.stand",
-      "file": null
-    },
-    "visual.jotaro.portrait": {
-      "group": "extra",
-      "key": "jotaro.portrait",
-      "file": null
+      "source": "User-approved Gemini sprite, LibreSprite and Pillow",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "sha256": "e92ba947cc7db4a1ae9d91bcfdd7d627a0bb3692622298aee343b84ac61ab148"
     },
     "visual.dio.body": {
       "group": "extra",
@@ -6466,16 +6441,6 @@ const RIFT_ASSETS = {
       "localSource": "User supplied DIO and The World sprite; chroma key and crop",
       "localAuthor": "Unverified",
       "localLicense": "UNVERIFIED — local only"
-    },
-    "visual.dio.stand": {
-      "group": "extra",
-      "key": "dio.stand",
-      "file": null
-    },
-    "visual.dio.portrait": {
-      "group": "extra",
-      "key": "dio.portrait",
-      "file": null
     },
     "sound.jotaro.ora": {
       "file": null,
@@ -6654,6 +6619,1213 @@ const RIFT_ASSETS = {
       "group": "extra",
       "key": "music.boss",
       "file": null
+    },
+    "sound.josuke.skill": {
+      "group": "audio",
+      "key": "josuke-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/crazy-diamond-summon-51539/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-josuke-skill.ogg",
+      "localSha256": "783697b582014c997af4e4dc6717c98f06de1c3386e41e761953516f0eef3489",
+      "localSource": "https://www.myinstants.com/en/instant/crazy-diamond-summon-51539/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "sound.koichi.skill": {
+      "group": "audio",
+      "key": "koichi-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/echoes-act-3-three-freeze-16718/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-koichi-skill.ogg",
+      "localSha256": "c3018dacbd40891aca3b9e9110ab2ae5d73445134191f82250acd42c9e796a7e",
+      "localSource": "https://www.myinstants.com/en/instant/echoes-act-3-three-freeze-16718/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "sound.okuyasu.skill": {
+      "group": "audio",
+      "key": "okuyasu-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/okuyasu-za-hando-sfx-20918/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-okuyasu-skill.ogg",
+      "localSha256": "11b2f01b3d8e722c49515a03a9979f890dad87207f2b7c98e269ebbb88115020",
+      "localSource": "https://www.myinstants.com/en/instant/okuyasu-za-hando-sfx-20918/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "sound.kira.skill": {
+      "group": "audio",
+      "key": "kira-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/killer-queen-kira-yoshikage-41/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-kira-skill.ogg",
+      "localSha256": "9b5baec85bc40aa6b94afc3efd4321e1096ed8bf2be34f16c4c5f7df5339bda9",
+      "localSource": "https://www.myinstants.com/en/instant/killer-queen-kira-yoshikage-41/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "visual.josuke.body": {
+      "group": "extra",
+      "key": "visual.josuke.body",
+      "mime": "image/png",
+      "source": "User-approved Gemini sprite, alpha cleanup and pixel-grid resampling",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "file": "assets/characters/pixelrift-josuke.png",
+      "meta": {
+        "combined": true,
+        "feetX": 0.271,
+        "facesRight": false
+      },
+      "sha256": "3fdc9c8daeb82d5a55279790b65a53d55538635726b64b06c0d0c2027138a655"
+    },
+    "visual.okuyasu.body": {
+      "group": "extra",
+      "key": "visual.okuyasu.body",
+      "mime": "image/png",
+      "source": "User-approved Gemini sprite, alpha cleanup and pixel-grid resampling",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "file": "assets/characters/pixelrift-okuyasu.png",
+      "meta": {
+        "combined": true,
+        "feetX": 0.681,
+        "facesRight": true
+      },
+      "sha256": "2f067f274163af06b56d17140254fb4ecea60a302573d1494b7ce9db331e6f35"
+    },
+    "visual.koichi.body": {
+      "group": "extra",
+      "key": "visual.koichi.body",
+      "mime": "image/png",
+      "source": "User-approved Gemini sprite, alpha cleanup and pixel-grid resampling",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "file": "assets/characters/pixelrift-koichi.png",
+      "meta": {
+        "combined": true,
+        "feetX": 0.301,
+        "facesRight": false
+      },
+      "sha256": "2b1a405c06ada421887b6f58d6239e4bc928257f985199c9e94baae3a50ea9e2"
+    },
+    "visual.kira.body": {
+      "group": "extra",
+      "key": "visual.kira.body",
+      "mime": "image/png",
+      "source": "User-approved Gemini sprite, alpha cleanup and pixel-grid resampling",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "file": "assets/characters/pixelrift-kira.png",
+      "meta": {
+        "combined": true,
+        "feetX": 0.285,
+        "facesRight": false
+      },
+      "sha256": "54dc35deb9143ee229f079b5b34c6e6aaa81e1e6e58330f6ab52bd3c326b6b50"
+    },
+    "sound.josuke.ultimate": {
+      "group": "audio",
+      "key": "josuke-ultimate",
+      "mime": "audio/ogg",
+      "source": "https://static.jojowiki.com/images/0/07/latest/20200122083737/Josuke2PPPVoiceSkill.wav",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-josuke-ultimate.ogg",
+      "localSha256": "a8aa0f7e7a1a2ccfe4bceaf3a776d559ea170e299a133dd504c5c68368744968",
+      "localSource": "https://static.jojowiki.com/images/0/07/latest/20200122083737/Josuke2PPPVoiceSkill.wav",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "sound.okuyasu.ultimate": {
+      "group": "audio",
+      "key": "okuyasu-ultimate",
+      "mime": "audio/ogg",
+      "source": "https://static.jojowiki.com/images/6/6d/latest/20201112064526/Okuyasu2PPPVoiceSkill.wav",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-okuyasu-ultimate.ogg",
+      "localSha256": "17d3f053760c11d148485cb52dd996834aa0b2584f77d82999cc137a0fa8d0a1",
+      "localSource": "https://static.jojowiki.com/images/6/6d/latest/20201112064526/Okuyasu2PPPVoiceSkill.wav",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "sound.koichi.ultimate": {
+      "group": "audio",
+      "key": "koichi-ultimate",
+      "mime": "audio/ogg",
+      "source": "https://static.jojowiki.com/images/1/1b/latest/20200122085526/Koichi3PPPVoiceSkill.wav",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-koichi-ultimate.ogg",
+      "localSha256": "79504522e531cd8343c5fdabc4a7a2071e9821e4253daf774b8c3c333932688f",
+      "localSource": "https://static.jojowiki.com/images/1/1b/latest/20200122085526/Koichi3PPPVoiceSkill.wav",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "sound.kira.ultimate": {
+      "group": "audio",
+      "key": "kira-ultimate",
+      "mime": "audio/ogg",
+      "source": "https://static.jojowiki.com/images/8/83/latest/20200122090645/Kira2PPPVoiceSkill.wav",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-kira-ultimate.ogg",
+      "localSha256": "4817881f5b55aca6a6393e32f8d2f6220b6e897cdcd4a4c62d7193c0a3c38496",
+      "localSource": "https://static.jojowiki.com/images/8/83/latest/20200122090645/Kira2PPPVoiceSkill.wav",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "vfx.morioh.restore": {
+      "group": "vfx",
+      "key": "morioh-restore",
+      "file": "assets/vfx/morioh-restore.png",
+      "sha256": "ed422efafad2dfca555ac5f71c949c555556dd369011411558dedcc8568d9bbc",
+      "mime": "image/png",
+      "source": "Pixel Rift original pixel effects",
+      "author": "Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          32,
+          32
+        ],
+        "duration": 360,
+        "frames": [
+          [
+            0,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            64,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            128,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            192,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            256,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            320,
+            0,
+            64,
+            64,
+            60
+          ]
+        ]
+      }
+    },
+    "vfx.morioh.space": {
+      "group": "vfx",
+      "key": "morioh-space",
+      "file": "assets/vfx/morioh-space.png",
+      "sha256": "f55075309d8a9ceb9c223f0f0816a52d567a2dbc706da2d83c6d494d341e2283",
+      "mime": "image/png",
+      "source": "Pixel Rift original pixel effects",
+      "author": "Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          32,
+          32
+        ],
+        "duration": 360,
+        "frames": [
+          [
+            0,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            64,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            128,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            192,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            256,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            320,
+            0,
+            64,
+            64,
+            60
+          ]
+        ]
+      }
+    },
+    "vfx.morioh.pressure": {
+      "group": "vfx",
+      "key": "morioh-pressure",
+      "file": "assets/vfx/morioh-pressure.png",
+      "sha256": "7666641f7bc7f1b1817b9c8ddb595d6e1b054686e21d15cc7c36cfa4d39f5677",
+      "mime": "image/png",
+      "source": "Pixel Rift original pixel effects",
+      "author": "Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          32,
+          32
+        ],
+        "duration": 360,
+        "frames": [
+          [
+            0,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            64,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            128,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            192,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            256,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            320,
+            0,
+            64,
+            64,
+            60
+          ]
+        ]
+      }
+    },
+    "vfx.morioh.detonation": {
+      "group": "vfx",
+      "key": "morioh-detonation",
+      "file": "assets/vfx/morioh-detonation.png",
+      "sha256": "fd0e0300324ecc2501485e2efd80426d401a1cf20b131e95a086c5d2b1f6880e",
+      "mime": "image/png",
+      "source": "Pixel Rift original pixel effects",
+      "author": "Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          32,
+          32
+        ],
+        "duration": 360,
+        "frames": [
+          [
+            0,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            64,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            128,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            192,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            256,
+            0,
+            64,
+            64,
+            60
+          ],
+          [
+            320,
+            0,
+            64,
+            64,
+            60
+          ]
+        ]
+      }
+    },
+    "vfx.morioh.smoke": {
+      "group": "vfx",
+      "key": "morioh-smoke",
+      "file": "assets/vfx/morioh-smoke.png",
+      "sha256": "afc7df83d8073d7d36cfae06219d25aa1873a88e7688f8fee4882ca4f0085ea8",
+      "mime": "image/png",
+      "source": "https://opengameart.org/content/fire-smoke-animations",
+      "author": "Reactorcore",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          10,
+          10
+        ],
+        "duration": 450,
+        "frames": [
+          [
+            0,
+            0,
+            20,
+            20,
+            50
+          ],
+          [
+            20,
+            0,
+            20,
+            20,
+            50
+          ],
+          [
+            40,
+            0,
+            20,
+            20,
+            50
+          ],
+          [
+            60,
+            0,
+            20,
+            20,
+            50
+          ],
+          [
+            80,
+            0,
+            20,
+            20,
+            50
+          ],
+          [
+            100,
+            0,
+            20,
+            20,
+            50
+          ],
+          [
+            120,
+            0,
+            20,
+            20,
+            50
+          ],
+          [
+            140,
+            0,
+            20,
+            20,
+            50
+          ],
+          [
+            160,
+            0,
+            20,
+            20,
+            50
+          ]
+        ]
+      }
+    },
+    "visual.kakyoin.body": {
+      "group": "extra",
+      "key": "kakyoin.body",
+      "file": "assets/characters/pixelrift-kakyoin.png",
+      "sha256": "3d2a5fff8719a5ade01d578c3d8e1e8813cac3f91bad2d79bc9ec13ef349013f",
+      "mime": "image/png",
+      "source": "User-generated Gemini art, LibreSprite and Pillow",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "meta": {
+        "combined": true,
+        "feetX": 0.668,
+        "facesRight": true
+      }
+    },
+    "visual.polnareff.body": {
+      "group": "extra",
+      "key": "polnareff.body",
+      "file": "assets/characters/pixelrift-polnareff.png",
+      "sha256": "59920e19344cc1f822c8f7d33e56acd56e403afb2cc48fb9269ceaeb6ff7c4b4",
+      "mime": "image/png",
+      "source": "User-generated Gemini art, LibreSprite and Pillow",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "meta": {
+        "combined": true,
+        "feetX": 0.305,
+        "facesRight": true
+      }
+    },
+    "visual.avdol.body": {
+      "group": "extra",
+      "key": "avdol.body",
+      "file": "assets/characters/pixelrift-avdol.png",
+      "sha256": "efd07188e85e659aa38c2edbac70b4c8964ec563b7b4b0f6d12b26096821449c",
+      "mime": "image/png",
+      "source": "User-generated Gemini art, LibreSprite and Pillow",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "meta": {
+        "combined": true,
+        "feetX": 0.384,
+        "facesRight": false
+      }
+    },
+    "visual.holhorse.body": {
+      "group": "extra",
+      "key": "holhorse.body",
+      "file": "assets/characters/pixelrift-holhorse.png",
+      "sha256": "9650c2d24e6c31e58bb63bd223c8f702eb37792a11b17215bb301a8da8c97938",
+      "mime": "image/png",
+      "source": "User-generated Gemini art, LibreSprite and Pillow",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "meta": {
+        "combined": true,
+        "feetX": 0.333,
+        "facesRight": true
+      }
+    },
+    "sound.stardust.shot": {
+      "group": "audio",
+      "key": "stardust-shot",
+      "file": "assets/audio/stardust-emperor.ogg",
+      "sha256": "d54715bb33c1c34c3106d27b1fe668acac795b12a88d6b7f4f0af7afa491d00c",
+      "mime": "audio/ogg",
+      "source": "https://opengameart.org/content/gunshots",
+      "author": "kurt",
+      "license": "CC0-1.0"
+    },
+    "sound.avdol.skill": {
+      "group": "audio",
+      "key": "avdol-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/jojo-muhammad-avdol-yes-i-am/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-avdol-skill.ogg",
+      "localSha256": "2377c25a830a10c47bd11a7d4c99a18e42a81692defb99dcd7de80f78e3719d7",
+      "localSource": "https://www.myinstants.com/en/instant/jojo-muhammad-avdol-yes-i-am/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "sound.polnareff.skill": {
+      "group": "audio",
+      "key": "polnareff-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/silver-chariot-95459/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-polnareff-skill.ogg",
+      "localSha256": "17cb615578b080d1ddabb0d616ff2f312a1dc1683be424b35246be812b2eea67",
+      "localSource": "https://www.myinstants.com/en/instant/silver-chariot-95459/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "sound.holhorse.skill": {
+      "group": "audio",
+      "key": "holhorse-skill",
+      "file": null,
+      "mime": "audio/ogg",
+      "source": "https://www.101soundboards.com/sounds/57307623-v-btl-3hhs01-v-btl-add-3hhs01-07-dan-wan-datsutesutandonandaze",
+      "author": "JoJo All-Star Battle Japanese recording, third-party repost",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-holhorse-skill.ogg",
+      "localSha256": "f8617163f642ac1ec9a9dbd097e10e6b21ee64cc0506baa943a815ad4085cfc5",
+      "localSource": "https://www.101soundboards.com/sounds/57307623-v-btl-3hhs01-v-btl-add-3hhs01-07-dan-wan-datsutesutandonandaze",
+      "localAuthor": "JoJo All-Star Battle Japanese recording, third-party repost",
+      "localLicense": "UNVERIFIED — local only"
+    },
+    "sound.kakyoin.skill": {
+      "group": "audio",
+      "key": "kakyoin-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/kakyoin-20m-emerald-splash/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-kakyoin-skill.ogg",
+      "localSha256": "68a52f2bcdd922d18d3b23c684f71600b1ace553873564d5c91f58ac5eb6bd42",
+      "localSource": "https://www.myinstants.com/en/instant/kakyoin-20m-emerald-splash/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "vfx.stardust.emerald": {
+      "group": "vfx",
+      "key": "stardust-emerald",
+      "file": "assets/vfx/stardust-emerald.png",
+      "sha256": "b391f614e0e253ca3239e604c437a3d7a60b6a30b5e01f03ee27811e585fd225",
+      "mime": "image/png",
+      "source": "Pixel Rift original pixel effects",
+      "author": "Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          16,
+          16
+        ],
+        "duration": 300,
+        "frames": [
+          [
+            0,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            32,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            64,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            96,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            128,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            160,
+            0,
+            32,
+            32,
+            50
+          ]
+        ]
+      }
+    },
+    "vfx.stardust.fire": {
+      "group": "vfx",
+      "key": "stardust-fire",
+      "file": "assets/vfx/stardust-fire.png",
+      "sha256": "8dff9f40a63a0e86dfa153178668ce0aa5c97b30c411360525c385bf7bbcf423",
+      "mime": "image/png",
+      "source": "https://opengameart.org/content/fire-smoke-animations",
+      "author": "Reactorcore and Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          16,
+          16
+        ],
+        "duration": 300,
+        "frames": [
+          [
+            0,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            32,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            64,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            96,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            128,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            160,
+            0,
+            32,
+            32,
+            50
+          ]
+        ]
+      }
+    },
+    "vfx.stardust.emperor": {
+      "group": "vfx",
+      "key": "stardust-emperor",
+      "file": "assets/vfx/stardust-emperor.png",
+      "sha256": "00b6158c396f12804c456933f5b8f6abc63fc7654cfadbb939d2c1cc57bdc121",
+      "mime": "image/png",
+      "source": "Pixel Rift original pixel effects",
+      "author": "Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          16,
+          16
+        ],
+        "duration": 300,
+        "frames": [
+          [
+            0,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            32,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            64,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            96,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            128,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            160,
+            0,
+            32,
+            32,
+            50
+          ]
+        ]
+      }
+    },
+    "visual.vanilla_ice.body": {
+      "group": "extra",
+      "key": "vanilla_ice.body",
+      "file": "assets/characters/pixelrift-vanilla_ice.png",
+      "sha256": "a071dc3d7fa8330a4c9d9cde16fad6845df117cde0e57b208a8194b83550e04a",
+      "mime": "image/png",
+      "source": "User-generated Gemini art, LibreSprite and Pillow",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "meta": {
+        "combined": true,
+        "feetX": 0.332,
+        "facesRight": true
+      }
+    },
+    "sound.vanilla_ice.skill": {
+      "group": "audio",
+      "key": "vanilla_ice-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.101soundboards.com/sounds/56403515-vanilla-ice-3vni01-pl63-s-pl-styleon-01-kurimu",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-vanilla_ice-skill.ogg",
+      "localSha256": "5c954e097320e2a6a756a91602b95ef6d2248835eb9e732cb75da4f477dce264",
+      "localSource": "https://www.101soundboards.com/sounds/56403515-vanilla-ice-3vni01-pl63-s-pl-styleon-01-kurimu",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "vfx.jojo.void": {
+      "group": "vfx",
+      "key": "void",
+      "file": "assets/vfx/jojo-void.png",
+      "sha256": "fd2fc891ed9f31a67fecd7ca0cc6671d01ee3bc460a01ed93c48095a88c54551",
+      "mime": "image/png",
+      "source": "Pixel Rift original pixel effects",
+      "author": "Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          16,
+          16
+        ],
+        "duration": 300,
+        "frames": [
+          [
+            0,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            32,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            64,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            96,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            128,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            160,
+            0,
+            32,
+            32,
+            50
+          ]
+        ]
+      }
+    },
+    "visual.stroheim.body": {
+      "group": "extra",
+      "key": "stroheim.body",
+      "file": "assets/characters/pixelrift-stroheim.png",
+      "sha256": "7d6c1475870d6ac25625755de95db56d79717dc94fc50cae90c490a18b5afeb9",
+      "mime": "image/png",
+      "source": "User-generated Gemini art, LibreSprite and Pillow",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "meta": {
+        "combined": true,
+        "feetX": 0.557,
+        "facesRight": true
+      }
+    },
+    "sound.stroheim.skill": {
+      "group": "audio",
+      "key": "stroheim-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.myinstants.com/en/instant/jojo-stroheim-21269/",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-stroheim-skill.ogg",
+      "localSha256": "43475a89d564c53d70094dbd2a87085acf357b0edcaa3cf0a1e0ebb7454b51b4",
+      "localSource": "https://www.myinstants.com/en/instant/jojo-stroheim-21269/",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "vfx.jojo.uv": {
+      "group": "vfx",
+      "key": "uv",
+      "file": "assets/vfx/jojo-uv.png",
+      "sha256": "a15a23ac55bafb0e511344d454d2036ed5cdd6868147fc252c71b254a7698b79",
+      "mime": "image/png",
+      "source": "Pixel Rift original pixel effects",
+      "author": "Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          16,
+          16
+        ],
+        "duration": 300,
+        "frames": [
+          [
+            0,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            32,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            64,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            96,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            128,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            160,
+            0,
+            32,
+            32,
+            50
+          ]
+        ]
+      }
+    },
+    "visual.kars_base.body": {
+      "group": "extra",
+      "key": "kars_base.body",
+      "file": "assets/characters/pixelrift-kars_base.png",
+      "sha256": "5fed031a795925b483ed466db35d93564ceeac0044ddbf805359e96cefb059c4",
+      "mime": "image/png",
+      "source": "User-generated Gemini art, LibreSprite and Pillow",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "meta": {
+        "combined": true,
+        "feetX": 0.552,
+        "facesRight": true
+      }
+    },
+    "sound.kars_base.skill": {
+      "group": "audio",
+      "key": "kars_base-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.101soundboards.com/sounds/56404663-kars-2krs01-pl84-s-pl-skill-04-guang-noren-da",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-kars_base-skill.ogg",
+      "localSha256": "901d436a4c3fc59f4b7320e0cb45ef378eee9d9598cdadd5bd67be0e32b2c652",
+      "localSource": "https://www.101soundboards.com/sounds/56404663-kars-2krs01-pl84-s-pl-skill-04-guang-noren-da",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "vfx.jojo.blade": {
+      "group": "vfx",
+      "key": "blade",
+      "file": "assets/vfx/jojo-blade.png",
+      "sha256": "e3fc6903b2aa35740ebc3e47acac972726532e4585698918c8b9da80355fd3e2",
+      "mime": "image/png",
+      "source": "Pixel Rift original pixel effects",
+      "author": "Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          16,
+          16
+        ],
+        "duration": 300,
+        "frames": [
+          [
+            0,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            32,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            64,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            96,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            128,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            160,
+            0,
+            32,
+            32,
+            50
+          ]
+        ]
+      }
+    },
+    "visual.joseph_young.body": {
+      "group": "extra",
+      "key": "joseph_young.body",
+      "file": "assets/characters/pixelrift-joseph_young.png",
+      "sha256": "13aace6ea27e665260d3b88680610d30137b152624c5417249186067e285810a",
+      "mime": "image/png",
+      "source": "User-generated Gemini art, LibreSprite and Pillow",
+      "author": "Project owner",
+      "license": "Project artwork; underlying characters belong to their rights holders",
+      "meta": {
+        "combined": true,
+        "feetX": 0.483,
+        "facesRight": true
+      }
+    },
+    "sound.joseph_young.skill": {
+      "group": "audio",
+      "key": "joseph_young-skill",
+      "mime": "audio/ogg",
+      "source": "https://www.101soundboards.com/sounds/56403237-joseph-joestar-2jsp01-pl99-s-pl-skill-07-kuratsukaborai",
+      "author": "Unverified",
+      "license": "UNVERIFIED — local only",
+      "localFile": "assets/private/audio/sound-joseph_young-skill.ogg",
+      "localSha256": "7ab01827e36b5da2088914e0530b0dbe8b005f912bbc44e8ce443cac80c80e3d",
+      "localSource": "https://www.101soundboards.com/sounds/56403237-joseph-joestar-2jsp01-pl99-s-pl-skill-07-kuratsukaborai",
+      "localAuthor": "Unverified",
+      "localLicense": "UNVERIFIED — local only",
+      "file": null
+    },
+    "vfx.jojo.hamon": {
+      "group": "vfx",
+      "key": "hamon",
+      "file": "assets/vfx/jojo-hamon.png",
+      "sha256": "37df5369f72a8f1aa279973ef8455f29b0331697f19d52996a515f0bb030f5c8",
+      "mime": "image/png",
+      "source": "Pixel Rift original pixel effects",
+      "author": "Pixel Rift",
+      "license": "CC0-1.0",
+      "meta": {
+        "pivot": [
+          16,
+          16
+        ],
+        "duration": 300,
+        "frames": [
+          [
+            0,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            32,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            64,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            96,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            128,
+            0,
+            32,
+            32,
+            50
+          ],
+          [
+            160,
+            0,
+            32,
+            32,
+            50
+          ]
+        ]
+      }
+    },
+    "arena.cairo": {
+      "group": "arena",
+      "key": "cairo",
+      "file": "assets/arenas/cairo.webp",
+      "sha256": "7ff8a5635a0870ec92329410c85ac4b8c9130be457508864991940b05ff4cbc4",
+      "mime": "image/webp",
+      "source": "docs/ARENAS.md",
+      "author": "ImageGen",
+      "license": "Generated for Pixel Rift"
+    },
+    "arena.ruins": {
+      "group": "arena",
+      "key": "ruins",
+      "file": "assets/arenas/ruins.webp",
+      "sha256": "9c43452bc1e246aa259e0a848142ee03fb8a429438398c6f3061e8e00f2855b4",
+      "mime": "image/webp",
+      "source": "docs/ARENAS.md",
+      "author": "ImageGen",
+      "license": "Generated for Pixel Rift"
+    },
+    "arena.mansion": {
+      "group": "arena",
+      "key": "mansion",
+      "file": "assets/arenas/mansion.webp",
+      "sha256": "f01c1b45f91c0cbac1e7e0cf489b3076237faac6bc59823011226aaa5d6187cc",
+      "mime": "image/webp",
+      "source": "docs/ARENAS.md",
+      "author": "ImageGen",
+      "license": "Generated for Pixel Rift"
+    },
+    "map.jojo": {
+      "group": "map",
+      "key": "jojo",
+      "file": "assets/arenas/atlas.webp",
+      "sha256": "02c7d97a4b0ea4ceee362f61d1e68fcdd4380c6f04fa5eb32e184f4e001b5e17",
+      "mime": "image/webp",
+      "source": "docs/ALPHA.md",
+      "author": "ImageGen",
+      "license": "Generated for Pixel Rift"
     }
   }
 };

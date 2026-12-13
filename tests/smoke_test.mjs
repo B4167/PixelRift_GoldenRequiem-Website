@@ -11,6 +11,7 @@ import { pathToFileURL } from 'node:url';
 import { resolve, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { simulateJojoBalance, balanceMarkdown } from './jojo_balance.mjs';
 import { spawn } from 'node:child_process';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -194,6 +195,15 @@ if (process.env.RIFT_AUDIO_SIGNAL) {
 // 1. Loading screen reaches the enabled entry button.
 await waitFor('!!(window.RiftMedia && document.getElementById("bootStart") && !document.getElementById("bootStart").disabled)', 60000, 'boot complete');
 report.steps.bootComplete = true;
+await waitFor('!document.querySelector("#languageGate").hidden',5000,'explicit first launch');
+await click('[data-lang="en"]');
+await click('#gateContinue');
+report.steps.localization=await evalJs(`document.documentElement.lang==='en' &&
+  document.querySelector('#frontNew').textContent==='New Game' &&
+  !RiftI18n.validate().length && !RiftI18n.missing.size &&
+  RiftI18n.number(12345)==='12,345' && RiftI18n.translate('21 осколок')==='21 shards'`);
+await evalJs("RiftFront.updatePreferences({language:'ru'})");
+await sleep(100);
 report.media = await evalJs('RiftMedia.ready');
 report.title = await evalJs('document.title');
 await sleep(300);
@@ -229,18 +239,18 @@ await sleep(900);
 report.steps.menuAudioStopped = await evalJs(menuPlayer + '.paused');
 report.music = await evalJs('({paused: RiftMedia.music.paused, readyState: RiftMedia.music.readyState, hasSrc: !!RiftMedia.music.currentSrc})');
 report.ui = await evalJs('({nav: document.querySelectorAll("#nav > *").length, view: document.querySelectorAll("#view > *").length, squad: document.querySelectorAll("#squad > *").length, hud: document.querySelectorAll("#hud > *").length, worlds: document.querySelectorAll("#worlds > *").length})');
-// Graphics: sprites are painted into <canvas> elements. Every frame canvas must have
-// a non-transparent pixel and no image may fail to decode.
-report.graphicsPass = await evalJs(`(() => {
-  const canvases = Array.from(document.querySelectorAll('canvas')).filter(c => c.width > 0 && c.height > 0);
-  let painted = 0;
-  for (const c of canvases) {
-    const ctx = c.getContext('2d');
-    const data = ctx.getImageData(0, 0, c.width, c.height).data;
-    for (let i = 3; i < data.length; i += 4 * 7) { if (data[i] > 0) { painted++; break; } }
+// Starter cards must use the approved decoded bodies already on the first frame.
+report.graphicsPass = await evalJs(`(async () => {
+  const slots = [...document.querySelectorAll('#view [data-character]')];
+  const failedImages = [...RiftMedia.failed];
+  for (const slot of slots) {
+    const id = slot.dataset.character;
+    const art = RiftMedia.images.get('visual.'+id+'.body');
+    if (!art && slot.matches('.sprite-placeholder')) continue;
+    if (slot instanceof HTMLImageElement) await slot.decode().catch(() => {});
+    if (!art || slot.src !== art.src || !slot.naturalWidth) failedImages.push(id);
   }
-  const imgs = Object.values((window.RiftMedia && RiftMedia.images) || {}).filter(v => typeof v === 'string');
-  return { canvases: canvases.length, painted, failedImages: (RiftMedia.ready || {}).failed || [] };
+  return { slots:slots.length, legacy:!!document.querySelector('[data-art],.stand-ghost'), failedImages };
 })()`);
 await shot('03-entry');
 
@@ -250,6 +260,11 @@ if (report.steps.hasStarterButton) {
   await evalJs('document.querySelector("[data-action=\\"starter:josuke\\"]").click()');
   await sleep(400);
   await shot('03-starter');
+  if (process.env.RIFT_UI_REVIEW) {
+    const { reviewInterface } = await import('./ui_review.mjs');
+    report.uiIssues = await reviewInterface({ send, evalJs, sleep, shot });
+    console.log('UI REVIEW', JSON.stringify(report.uiIssues));
+  }
   report.steps.hasStartButton = await evalJs('!!document.querySelector("[data-action=\\"start\\"]")');
   if (report.steps.hasStartButton) {
     await evalJs('speed = 4; render()');
@@ -356,17 +371,349 @@ report.steps.jotaroTimeStop = await evalJs(`speed===2 && !document.querySelector
 await waitFor('!document.querySelector("[data-jotaro-time]")', 5000, 'Star Platinum releases time');
 report.steps.jotaroTrainingNoSave = await evalJs("!localStorage.getItem(KEY) && !localStorage.getItem(KEY + '-backup')");
 
+// Exercise the live combat resolver with deterministic targets and sufficient HP.
+report.steps.moriohInteractions = await evalJs(`(() => {
+  const make=(id,side)=>combat(mk(id),side);
+  const squad=['josuke','okuyasu','koichi','kira'].map(id=>make(id,'ally'));
+  const foes=['dio','jotaro','joseph','josuke'].map(id=>make(id,'enemy'));
+  const [josuke,okuyasu,koichi,kira]=squad, [dio,jotaro,target,other]=foes;
+  const previous=B;
+  try {
+    B={a:squad,b:foes,round:1};page='inventory';
+    for(const unit of [...squad,...foes])unit.hp=unit.max=180;
+    okuyasu.hp=20;skill(josuke,squad,[target]);
+    const healed=okuyasu.hp>20 && josuke.hp===180;
+    koichi.hp=60;koichi.skip=1;
+    const beforeUltimate=okuyasu.hp;
+    ultimate(josuke,squad,[target]);
+    const restoredTeam=okuyasu.hp>beforeUltimate && koichi.hp>60 && !koichi.skip && josuke.hp===180;
+    target.shield=100;skill(okuyasu,squad,[target]);
+    const pierced=target.hp<180 && target.shield>0;
+    target.shield=0;skill(koichi,squad,[target]);const turn=target.turn;
+    act(target,foes,squad);const skipped=!target.skip && target.turn===turn;
+    skill(kira,squad,[target]);const marked=!!target.bomb, prior=other.hp;
+    target.skip=1;
+    act(target,foes,squad);
+    const exploded=marked && !target.bomb && other.hp<prior && !target.skip && target.turn===turn;
+    target.hp=1;const after=other.hp;ultimate(okuyasu,squad,[target,other]);
+    const retargeted=target.hp===0 && other.hp<after;
+    ultimate(dio,foes,[jotaro]);const resisted=jotaro.timeResist && !jotaro.skip;
+    B.round++;ultimate(dio,foes,[jotaro]);
+    return healed && restoredTeam && pierced && skipped && exploded && retargeted && resisted && jotaro.skip===1;
+  } finally {B=previous;}
+})()`);
+
 // 6. Final verdict.
+report.steps.activeRoster = await evalJs(`(() => {
+  const previous={save:S,world,group,page,prepared};
+  try{
+    const active=[...ACTIVE_JOJO];
+    S=initial('rohan');
+    const archived=S.units[0];
+    const archivedSnapshot=JSON.stringify(archived);
+    const retained=valid(S)&&!teamReady()&&bestTeam().length===0;
+    action('recruit:josuke');
+    const recruited=S.units.length===2&&JSON.stringify(archived)===archivedSnapshot&&valid(S)&&!teamReady();
+    action('bestteam');
+    const recovered=teamReady()&&S.team.length===1&&owned(S.team[0]).id==='josuke'&&S.dex.rohan.length===1;
+    S.money=9999;S.wins=30;
+    const dio=add('dio');dio.wins=30;
+    action('evo:'+dio.uid);
+    action('buy:heaven');
+    const gated=dio.id==='dio'&&S.money===9999&&!S.dex.heaven&&add('heaven')===null;
+    const stages=WORLDS[0].groups.every((stage,i)=>{group=i;return prepare().length>0&&prepared.every(u=>ACTIVE_JOJO.has(u.id));});
+    for(const id of active.slice(0,6))if(!S.dex[id])add(id);
+    const stillLocked=S.opened===0&&count(0)===6;
+    const legacy=parseSave(JSON.stringify({...S,opened:1}));
+    if(!legacy||legacy.opened!==1)return false;
+    for(const id of active)if(!S.dex[id])add(id);
+    const konoha=S.opened===1&&count(0)===10&&mainIds(0).length===10;
+    for(const id of mainIds(1))add(id);
+    const namek=S.opened===2;
+    S=initial('rohan');S.opened=2;advanceWorlds();
+    return retained&&recruited&&recovered&&gated&&stages&&stillLocked&&konoha&&namek&&
+      S.opened===2&&START.every(activeFighter)&&active.every(id=>WORLDS[0].groups.some(g=>g[1].includes(id)));
+  }finally{S=previous.save;world=previous.world;group=previous.group;page=previous.page;prepared=previous.prepared;}
+})()`);
+
+await send('Page.navigate', {url});
+await waitFor('window.RiftFront && !document.getElementById("mainMenu").hidden', 10000, 'roster copy menu');
+await click('#bootStart');
+report.steps.rosterCopy = await evalJs(`(() => {
+  S=initial('rohan');
+  const archived=mk('kars');
+  S.units.push(archived);
+  for(const name of ['battle','inventory','dex','codex','modes','shop','quests','asc','settings']){
+    page=name;render();
+  }
+  page='copy';render();
+  const zero=!$('source')&&!$('target')&&!!$('view').querySelector('[data-action^="recruit:"]');
+  action('copy');action('uncopy');
+  const one=add('josuke');one.atk=17;one.hp=70;
+  render();
+  const single=$('source').options.length===1&&$('target').value===one.uid&&
+    $('view').querySelector('[data-action="copy"]').disabled;
+  action('copy');
+  const preserved=one.atk===17&&one.hp===70;
+  $('copyHp').checked=false;action('uncopy');
+  const restored=one.atk===null&&one.hp===70;
+  const two=add('jotaro');render();
+  $('target').value=one.uid;$('target').onchange();
+  const self=$('view').querySelector('[data-action="copy"]').disabled;
+  $('target').value=two.uid;$('target').onchange();
+  const distinct=!$('view').querySelector('[data-action="copy"]').disabled;
+  action('copy');
+  return zero&&single&&preserved&&restored&&self&&distinct&&two.atk===stat(one,'atk')&&two.hp===70&&valid(S);
+})()`);
+
+report.steps.saveRecovery = await evalJs(`(() => {
+  const keys=[KEY,KEY+'-backup'];
+  const previous=keys.map(key=>localStorage.getItem(key));
+  const previousState=S;
+  try {
+    const backup=initial('jotaro');backup.money=37;
+    localStorage.setItem(keys[1],JSON.stringify(backup));
+    localStorage.setItem(keys[0],'{bad JSON');
+    S=loadProgress();
+    if(S?.money!==37)return false;
+    S.money=38;save();
+    if(loadProgress()?.money!==38||parseSave(localStorage.getItem(keys[1]))?.money!==37)return false;
+    localStorage.setItem(keys[0],'[broken');
+    localStorage.setItem(keys[1],'{"v":99}');
+    return loadProgress()===null;
+  } finally {
+    S=previousState;
+    keys.forEach((key,i)=>previous[i]===null?localStorage.removeItem(key):localStorage.setItem(key,previous[i]));
+  }
+})()`);
+
+report.steps.stardustCombat = await evalJs(`(() => {
+  const make=(id,side)=>Object.assign(combat(mk(id),side),{hp:200,max:200,atk:20});
+  const squad=STARDUST_PREVIEW.map(id=>make(id,'ally'));
+  const [kakyoin,polnareff,avdol,holhorse]=squad;
+  const first=make('josuke','enemy'), second=make('okuyasu','enemy');
+  const previous=B;
+  try {
+    B={a:squad,b:[first,second],round:1};page='inventory';
+    ultimate(kakyoin,squad,B.b);
+    const threads=first.greenThread===kakyoin && second.greenThread===kakyoin;
+    act(first,[first],[kakyoin]);
+    const trap=!first.greenThread&&first.hp===190&&kakyoin.hp>180;
+    hit(first,polnareff);
+    const armored=polnareff.hp===183;
+    ultimate(polnareff,squad,[first]);
+    hit(first,polnareff);
+    const shed=polnareff.unarmored&&polnareff.hp===163;
+    second.greenThread=null;
+    skill(avdol,squad,[second]);const burned=second.hp;
+    second.skip=1;act(second,[second],[avdol]);
+    const skippedTick=second.hp===burned&&second.burning?.left===2;
+    act(second,[second],[avdol]);const firstTick=second.hp===burned-5;
+    skill(avdol,squad,[second]);const refreshed=second.burning?.left===2;
+    const refreshedHp=second.hp;
+    act(second,[second],[avdol]);const refreshedFirst=second.hp===refreshedHp-5;
+    act(second,[second],[avdol]);const secondTick=second.hp===refreshedHp-10;
+    act(second,[second],[avdol]);
+    const ticks=skippedTick&&firstTick&&refreshed&&refreshedFirst&&secondTick&&!second.burning&&second.hp===refreshedHp-10;
+    first.hp=40;second.hp=100;
+    skill(holhorse,squad,[second,first]);
+    const redirected=first.hp===21&&second.hp===86;
+    ultimate(holhorse,squad,[second,first]);
+    const retargeted=first.hp===0&&second.hp===73;
+    const team=STARDUST_PREVIEW.map(id=>make(id,'ally'));
+    const foes=['dio','jotaro','kira','koichi'].map(id=>make(id,'enemy'));
+    B={a:team,b:foes,round:1};
+    for(;B.round<=30&&team.some(u=>u.hp>0)&&foes.some(u=>u.hp>0);B.round++){
+      for(const [side,other] of [[team,foes],[foes,team]])
+        for(const actor of side)if(actor.hp>0&&other.some(u=>u.hp>0))act(actor,side,other);
+    }
+    const teamBattle=B.round>1&&(!team.some(u=>u.hp>0)||!foes.some(u=>u.hp>0));
+    return {threads,trap,armored,shed,ticks,redirected,retargeted,teamBattle,
+      collectible:STARDUST_PREVIEW.every(id=>activeFighter(id)&&DATA[id].main)};
+  } finally {B=previous;}
+})()`);
+
+report.steps.pillarCombat = await evalJs(`(() => {
+  const make=(id,side='ally')=>combat(mk(id,0),side);
+  const old=B,oldPage=page;
+  try {
+    page='inventory';
+    const [ice,steel,kars,joseph]=PILLARS_PREVIEW.map(id=>make(id));
+    const foe=make('jotaro','enemy'),twin=make('jotaro','enemy');
+    B={a:[ice,steel,kars,joseph],b:[foe,twin],round:1};
+    const isolated=PILLARS_PREVIEW.every(id=>!activeFighter(id)&&!mainIds(0).includes(id))
+      &&DATA.joseph!==DATA.joseph_young&&DATA.kars!==DATA.kars_base;
+    skill(ice,[ice],[foe]);
+    hit(foe,ice);const hidden=!ice.inVoid&&ice.hp===ice.max;
+    hit(foe,ice,100);const survived=ice.hp===1&&ice.vampireSaved;
+    hit(foe,ice);const finite=ice.hp===0;
+    const vampire=make('vanilla_ice','enemy');vampire.hp=1;
+    ultimate(steel,[steel],[vampire,foe]);
+    const sunlight=vampire.hp===0&&!foe.bound;
+    steel.hp=Math.ceil(steel.max/2);hit(foe,steel);
+    const armored=steel.steelUsed&&steel.shield===Math.floor(steel.max*.2);
+    skill(kars,[kars],[twin]);hit(twin,kars);
+    const parry=!kars.bladeGuard&&kars.hp===kars.max-Math.floor(twin.atk*.5);
+    const injured=kars.hp;act(kars,[kars],[twin],{automatic:false});
+    const regen=kars.hp>injured;
+    hit(foe,joseph);hit(foe,joseph);hit(twin,joseph);
+    const predict=joseph.hp===joseph.max-2*Math.floor(foe.atk*.5)-foe.atk;
+    const target=make('josuke','enemy');
+    skill(joseph,[joseph],[target]);target.skip=1;
+    act(target,[target],[joseph]);
+    const paused=target.hamonTrap===joseph;
+    const before=target.hp;act(target,[target],[joseph]);
+    const returned=!target.hamonTrap&&target.hp===before-Math.floor(joseph.atk*.65);
+    const friend=make('josuke','enemy');
+    skill(joseph,[joseph],[target]);ultimate(friend,[friend,target],[joseph]);
+    return {isolated,hidden,survived,finite,sunlight,armored,parry,regen,predict,paused,returned,cleaned:!target.hamonTrap};
+  }finally{B=old;page=oldPage;}
+})()`);
+
+report.steps.delayedDamage = await evalJs(`(() => {
+  const make=(id,side)=>Object.assign(combat(mk(id),side),{hp:100,max:100,atk:20});
+  const k=make('kakyoin','ally'), fire=make('avdol','ally'), kira=make('kira','enemy');
+  const josuke=make('josuke','enemy'), dio=make('dio','ally'), foe=make('okuyasu','enemy');
+  const prev=B,previousPage=page;
+  try {
+    B={a:[k,fire,dio],b:[kira,josuke,foe],round:1};page='inventory';
+    ultimate(k,[k],[kira]);kira.hp=4;
+    act(kira,[kira],[k]);
+    const bites=!!k.bomb&&!kira.greenThread&&kira.rewindUsed;
+    k.bomb=null;kira.rewindUsed=false;kira.hp=50;
+    skill(fire,[fire],[kira]);kira.hp=3;
+    act(kira,[kira],[fire]);
+    const burnBites=!!fire.bomb&&!kira.burning&&kira.rewindUsed;
+    fire.bomb=null;skill(fire,[fire],[foe]);ultimate(k,[k],[foe]);
+    ultimate(dio,[dio],[foe]);const stoppedHp=foe.hp;
+    act(foe,[foe],[k]);
+    const stopped=foe.hp===stoppedHp&&foe.greenThread===k&&foe.burning?.left===2;
+    foe.hp=45;skill(josuke,[josuke,foe],[k]);
+    const healOnly=foe.hp===75&&foe.greenThread===k&&foe.burning?.left===2;
+    ultimate(josuke,[josuke,foe],[k]);
+    const cleansed=foe.hp===100&&!foe.greenThread&&!foe.burning;
+    ultimate(k,[k],[foe]);skill(fire,[fire],[foe]);
+    foe.shield=40;foe.shieldUntil=3;k.hp=0;fire.hp=0;const before=foe.hp;
+    act(foe,[foe],[dio]);
+    const shielded=foe.hp===before&&foe.shield===25&&fire.dealt>0;
+    foe.shield=0;
+    act(foe,[foe],[dio]);
+    const persists=foe.hp===before-5&&!foe.burning;
+    return {bites,burnBites,stopped,healOnly,cleansed,shielded,persists};
+  } finally {B=prev;page=previousPage;}
+})()`);
+
+if (process.env.RIFT_JOJO_BALANCE) {
+  const balance = await evalJs(`(${simulateJojoBalance.toString()})()`);
+  writeFileSync(outDir + '/jojo-balance.json', JSON.stringify(balance, null, 2));
+  writeFileSync(outDir + '/jojo-balance.md', balanceMarkdown(balance));
+}
+async function labClick(selector) {
+  await evalJs(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'center'})`);
+  await click(selector);
+}
+const labUrl=new URL(url);
+labUrl.searchParams.set('review','jojo-lab');
+labUrl.hash='jojo-lab';
+await send('Page.navigate',{url:labUrl.href});
+await waitFor('window.RiftFront?.demo && !document.getElementById("mainMenu").hidden',10000,'JoJo lab menu');
+const beforeLab=await evalJs('localStorage.getItem(KEY)');
+await labClick('#bootStart');
+await waitFor('B?.lab && B.a.length===1 && B.b.length===1',5000,'JoJo lab');
+report.steps.pillarVisuals=await evalJs(`(() => {
+  const change=id=>{
+    const slot=document.querySelector('[data-lab-side="a"][data-lab-slot="0"]');
+    slot.value=id;slot.dispatchEvent(new Event('change',{bubbles:true}));
+  };
+  const rendered=PILLARS_PREVIEW.every(id=>{
+    change(id);
+    const fighter=document.querySelector('.fighter[data-fighter="'+B.a[0].uid+'"]');
+    const expected=RiftAssets.url('visual.'+id+'.body');
+    const art=fighter?.querySelector('.actor-body img');
+    if(B.a[0].id!==id||!fighter)return false;
+    if(expected ? art?.src!==expected||art.naturalHeight<70 : art||!fighter.querySelector('.arena-placeholder'))return false;
+    fighter.querySelector('[data-media="profile:'+id+'"]').click();
+    const profile=document.querySelector('.dio-profile');
+    const ok=profile?.textContent.includes(DATA[id].power)&&profile.textContent.includes('Часть '+DATA[id].part);
+    profile?.querySelector('[data-action="close"]').click();
+    return ok;
+  });
+  change('dio');
+  return rendered;
+})()`);
+for (const side of ['a','b']) {
+  for (let i=0;i<3;i++) {
+    await labClick(`[data-media="lab-add:${side}"]`);
+    await waitFor(`B.${side}.length===${i+2}`,3000,'training slot');
+  }
+}
+const duplicates=await evalJs('B.a.every(u=>u.id==="dio")&&new Set(B.a.map(u=>u.uid)).size===4');
+const options=await evalJs('document.querySelector("[data-lab-slot]").options.length');
+for(let i=0;i<3;i++){
+  await labClick('[data-media="demo-speed"]');
+  await waitFor(`speed===${i+2}`,3000,'training speed');
+}
+await labClick('[data-media^="lab-move:"][data-media$=":hit"]');
+await waitFor('B.a[0].turn===1 && !RiftMedia.queueRunning',8000,'manual hit');
+await labClick('[data-media^="lab-move:"][data-media$=":ult"]');
+await waitFor('B.b.some(u=>u.hp<u.max) && !RiftMedia.queueRunning',8000,'manual ultimate');
+await labClick('[data-media="lab-reset"]');
+await waitFor('[...B.a,...B.b].every(u=>u.hp===u.max)',3000,'training restart');
+await labClick('[data-media="lab-auto"]');
+await waitFor('B.a.some(u=>u.turn>0)',5000,'training automatic');
+await labClick('[data-media="lab-stop"]');
+await waitFor('!RiftMedia.queueRunning && document.querySelector(".dio-demo-view [role=status]").textContent.includes("остановлен")',3000,'training stopped');
+const expectedHeroes=await evalJs('10+(typeof PILLARS_PREVIEW==="undefined"?0:PILLARS_PREVIEW.length)');
+await labClick('#labSetup > summary');
+await evalJs(`(()=>{
+  document.getElementById('labSeed').value='12345';
+  const unit=document.querySelector('[data-start="a0"]');
+  unit.querySelector('input').value='50';
+  unit.querySelectorAll('input')[1].value='2';
+  for(const key of ['burning','green-thread','shield','bomb'])unit.querySelector('[value="'+key+'"]').checked=true;
+  for(const input of document.querySelectorAll('[data-start^="b"] input:first-of-type[type=number][max="100"]'))input.value=1;
+})()`);
+await labClick('[data-media="lab-apply"]');
+await waitFor('B.a[0].charge===2&&B.b.every(u=>u.hp===Math.ceil(u.max/100))',3000,'lab conditions');
+const applied=await evalJs('B.a[0].hp===Math.ceil(B.a[0].max/2)&&!!B.a[0].bomb&&B.a[0].burning.source===B.b[0]&&B.a[0].greenThread===B.b[0]&&B.a[0].shield>0');
+await evalJs(`(()=>{
+  const arena=document.getElementById('labArena');
+  arena.value=typeof Journey!=="undefined"?'ruins':'morioh';arena.dispatchEvent(new Event('change',{bubbles:true}));
+})()`);
+await shot('05-lab-setup');
+const labArena=await evalJs('document.body.dataset.labArena===(typeof Journey!=="undefined"?"ruins":"morioh")');
+const outcomes=[];
+for(let i=0;i<2;i++){
+  if(i)await labClick('[data-media="lab-reset"]');
+  await labClick('[data-media="lab-auto"]');
+  await waitFor('B?.done && !RiftMedia.queueRunning',18000,'seeded training battle');
+  outcomes.push(await evalJs('JSON.stringify([B.damage,B.healing,B.journal])'));
+}
+await shot('06-lab-results');
+const labResults=await evalJs('B.journal.length>0&&document.querySelectorAll(".lab-history summary").length===2&&document.querySelector(".lab-history summary").textContent.includes("12345")');
+report.steps.fullLab = duplicates && options===expectedHeroes && applied && labArena && labResults && outcomes[0]===outcomes[1] && beforeLab===await evalJs('localStorage.getItem(KEY)');
+
 report.pass = {
   audioSignal: !process.env.RIFT_AUDIO_SIGNAL || report.audioSignal.ok,
+  uiReview: !report.uiIssues?.length,
   winSoundDisabled: report.winSoundDisabled === true,
   documentLoaded: report.steps.documentLoaded === true,
   bootComplete: report.steps.bootComplete === true,
+  localization: report.steps.localization===true,
   menuAndSave: ['hiddenBoot','menuAppeared','keyboard','confirmBeforeStart','options','menuAudioInitiallyPaused','menuAudioStarted','menuAudioStopped','menuReturn','noMusicOverlap','keepSave','exit','reset','freshDioDemo','freshJotaroDemo','jotaroTimeStop','jotaroTrainingNoSave'].every(key => report.steps[key] === true),
   mediaLoaded: !!(report.media && report.media.images > 0 && report.media.sounds > 0 && report.media.failed.length === 0),
   musicPlaying: !!(report.music && report.music.paused === false && report.steps.battleMusicDucks),
-  graphicsVisible: !!(report.graphicsPass && report.graphicsPass.painted > 0 && report.graphicsPass.failedImages.length === 0),
+  graphicsVisible: !!(report.graphicsPass && report.graphicsPass.slots > 0 && !report.graphicsPass.legacy && report.graphicsPass.failedImages.length === 0),
   battleCompleted: report.steps.battleCompleted === true,
+  moriohInteractions: report.steps.moriohInteractions === true,
+  activeRoster: report.steps.activeRoster === true,
+  rosterCopy: report.steps.rosterCopy === true,
+  saveRecovery: report.steps.saveRecovery === true,
+  fullLab: report.steps.fullLab === true,
+  pillarVisuals: report.steps.pillarVisuals === true,
+  pillarCombat: Object.values(report.steps.pillarCombat).every(Boolean),
+  delayedDamage: Object.values(report.steps.delayedDamage).every(Boolean),
+  stardustCombat: Object.values(report.steps.stardustCombat).every(Boolean),
   stateValid: !!(report.battle && report.battle.valid),
   noConsoleErrors: consoleErrors.length === 0 && exceptions.length === 0
 };

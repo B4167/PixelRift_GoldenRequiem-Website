@@ -261,3 +261,72 @@ body:not(.rift-session) #gameShell { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .front *, .front *::before { animation: none !important; transition: none !important; }
 }
+
+/* Echo the three brass lozenges from the load screen in the selection marker. */
+#mainMenu h1 { font-size: clamp(52px, min(6vw, 11vh), 108px); }
+#mainMenu h1 span { font-size: .265em; letter-spacing: .29em; }
+#mainMenu .front-nav { margin-top: clamp(24px, 4.5vh, 60px); gap: 4px; }
+#mainMenu .front-nav::before {
+  width: 85%;
+  background: linear-gradient(90deg, var(--front-accent), transparent);
+}
+#mainMenu .front-nav button {
+  font-size: clamp(18px, 2.45vh, 27px);
+  min-height: clamp(43px, 5.65vh, 68px);
+  padding-left: 29px;
+  transition: color .14s, padding .14s, border-color .14s;
+}
+#mainMenu .front-nav button::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: var(--front-accent);
+  opacity: 0;
+  transition: opacity .16s;
+}
+#mainMenu .front-nav button:is(:hover, :focus-visible),
+#mainMenu .front-nav:not(:has(:hover, :focus-visible)) #bootStart {
+  padding-left: 34px;
+  color: #fff3da;
+  border-left: 2px solid var(--front-accent);
+  background: linear-gradient(90deg, #31474be8, #21363c8f 64%, transparent);
+  outline: none;
+}
+#mainMenu .front-nav button:is(:hover, :focus-visible)::before,
+#mainMenu .front-nav:not(:has(:hover, :focus-visible)) #bootStart::before { opacity: 1; }
+#mainMenu .front-nav button:active { color: var(--front-accent); padding-left: 32px; }
+.front-dialog { overscroll-behavior: contain; scrollbar-color: #5a7378 transparent; }
+.front-dialog :is(input, select) { cursor: pointer; }
+.front-dialog input[type="range"] { min-height: 28px; }
+.front-dialog label { min-height: 39px; }
+.front-dialog label:has(input:disabled) { opacity: .63; }
+.front-dialog .front-check { cursor: pointer; }
+.front-dialog .front-button:active { transform: translateY(1px); }
+@media (max-height: 790px) {
+  .front-dialog { padding: 20px 26px; }
+  .front-dialog fieldset { margin-top: 15px; }
+  .front-dialog label { min-height: 35px; }
+}
+@media (max-width: 520px) {
+  .front { --front-inset: 20px; }
+  #mainMenu h1 { font-size: clamp(33px, 11vw, 54px); }
+  .front-range input { grid-column: 1/-1; }
+  .front-range { grid-template-columns: minmax(0,1fr) 48px; }
+  .front-check { display: flex; flex-wrap: wrap; justify-content: space-between; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .front:not([data-static="true"])[data-screen="menu"] .front-art:has(img)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 74% 89%, #ffb97322, transparent 19%),
+      radial-gradient(ellipse at 48% 47%, #ffb06e13, transparent 14%);
+    animation: dusk-light 6s ease-in-out infinite alternate;
+  }
+}
+@keyframes dusk-light { from { opacity: .13; } to { opacity: .95; } }

@@ -1,0 +1,21 @@
+#languageGate{min-height:100dvh;display:flex;align-items:center;padding:clamp(22px,6vh,70px) var(--front-inset);animation:front-in 320ms ease-out both}
+.gate-panel{width:min(510px,100%);text-align:center;background:linear-gradient(155deg,#172932f5,#0b171ff2);padding:clamp(22px,4vw,48px);border:1px solid #d5b68661;border-radius:20px;box-shadow:0 24px 70px #0006,inset 0 1px #fff1;backdrop-filter:blur(8px)}
+.gate-brand{font:normal clamp(38px,5vw,62px)/1 Audex,system-ui;color:var(--front-ivory)}
+.gate-rule{display:flex;gap:14px;align-items:center;justify-content:center;letter-spacing:.3em;font-size:12px;color:var(--front-accent);margin:10px auto 32px}
+.gate-rule::before,.gate-rule::after{content:'';height:1px;background:#dbae7366;flex:1}
+#gateTitle{font:600 23px/1.35 system-ui}
+#gateTitle span{display:block;font:inherit;letter-spacing:normal;color:inherit;margin:0}
+#gateTitle span+span{margin-top:4px;font-size:17px;font-weight:400;color:#bccdcf}
+.gate-options{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
+.gate-options button{position:relative;display:grid;justify-items:center;gap:3px;background:#ffffff06;padding:20px 4px;border:1px solid #53666e;border-radius:12px;color:#e4eceb;font-size:17px;transition:background .18s,border .18s,transform .18s}
+.gate-options button:hover{background:#ffffff0b;transform:translateY(-2px)}
+.gate-options button[aria-checked=true]{border-color:#e8bc83;background:#cda26933;box-shadow:inset 0 0 0 3px #142329,inset 0 0 0 4px #dcb78333}
+.gate-options button[aria-checked=true]::after{content:'◆';position:absolute;top:10px;right:13px;font-size:11px;color:#ecc089}
+.gate-options b{font:600 30px Georgia,serif;color:#b8cbd0;margin-bottom:8px}
+.gate-options button[aria-checked=true] b{color:#ffd69e}
+.gate-options small,.gate-panel p{font:13px/1.6 system-ui;color:#b1c3c6}
+#gateContinue{width:100%;margin-bottom:20px;transition:transform .15s,filter .15s}
+#gateContinue:active{transform:translateY(2px)}
+#languageGate button:focus-visible{outline:2px solid #f4e3bf;outline-offset:4px}
+@media(max-width:600px){#languageGate{padding:16px}.gate-options{gap:8px}.gate-options button{font-size:15px}#gateContinue{font-size:14px;padding-inline:5px}}
+@media(max-height:650px){.gate-panel{padding-block:20px}.gate-rule{margin-bottom:14px}.gate-options{margin:12px 0}.gate-options button{padding-block:10px}}

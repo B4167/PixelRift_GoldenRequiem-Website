@@ -7,21 +7,13 @@
 файлы обмениваются глобальными именами.
 
 ```text
-1. src/legacy/data.js         справочники: варианты, множители, миры, данные, стартовые наборы
-2. src/legacy/game.js         ядро: состояние, сохранения, инвентарь, слияния, бой, отрисовка
-3. src/legacy/assets.js       DIO_SHEET из реестра ресурсов
-4. src/legacy/stands.js       стенды, ультимейты, хореография атак
-5. src/legacy/asset-pack.js   RIFT_PACK из реестра ресурсов
-6. src/legacy/golden-media.js GOLDEN_MEDIA из реестра ресурсов
-7. src/legacy/canon.js        CANON: профили JoJo (пассивка, навык, ультимейт)
-8. src/legacy/golden-art.js   HERO_LOOK, отрисовка бойцов и стендов
-9. src/legacy/resonance.js    IIFE: RiftMedia, загрузка, сцены, боевые эффекты
-10. src/front.js             экран загрузки, главное меню, настройки и вход в сессию
+src/i18n/core.js и словари → манифест и загрузчик ресурсов
+src/legacy/data.js → game.js → stands.js → asset-pack.js → golden-media.js → canon.js
+src/journey.js → src/legacy/resonance.js → src/front.js → src/screens.js → src/book.js
 ```
 
-Манифест и загрузчик ресурсов подключаются перед скриптами игры. Стили приложения подключаются в порядке `style.css` → `resonance.css` → `golden.css` → `front.css`.
+[Языки](LOCALIZATION.md) работают через обычные скрипты. При первом запуске после загрузки показывается выбор языка. Язык хранится глобально в pixel-rift-front-preferences. Настройки звука и изображения переходят в S.settings при выборе первого бойца.
 
-Загрузка открывает меню по готовности медиа. Меню до начала игры хранит параметры звука и изображения отдельно в `pixel-rift-front-preferences`. При выборе первого бойца параметры переходят в `S.settings`; для существующей игры меню читает и сохраняет именно их.
 
 ## Основные глобальные имена
 

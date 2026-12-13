@@ -7,10 +7,8 @@ window.RiftFront = (() => {
   const prompt = $('frontPrompt');
   const play = $('bootStart');
   const returnButton = $('frontReturn');
-  const fullscreen = $('frontFullscreen');
-  const settingsStatus = $('frontSettingsStatus');
   const preferenceKey = 'pixel-rift-front-preferences';
-  const demoFighter = { '#dio-demo': 'dio', '#jotaro-demo': 'jotaro' }[location.hash];
+  const demoFighter = { '#jojo-lab': 'dio', '#stardust-training': 'kakyoin', '#morioh-training': 'josuke', '#dio-demo': 'dio', '#jotaro-demo': 'jotaro' }[location.hash];
   const demoOnly = Boolean(demoFighter);
   const menuMusic = createAudio('music.menu');
   menuMusic.loop = true;
@@ -22,16 +20,71 @@ window.RiftFront = (() => {
     audio.loop = true;
     optionalMusic.set(id, audio);
   }
+  // Optional entries music.<region>.<track number> stay silent until a battle.
+  const playlists = new Map();
+  let region;
+  for (const id of Object.keys(RiftAssets.entries).sort((a,b) => a.localeCompare(b, 'en', {numeric:true}))) {
+    const match = /^music[.]([a-z]+)[.][0-9]+$/.exec(id);
+    if (!match || !RiftAssets.url(id)) continue;
+    const key = match[1];
+    if (!playlists.has(key)) playlists.set(key, []);
+    const list = playlists.get(key);
+    const audio = createAudio(id);
+    list.push(id);
+    optionalMusic.set(id, audio);
+    audio.addEventListener('ended', () => {
+      if (requestedMusic !== audio || region !== key) return;
+      list.push(list.shift());
+      requestedMusic = null;
+      syncMusic();
+    });
+  }
+  function setRegion(key) {
+    if (region === key) return;
+    region = key;
+    syncMusic();
+  }
   const menuCues = {
     click: createAudio('ui.menu-click'),
     confirm: createAudio('ui.menu-confirm')
   };
-  const defaults = {
-    sound: true, music: true, volume: .55, musicVolume: .22, ambient: false,
-    quiet: matchMedia('(prefers-reduced-motion: reduce)').matches, fx: 'high'
-  };
+  const defaults={quiet:matchMedia('(prefers-reduced-motion: reduce)').matches,fx:'high',air:'full',particles:1,shake:true,flashes:true,scale:100,fps:0,
+    sound:true,music:true,volume:.55,master:1,musicVolume:.22,voiceLevel:1,battleLevel:1,uiLevel:1,ambient:false,ambientLevel:1,adaptiveAudio:true,
+    copy:true,numbers:true,confirmFarm:false,notices:true};
   let localPreferences = {};
   try { localPreferences = JSON.parse(localStorage.getItem(preferenceKey)) || {}; } catch {}
+  if(!localPreferences||typeof localPreferences!=='object'||Array.isArray(localPreferences))localPreferences={};
+  let locale=localPreferences.language;
+  RiftI18n.setLanguage(locale);
+  RiftI18n.observe();
+  const gate=$('languageGate');
+  const choices=[...gate.querySelectorAll('[data-lang]')];
+  let pending=navigator.language.startsWith('ru')?'ru':'en';
+  function highlight(choice){
+    pending=choice;
+    for(const card of choices){
+      const on=card.dataset.lang===choice;
+      card.setAttribute('aria-checked',String(on));
+      card.tabIndex=on?0:-1;
+      if(on)card.focus({preventScroll:true});
+    }
+  }
+  for(const card of choices)card.onclick=()=>highlight(card.dataset.lang);
+  gate.addEventListener('keydown',e=>{
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+    e.preventDefault();
+    highlight(pending==='ru'?'en':'ru');
+  });
+  function language(value){
+    if(!RiftI18n.locales.includes(value))return;
+    locale=value;
+    RiftI18n.setLanguage(value);
+    try{localStorage.setItem(preferenceKey,JSON.stringify({...localPreferences,language:value}))}catch{}
+  }
+  $('gateContinue').onclick=()=>{
+    language(pending);
+    show('menu');
+  };
   let playing = false;
   let confirmAction;
   let musicUnlocked = false;
@@ -51,13 +104,18 @@ window.RiftFront = (() => {
     return audio;
   }
 
+  function mixLevel(key){
+    const value=preferences()[key];
+    return Number.isFinite(value)?Math.min(1,Math.max(0,value)):1;
+  }
   function syncMusic() {
     const { sound, music, musicVolume } = preferences();
-    const level = Math.min(1, Math.max(0, Number(musicVolume) || 0));
+    const level = Math.min(1, Math.max(0, Number(musicVolume) || 0)) * mixLevel('master');
     const inBattle = playing && page === 'battle' && !!B;
     const kind = B?.config.kind;
     const isBoss = inBattle && (['raid', 'event'].includes(kind) || (run && run.n % 10 === 0));
     const trackId = (isBoss && optionalMusic.has('music.boss') && 'music.boss')
+      || (inBattle && playlists.get(region)?.[0])
       || (inBattle && optionalMusic.has('music.battle') && 'music.battle') || 'music.main';
     const gameTrack = playing ? optionalMusic.get(trackId) || RiftMedia.music : null;
     const levelForBattle = trackId === 'music.main' ? .45 : .78;
@@ -106,6 +164,8 @@ window.RiftFront = (() => {
           stopMusic(next);
           if (optionalMusic.has(trackId) && optionalMusic.get(trackId) === next && error.name !== 'NotAllowedError') {
             optionalMusic.delete(trackId);
+            const list = playlists.get(region);
+            if (list?.[0] === trackId) list.shift();
             requestedMusic = undefined;
             syncMusic();
             return;
@@ -147,7 +207,7 @@ window.RiftFront = (() => {
     if (!event.isTrusted || !button || !preferences().sound) return;
     const kind = button.matches('#bootStart, #frontPromptAccept:not(.front-info-action), #frontResume') ? 'confirm' : 'click';
     const cue = menuCues[kind];
-    const volume = Number(preferences().volume);
+    const volume = Number(preferences().volume) * mixLevel('master') * mixLevel('uiLevel');
     if (!(volume > 0)) return;
     stopMenuCue();
     activeCue = cue;
@@ -178,6 +238,8 @@ window.RiftFront = (() => {
     activeCue = null;
   }
 
+  if(localPreferences)delete localPreferences.language;
+
   function preferences() {
     return { ...defaults, ...(!demoOnly && S ? S.settings : localPreferences) };
   }
@@ -185,7 +247,7 @@ window.RiftFront = (() => {
   function storeLocalPreferences(values) {
     localPreferences = Object.fromEntries(Object.keys(defaults).map(key => [key, values[key]]));
     if (demoOnly) return;
-    try { localStorage.setItem(preferenceKey, JSON.stringify(localPreferences)); } catch {}
+    try { localStorage.setItem(preferenceKey, JSON.stringify({...localPreferences,language:locale})); } catch {}
   }
 
   function updateMotion() {
@@ -198,6 +260,8 @@ window.RiftFront = (() => {
     root.hidden = playing;
     $('gameShell').inert = !playing;
     document.body.classList.toggle('rift-session', playing);
+    gate.hidden=screen!=='language';
+    if(!gate.hidden)highlight(pending);
     $('boot').hidden = screen !== 'loading';
     menu.hidden = screen !== 'menu';
     $('frontEnded').hidden = screen !== 'ended';
@@ -218,7 +282,8 @@ window.RiftFront = (() => {
   }
 
   function returnToMenu() {
-    if (busy() || RiftMedia.queueRunning) {
+    if (B?.lab && !demoOnly) { RiftMedia.leaveLab(); return; }
+    if (!B?.lab && (busy() || RiftMedia.queueRunning)) {
       toast('Остановите автофарм и дождитесь завершения текущего боя.');
       return;
     }
@@ -239,43 +304,27 @@ window.RiftFront = (() => {
     $('frontPromptClose').focus();
   }
 
-  function updateFullscreenLabel() {
-    fullscreen.textContent = document.fullscreenElement ? 'Выйти из полноэкранного режима' : 'На весь экран';
+  function updatePreferences(changes) {
+    if ('language' in changes) return language(changes.language);
+    if (S && !demoOnly) {
+      Object.assign(S.settings, changes);
+      save();
+    } else {
+      storeLocalPreferences({ ...preferences(), ...changes });
+    }
+    updateMotion();
+    RiftScreens.applyAppearance();
+    RiftMedia.applyPreferences();
   }
 
   function openSettings() {
-    const current = preferences();
-    for (const field of settingsDialog.querySelectorAll('[name]')) {
-      const value = current[field.name];
-      if (field.type === 'checkbox') field.checked = value;
-      else if (field.type === 'range') {
-        field.value = Math.round(value * 100);
-        settingsDialog.querySelector(`output[for="${field.id}"]`).value = field.value + '%';
-      } else field.value = value;
-    }
-    settingsStatus.hidden = true;
-    updateFullscreenLabel();
+    RiftScreens.settings(settingsDialog);
     settingsDialog.showModal();
   }
-
-  function changeOption({ target: field }) {
-    if (!Object.hasOwn(defaults, field.name)) return;
-    let value = field.value;
-    if (field.type === 'checkbox') value = field.checked;
-    if (field.type === 'range') {
-      value = Number(field.value) / 100;
-      settingsDialog.querySelector(`output[for="${field.id}"]`).value = field.value + '%';
-    }
-    if (S && !demoOnly) {
-      S.settings[field.name] = value;
-      document.body.classList.toggle('quiet', S.settings.quiet);
-      save();
-    } else {
-      storeLocalPreferences({ ...preferences(), [field.name]: value });
-    }
-    updateMotion();
-    RiftMedia.applyPreferences();
-  }
+  settingsDialog.addEventListener('close', () => {
+    settingsDialog.replaceChildren();
+    if (S && !demoOnly) render();
+  });
 
   function renderProgress({ completed, total }) {
     $('bootBar').max = Math.max(1, total);
@@ -323,7 +372,7 @@ window.RiftFront = (() => {
 
   play.addEventListener('click', enterGame);
   if (demoOnly) {
-    play.textContent = 'Тренировка DIO';
+    play.textContent = location.hash === '#jojo-lab' ? 'Лаборатория JoJo' : location.hash === '#morioh-training' ? 'Полигон Морио' : 'Тренировка ' + DATA[demoFighter].name;
     $('frontNew').hidden = true;
   }
   $('frontNew').addEventListener('click', () => ask('Начать новую игру?',
@@ -343,29 +392,12 @@ window.RiftFront = (() => {
     }));
   $('frontResume').addEventListener('click', () => show('menu'));
   $('frontOptions').addEventListener('click', openSettings);
-  $('frontAbout').addEventListener('click', () => ask('Об игре',
-    'Pixel Anime Auto Battler — одиночная коллекционная RPG с автоматическими боями. Браузерная версия основана на Pixel Rift: Golden Requiem и работает офлайн.',
-    'Готово', null));
   $('frontPromptAccept').addEventListener('click', () => {
     const accept = confirmAction;
     prompt.close();
     accept?.();
   });
   returnButton.addEventListener('click', returnToMenu);
-  settingsDialog.addEventListener('input', changeOption);
-  fullscreen.addEventListener('click', async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else if (document.fullscreenEnabled) await document.documentElement.requestFullscreen();
-      else throw new Error('Fullscreen unavailable');
-      settingsStatus.hidden = true;
-    } catch {
-      settingsStatus.textContent = 'Полноэкранный режим недоступен. Попробуйте F11.';
-      settingsStatus.hidden = false;
-    }
-  });
-  document.addEventListener('fullscreenchange', updateFullscreenLabel);
-
   const media = window.RiftMedia;
   if (!media) {
     $('bootStatus').textContent = 'Игра не загрузилась. Переоткройте index.html.';
@@ -378,10 +410,10 @@ window.RiftFront = (() => {
   renderProgress(media.loadProgress);
   media.ready.then(() => {
     play.disabled = false;
-    show('menu');
+    show(RiftI18n.locales.includes(locale)?'menu':'language');
   }).catch(() => {
     $('bootStatus').textContent = 'Загрузка прервана. Переоткройте index.html.';
   });
 
-  return { preferences, syncMusic, demo: demoOnly, get playing() { return playing; } };
+  return { defaults, preferences, updatePreferences, syncMusic, setRegion, demo: demoOnly, get playing() { return playing; } };
 })();
