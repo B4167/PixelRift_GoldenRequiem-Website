@@ -31,6 +31,7 @@ const assert=require('node:assert/strict');
   for(let n=1;n<=(process.env.FULL_ART?4:1);n++){
    await p.evaluate(n=>RiftFront.updatePreferences({scale:[100,90,110,120][n-1]}),n);
    await p.selectOption('#labArena',['cairo','ruins','mansion','morioh'][n-1]);
+   assert.equal(await p.evaluate(()=>speed),n);
    for(const id of ids){
     await p.selectOption('[data-lab-side=a]',id);
     for(const action of (process.env.FULL_ART?['hit','skill','ult']:['ult'])){
@@ -52,6 +53,17 @@ const assert=require('node:assert/strict');
    console.log(lang,n,ids.length,'fighters OK');
    if(n<4)await click('[data-media=demo-speed]');
   }
+  await click('[data-media="lab-preset:team"]');
+  await p.selectOption('[data-lab-side=a][data-lab-slot="0"]','kakyoin');
+  await click('[data-media=lab-reset]');
+  await click('[data-media^="lab-move:"][data-media$=":ult"]');
+  const clear=await arena.evaluate(el=>{
+    const banner=el.querySelector('.ultimate-cut').getBoundingClientRect();
+    const sprites=[...el.querySelectorAll('.actor-body')];
+    return sprites.length>=6&&sprites.every(s=>s.getBoundingClientRect().top>=banner.bottom-1);
+  });
+  assert.ok(clear,'team announcement overlaps a fighter');
+  await p.waitForFunction(()=>B.manual&&!RiftMedia.queueRunning);
   await p.emulateMedia({reducedMotion:'reduce'});
   await click('[data-media=lab-reset]');
   await p.evaluate(()=>{window.framesSeen={}});
