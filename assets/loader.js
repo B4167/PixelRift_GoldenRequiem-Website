@@ -6,7 +6,9 @@ const RiftAssets = (() => {
   const entries = RIFT_ASSETS.entries;
   function url(id) {
     if (!entries[id]) throw new Error('Unknown asset ID: ' + id);
-    const value = embedded[id] ?? local[id] ?? entries[id].file;
+    // A stale local registry must never replace a released fighter sprite.
+    const entry = entries[id];
+    const value = embedded[id] ?? (entry.meta?.combined ? entry.file : local[id] ?? entry.file);
     if (!value) return null;
     return new URL(value, document.baseURI).href;
   }

@@ -19,7 +19,7 @@ function guide(lang){
   if(en&&/[а-яё]/i.test(JSON.stringify(rows)))throw Error('Missing guide translation');
   return `<main lang="${lang}" ${en?'hidden':''}>
     <h1>${en?'Field Guide':'Полевое руководство'}</h1>
-    <p>${en?'Open Pixel Rift.html in the extracted folder. The test edition uses neutral icons for unavailable artwork.':'Открой «Pixel Rift.html» из распакованной папки. В тестовой версии вместо недоступных рисунков показаны нейтральные знаки.'}</p>
+    <p>${en?'Open Pixel Rift.html in the extracted folder. All 14 fighter sprites are included.':'Открой «Pixel Rift.html» из распакованной папки. В комплекте есть рисунки всех 14 бойцов.'}</p>
     <nav>${rows.map(([t],i)=>'<a href="#'+lang+i+'">'+t+'</a>').join('')}</nav>
     ${rows.map(([t,p],i)=>'<section id="'+lang+i+'"><small>'+String(i+1).padStart(2,'0')+' / '+(i<data.chapters.length?(en?'JOURNEY':'ПУТЕШЕСТВИЕ'):(en?'FIGHTERS':'БОЙЦЫ'))+'</small><h2>'+t+'</h2><p>'+p+'</p><a href="#top">'+(en?'↑ Contents':'↑ К оглавлению')+'</a></section>').join('\n')}</main>`;
 }
