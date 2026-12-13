@@ -171,7 +171,8 @@
     const {image,meta}=art, flip=(meta.facesRight!==false)===(u.side!=='enemy')?1:-1;
     const x=Number.isFinite(meta.feetX)?meta.feetX:.5;
     const y=Number.isFinite(meta.feetY)?meta.feetY:1;
-    return `<span class="actor-body" style="--foot-x:${(flip===1?x:1-x)*100}%;--foot-y:${y*100}%;--body-ratio:${image.naturalWidth}/${image.naturalHeight}"><img data-character="${u.id}" src="${image.src}" alt="" style="scale:${flip} 1"></span>`;
+    const motion=u.id==='dio'&&images.has('motion.dio')?'<canvas hidden aria-hidden="true" data-dio-motion width="640" height="384"></canvas>':'';
+    return `<span class="actor-body" style="--foot-x:${(flip===1?x:1-x)*100}%;--foot-y:${y*100}%;--body-ratio:${image.naturalWidth}/${image.naturalHeight}"><img data-character="${u.id}" src="${image.src}" alt="" style="scale:${flip} 1">${motion}</span>`;
   }
   pic=function(u,cls='mini'){
     if(cls==='sprite')return bodyVisual(u);
@@ -196,6 +197,12 @@
       loadProgress.total++;
       tasks.push(loadImage(src).then(i=>{images.set(key,i);stats.images++;}).catch(()=>failed.push(key)).finally(step));
     }
+    const motion=RiftAssets.url('motion.dio');
+    if(motion){
+      loadProgress.total++;
+      tasks.push(loadImage(motion).then(i=>{images.set('motion.dio',i);stats.images++;})
+        .catch(()=>failed.push('motion.dio')).finally(step));
+    }
     const c=audioInit();
     for(const [k,v]of audioEntries){
       if(v.src.startsWith('data:')){
@@ -215,7 +222,13 @@
       fxObjects.length=0;
       return null;
     }
-    if(arena!==surfaceArena||!surface?.isConnected){surfaceArena=arena;surface=document.createElement('canvas');surface.className='pvfx-surface';surface.setAttribute('aria-hidden','true');arena.append(surface);fxObjects=[];}
+    if(arena!==surfaceArena||!surface?.isConnected){
+      // A lab repaint at the end of the queue replaces the canvas mid-resume.
+      const keep=B?.lab&&surfaceArena&&!surfaceArena.isConnected;
+      surfaceArena=arena;surface=document.createElement('canvas');surface.className='pvfx-surface';
+      surface.setAttribute('aria-hidden','true');arena.append(surface);
+      fxObjects=keep?fxObjects.filter(e=>e.dioFx==='shatter'||e.dioFx==='resume'):[];
+    }
     const w=arena.clientWidth,h=arena.clientHeight;if(w!==surface.width||h!==surface.height){surface.width=w;surface.height=h;}return surface;
   }
   function position(u,feet=false){
@@ -223,7 +236,7 @@
     const a=arena.getBoundingClientRect(),r=el.getBoundingClientRect(),c=el.querySelector('.actor-body, .arena-placeholder'),s=c?.getBoundingClientRect()||r;
     // DOM rectangles include UI zoom, canvas units and CSS translations do not.
     if(!a.width||!a.height)return null;
-    return{x:(s.left-a.left+s.width/2)*arena.offsetWidth/a.width-arena.clientLeft,
+    return{height:s.height*arena.offsetHeight/a.height,x:(s.left-a.left+s.width/2)*arena.offsetWidth/a.width-arena.clientLeft,
            y:(s.top-a.top+s.height*(feet?.92:.55))*arena.offsetHeight/a.height-arena.clientTop};
   }
   function fx(key,p,scale=2.2,{delay=0,ttl=0,flip=false,rate=1,tint='',duringStop=false,to=null,bend=0}={}){
@@ -243,6 +256,15 @@
     }
     return mask;
   }
+  const dioMotion=createDioMotion({
+    images,position,
+    enabled:()=>!options().quiet&&!reducedMotion.matches,
+    intensity:()=>level('particles')*(lite()?.45:1)*(options().flashes===false?.45:1),
+    enqueue(effect){
+      if(!getSurface()||document.hidden||fxObjects.length>=(lite()?16:48))return;
+      fxObjects.push({...effect,mask:cardMask()});stats.fx++;
+    }
+  });
   function signature(e,kind,ttl){
     const id=e.a?.isBomb?'kira':e.a?.id||e.source;
     if(!RiftCombatArt.tones[id]||lite()||reducedMotion.matches||!level('particles')||!getSurface())return;
@@ -253,7 +275,7 @@
     if(!p||!to||fxObjects.length>=48)return;
     const crowd=B?Math.max(B.a.length,B.b.length):1;
     const scale=Math.min(1,surface.width/650)*(crowd>3?.68:crowd>1?.83:1);
-    fxObjects.push({kind,id,...p,to,scale,mask:cast?cardMask():null,age:0,ttl,rate:1,
+    fxObjects.push({kind,id,motion:id==='dio'&&dioMotion.ready(),...p,to,scale,mask:cast?cardMask():null,age:0,ttl,rate:1,
       strong:!e.combo&&e.amount>=Math.max(8,e.t?.max*.25),
       duringStop:!!activeTimeStop||id==='dio'||id==='jotaro'});
   }
@@ -274,6 +296,7 @@
     const def=RIFT_PACK.vfx[key];drawEffect(surface.getContext('2d'),{key,x:p.x,y:p.y,scale,age:((activeTimeStop?.started??performance.now())+phase)%def.duration,ttl:def.duration,flip:false});
   }
   function drawEffect(c,e){
+    if(e.dioFx){dioMotion.draw(c,e);return;}
     if(e.kind){
       if(!lite()&&!reducedMotion.matches)RiftCombatArt.paint(c,e,level('particles')*(options().flashes===false?.6:1));
       return;
@@ -293,6 +316,7 @@
     if((fps===30||fps===60)&&t-frameLast<1000/fps-1){requestAnimationFrame(frame);return;}
     const dt=Math.min(80,Math.max(0,t-frameLast||16));frameLast=t;
     if(!document.hidden&&window.RiftFront?.playing!==false){
+      if(page==='battle'||page==='studio')dioMotion.frame(dt,activeTimeStop);
       // An idle arena needs no layout reads and no full-canvas clears.
       const loops=page==='battle'&&!lite()&&(currentScene()==='park'&&(!options().air||options().air==='full')||
         B&&[B.a,B.b].some(team=>team.some(u=>u.hp>0&&(u.shield||u.bomb||u.skip))));
@@ -377,8 +401,21 @@
     active.banner=announce(a,ULT[a.id][0],dio?'dio-time':'jotaro-time');
     paintTimeStop(arena);
     const ttl=Math.max(260,860/sp);
-    unitFX('time',a,lite()?1.65:2.08,{tint,duringStop:true,ttl});
+    if(dio&&dioMotion.ready()){
+      const cast=Math.max(220,950/sp);
+      dioMotion.play(a,'world',cast);
+      dioMotion.effect('clock',a,sp);
+      dioMotion.effect('charge',a,sp);
+      if(!lite())dioMotion.effect('wave',a,sp,cast*.32);
+    }else unitFX('time',a,lite()?1.65:2.08,{tint,duringStop:true,ttl});
     if(!dio&&!lite())unitFX('shockwave',a,1.9,{tint,duringStop:true,ttl:Math.min(ttl,320)});
+    active.owner=a;
+    active.paused=arena.getAnimations({subtree:true}).filter(anim=>{
+      const el=anim.effect?.target;
+      return anim.playState==='running'&&el?.closest('.scenery,.res-scenery,.actor-wrap')&&
+        !el.closest('.dio-time-owner,.jotaro-time-owner,.time-resisted');
+    });
+    for(const anim of active.paused)anim.pause();
     const voice=dio?playDioVoice('dio-za-warudo'):playStandVoice('jotaro-time-voice');
     const freeze=dio?'dio-freeze':'jotaro-freeze';
     const freezeSound=()=>{
@@ -388,8 +425,11 @@
     else freezeSound();
     wait(()=>{
       if(activeTimeStop!==active)return;
-      if(dio)sound('dio-clock',{gain:.32});
-      choreography(a,t,true);
+      if(dio){
+        sound('dio-clock',{gain:.32});
+        approachDio(a,t,Math.max(45,105/sp),450);
+      }
+      if(!dio||!dioMotion.ready())choreography(a,t,true);
     },Math.max(200,(dio?850:735)/sp));
   }
   function paintTimeStop(arena){
@@ -403,7 +443,8 @@
   }
   function endTimeStop(resume){
     if(!activeTimeStop)return;
-    const {arena,id,tint,banner}=activeTimeStop;
+    const {arena,id,tint,banner,owner,paused}=activeTimeStop;
+    for(const anim of paused||[])if(anim.playState==='paused'&&anim.effect.target?.isConnected)anim.play();
     activeTimeStop=null;
     const dio=id==='dio';
     delete arena.dataset.dioTime;
@@ -416,7 +457,10 @@
     if(resume&&arena.isConnected){
       if(dio)sound('dio-resume',{gain:.66});
       else sound(buffers.has('jotaro-resume')?'jotaro-resume':'haste',{gain:.36,rate:1.15});
-      if(!lite())fx('shockwave',{x:arena.clientWidth*.5,y:arena.clientHeight*.54},1.6,{ttl:270,tint});
+      if(dio&&dioMotion.ready()){
+        dioMotion.effect('shatter',owner,speed);
+        if(!lite())dioMotion.effect('resume',owner,speed,65);
+      }else if(!lite())fx('shockwave',{x:arena.clientWidth*.5,y:arena.clientHeight*.54},1.6,{ttl:270,tint});
     }
   }
   // No CSS flash layers or synthetic oscillators are left on the battle path.
@@ -442,6 +486,25 @@
       ],{duration});
     }
   };
+  // Follow the queued target, including retargets. No combat state is written.
+  function approachDio(a,t,lead,hold){
+    if(!dioMotion.ready())return;
+    const actor=document.querySelector(`[data-fighter="${a.uid}"] .actor-wrap`);
+    if(!actor)return;
+    const from=position(a);
+    actor.getAnimations().forEach(anim=>anim.cancel());
+    const p=position(a),q=position(t);
+    if(!p||!q||!from)return;
+    const x=q.x-p.x-Math.sign(q.x-p.x)*Math.min(p.height*.62,Math.abs(q.x-p.x)*.35);
+    const y=q.y-p.y;
+    const duration=lead+hold+Math.max(45,105/speed);
+    actor.animate([
+      {translate:`${from.x-p.x}px ${from.y-p.y}px`},
+      {translate:`${x}px ${y}px`,offset:lead/duration},
+      {translate:`${x}px ${y}px`,offset:(lead+hold)/duration},
+      {translate:'0px 0px'}
+    ],{duration,easing:'linear'});
+  }
   function emit(e){B?.observe?.(e);if(queue)queue.push(e);else play(e);}
   function impact(e){
     const target=e.t;if(!target)return;const dead=e.hp===0,huge=e.amount>=Math.max(8,target.max*.25);
@@ -449,6 +512,16 @@
     if(e.amount&&!e.stardustDot)signature(e,'hit',Math.max(96,(e.combo?145:245)/Math.sqrt(speed)));
     const dioHit=e.a?.id==='dio'&&e.amount>0,jotaroHit=e.a?.id==='jotaro'&&e.amount>0;
     const tint=dioHit?dioImpactTint:jotaroHit?jotaroTint:'';
+    if(e.amount&&target.id==='dio'){
+      dioMotion.play(target,dead?'defeat':'hurt',Math.max(120,(dead?520:300)/speed));
+    }
+    if(dioHit&&dioMotion.ready()){
+      if(e.combo){
+        dioMotion.strike(e.a,Math.max(90,180/speed));
+        if(!lite())dioMotion.effect('fists',target,speed);
+      }
+      dioMotion.effect(huge||dead?'flare':'spark',target,speed);
+    }
     const dioHitScale=e.combo?1.52:huge?2.26:1.9;
     const detonation=(e.a?.id==='kira'&&e.effect==='explosion')||(e.a?.canon&&e.effect==='bomb');
     if(detonation&&!lite()&&speed<=2){
@@ -456,12 +529,12 @@
       unitFX('morioh-smoke',target,1.5,{delay:115,rate:Math.sqrt(speed)});
     }
     const effect=detonation?'morioh-detonation':e.effect||stardustCues[e.a?.id]?.effect;
-    unitFX(effect||(e.blocked&&!e.amount?'block':huge?'critical':'punch'),target,dioHit?dioHitScale:jotaroHit&&e.combo?1.53:detonation||stardustCues[e.a?.id]?1.1:['explosion','bomb'].includes(e.effect)?2.4:2.5,
+    if(!dioHit||!dioMotion.ready())unitFX(effect||(e.blocked&&!e.amount?'block':huge?'critical':'punch'),target,dioHit?dioHitScale:jotaroHit&&e.combo?1.53:detonation||stardustCues[e.a?.id]?1.1:['explosion','bomb'].includes(e.effect)?2.4:2.5,
       {flip:e.a?.side==='enemy',tint,duringStop:!!activeTimeStop});
     if(dioHit&&huge&&!e.combo&&!lite())unitFX('shockwave',target,1.4,{ttl:220,tint:dioImpactTint});
     floating(target,e.amount?'\u2212'+e.amount:sourceText('shield'),e.amount?(dioHit?'dio-damage':jotaroHit?'jotaro-damage':'damage'):'guard');setHealth(target,e.hp,e.shield);
-    const bespoke=dioHit&&!e.combo&&buffers.has('dio-impact');
-    if(bespoke)sound('dio-impact',{gain:.63});
+    const bespoke=dioHit&&buffers.has('dio-impact');
+    if(bespoke)sound('dio-impact',{gain:e.combo?.26:.63,rate:e.combo?1.14:1});
     else if(jotaroHit&&!e.combo&&buffers.has('jotaro-impact'))sound('jotaro-impact',{gain:.58});
     else if(!(dioHit&&e.combo&&!activeTimeStop&&dioVoice)){
       sound(e.blocked&&!e.amount?'block':['explosion','bomb'].includes(e.effect)?'explode':huge?'heavy':moriohHits[e.a?.id]||stardustCues[e.a?.id]?.sound||['punch1','punch2','punch3'][Math.floor(rnd()*3)],
@@ -473,7 +546,7 @@
       const push=target.side==='enemy'?1:-1;
       actor?.animate([{translate:'none'},{translate:`${push*(huge?7:4)}px 1px`,offset:.3},{translate:'none'}],{duration:huge?190:145,easing:'ease-out'});
     }
-    if(dead)unitFX('death',target,2.4,{delay:100,duringStop:!!activeTimeStop,tint});
+    if(dead&&(target.id!=='dio'||!dioMotion.ready()))unitFX('death',target,2.4,{delay:100,duringStop:!!activeTimeStop,tint});
   }
   const skillClips={heal:'bloom',pierce:'erasure',stun:'gravity',ora:'barrage',world:'time',silence:'silence',bomb:'mark',shield:'shield',bind:'vines',harvest:'harvest',adapt:'shield',teamheal:'bloom',life:'life',cancel:'cleanse',extra:'haste',regen:'bloom',evade:'blink',aoe:'shockwave',rage:'aura'};
   const ultClips={heal:'bloom',pierce:'erasure',freeze:'gravity',time:'time',book:'silence',blast:'explosion',vine:'vines',bind:'vines',rush:'haste',shield:'shield',teamheal:'bloom',life:'life',zero:'cleanse',disc:'silence',gravity:'gravity',train:'shield',kars:'slash',erase:'erasure'};
@@ -499,6 +572,10 @@
     }
     if(e.type==='attack'){
       if(!e.effect&&!e.dodged&&!e.combo&&!e.stardustDot){
+        if(e.a?.id==='dio'){
+          dioMotion.play(e.a,'attack',Math.max(120,400/sp));
+          dioMotion.effect('streak',e.t,sp,Math.max(0,100/sp));
+        }
         if(stardustCues[e.a?.id]&&!stardustCues[e.a.id].melee)stardustCast(e.a,e.t,.95,sp,Math.max(50,170/sp));
         else{choreography(e.a,e.t);sound('dash',{gain:.18,rate:1.12});}
       }
@@ -507,8 +584,11 @@
     }
     if(e.type==='skill'){
       if(e.a.id==='dio'){
-        choreography(e.a,e.t,true);
-        unitFX('barrage',e.t,lite()?1.25:1.72,{ttl:Math.max(160,450/sp),tint:dioImpactTint});
+        if(!dioMotion.ready())choreography(e.a,e.t,true);
+        if(dioMotion.ready()){
+          dioMotion.play(e.a,'skill',Math.max(100,230/sp));
+          dioMotion.effect('rise',e.a,sp);
+        }else unitFX('barrage',e.t,lite()?1.25:1.72,{ttl:Math.max(160,450/sp),tint:dioImpactTint});
         playDioVoice('dio-barrage');
         return Math.max(100,230/sp);
       }
@@ -567,6 +647,12 @@
       const def=ULT[e.a.id];sound(def[3]==='erase'?'ominous':def[3]==='time'?'tension':def[3]==='rush'?'riser':'cinematic',{gain:.16,rate:Math.min(1.7,Math.sqrt(sp))});announce(e.a,def[0],def[3]);unitFX(ultClips[def[3]]||'aura',['pierce','freeze','blast','book','gravity'].includes(def[3])?e.t:e.a,def[3]==='time'?2.3:2.3,{rate:Math.min(1.4,Math.sqrt(sp))});
       choreography(e.a,e.t,true);sound(({time:'time',blast:'explode',erase:'erase',book:'page',disc:'page',rush:'haste',heal:'heal',zero:'dispel',kars:'slash',gravity:'stone'})[def[3]]||'summon',{gain:.4});return Math.max(220,950/sp);
     }
+    if(e.type==='heal'&&e.t?.id==='dio'&&e.amount&&dioMotion.ready()){
+      dioMotion.effect('blood',e.t,sp);
+      floating(e.t,'+'+e.amount,'healing');setHealth(e.t,e.hp,e.shield);sound('heal',{gain:.25});
+      return Math.max(60,180/sp);
+    }
+    if(e.type==='revive'&&e.t?.id==='dio')dioMotion.play(e.t,'idle');
     if(e.type==='heal'){if(e.source==='josuke')unitFX('morioh-restore',e.t,1.3,{rate:Math.sqrt(sp)});else{unitFX('heal',e.t,1.4);if(!lite())unitFX('bloom',e.t,2.2);}floating(e.t,'+'+e.amount,'healing');setHealth(e.t,e.hp,e.shield);sound('heal',{gain:.32});return Math.max(60,180/sp);}
     if(e.type==='shield'){unitFX('shield',e.t,1.9);floating(e.t,'+'+e.amount,'guard');sound('shield',{gain:.3});return Math.max(50,130/sp);}
     if(e.type==='status'){
@@ -848,12 +934,35 @@
   function scoped(fn,a,x,y){if(turnContext)return fn(a,x,y);turnContext={actor:a,cancelled:false,blocked:new Set()};try{return fn(a,x,y);}finally{turnContext=null;}}
   skill=(a,x,y)=>scoped(canonSkill,a,x,y);ultimate=(a,x,y)=>scoped(canonUltimate,a,x,y);
   function runQueue(events,b,done){
+    if(b.lab){
+      dioMotion.endPreview();
+      fxObjects=fxObjects.filter(e=>!e.dioFx||!e.preview);
+    }
     const ep=epoch;queueRunning=true;let i=0;
     function step(){
       if(ep!==epoch||B!==b){queueRunning=false;return;}
       if(document.hidden){wait(step,160);return;}
-      if(i>=events.length){endTimeStop(true);queueRunning=false;refreshBattle();done();return;}
-      const delay=play(events[i++]);wait(step,Math.max(20,delay));
+      if(i>=events.length){
+        endTimeStop(true);queueRunning=false;refreshBattle();
+        const allies=live(b.a),enemies=live(b.b);
+        if(!allies.length||!enemies.length){
+          for(const u of [...allies,...enemies])if(u.id==='dio'){
+            dioMotion.play(u,'victory',Math.max(115,450/speed));
+            dioMotion.effect('flame',u,speed);
+          }
+        }
+        done();return;
+      }
+      const event=events[i++],delay=play(event);
+      if(event.a?.id==='dio'&&dioMotion.ready()){
+        if(event.type==='skill')approachDio(event.a,event.t,delay,160);
+        if(event.type==='attack'&&event.combo&&!event.dodged){
+          const next=events.slice(i).find(e=>e.type==='attack'||e.type==='ultimate'||e.type==='skill');
+          const more=next?.type==='attack'&&next.combo&&next.a===event.a;
+          approachDio(event.a,event.t,Math.max(20,50/speed),more?delay+230:delay*.45);
+        }
+      }
+      wait(step,Math.max(20,delay));
     }step();
   }
   tick=function(){
@@ -871,7 +980,7 @@
     });}
   };
   const originalStart=start;start=function(config){
-    if(B||!S)return;clearJobs();report=null;fxObjects=[];originalStart(config);
+    if(B||!S)return;dioMotion.reset();clearJobs();report=null;fxObjects=[];originalStart(config);
     if(B){syncMusic();sound('start',{gain:.24});for(const u of B.a)if(STANDS[u.id])unitFX('summon',u,1.55);}
     if(['raid','event'].includes(B?.config.kind)&&B.b.some(unit=>unit.id==='dio'))playDioVoice('dio-laugh',.53);
   };
@@ -1084,6 +1193,7 @@
     if(logEl)logEl.textContent=B.journal.slice().reverse().join('\n')||sourceText('emptyLog');
   }
   function resetLab(){
+    dioMotion.reset();
     clearTimeout(timer);clearJobs();fxObjects=[];
     labAuto=false;labMessage='';
     const create=(ids,side)=>ids.map((id,i)=>{
@@ -1166,6 +1276,7 @@
       <div class="row controls"><button data-media="lab-auto" ${locked||B.done?'disabled':''}>${sourceText('autoBattle')}</button>
         <button data-media="lab-step" ${locked||B.done?'disabled':''}>${sourceText('step')}</button><button data-media="lab-stop" ${!locked?'disabled':''}>${sourceText('pause')}</button><button data-media="lab-reset">${sourceText('restart')}</button>
         <button data-media="demo-speed">${sourceText('speed')} ×${speed}</button><span role="status">${labMessage}</span></div>
+      ${dioMotion.panel(units,disabled)}
       <details id="labTargets"><summary>${sourceText('targets')}</summary>
       <div class="row">${['a','b'].map(key=>`<label>${sourceText('targetIn')} ${key==='a'?'I':'II'} <select data-target-team="${key}" ${disabled}><option value="">${sourceText('autoTarget')}</option>${live(B[key]).map(u=>`<option value="${u.uid}" ${u.uid===B['target'+key]?'selected':''}>${labUnit(u)}</option>`).join('')}</select></label>`).join('')}
       <select id="labCue" aria-label="${sourceText('previewVfx')}">${Object.keys(RIFT_PACK.vfx).map(cueOption).join('')}</select>
@@ -1413,6 +1524,11 @@
       if(!labAuto&&!queueRunning){
         if(cmd==='lab-preset')preset(arg);
         if(cmd==='lab-step'&&!B.done){B.step=true;labAuto=true;labMessage=sourceText('oneTurn');render();tick();}
+        if(cmd==='lab-dio'){
+          const u=[...B.a,...B.b].find(u=>u.uid===$('dioActor').value);
+          fxObjects=fxObjects.filter(e=>!e.dioFx);
+          dioMotion.preview(u,$('dioClip').value);
+        }
         if(cmd==='lab-vfx')unitFX($('labCue').value,B.a[0],1.6);
         if(cmd==='lab-audio')sound($('labAudio').value,{gain:.4});
       }

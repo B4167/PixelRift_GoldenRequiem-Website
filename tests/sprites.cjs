@@ -17,7 +17,7 @@ async function check(browser,file){
   const enter=()=>p.click('#bootStart:enabled');
   async function verify(selector){
     const count=await p.evaluate(async selector=>{
-      if(document.querySelector('[data-art],.stand-ghost,.actor-wrap canvas'))throw Error('Legacy renderer');
+      if(document.querySelector('[data-art],.stand-ghost,.actor-wrap canvas:not([data-dio-motion])'))throw Error('Legacy renderer');
       const nodes=[...document.querySelectorAll(selector+' [data-character]')];
       await Promise.all(nodes.map(async node=>{
         const id=node.dataset.character;

@@ -12,7 +12,7 @@ from bundle import build
 
 NAME = "Pixel Rift - Golden Requiem - Alpha 0.2.zip"
 # Fingerprint of the reviewed path -> SHA-256 list. Re-audit before changing.
-REVIEWED = "3f5a69089ad0c2ff55147dc6848ae62c1c102162f19289a47736cc2b8371e3d7"
+REVIEWED = "0d2d3c0ebbfe0a4cc12b5dea6af501a733c9c4883616d0fc4424343d289d727a"
 SILENCE = "f971a9aaa8626894132d1d3d7139e0f06b01f3beb894f680f5033eccfbbcd969"
 
 
@@ -49,6 +49,8 @@ Test edition for gameplay review. JoJo and its characters belong to their
 respective owners. No affiliation with the original publishers. All 14 fighter sprites are
 project artwork provided by B4167, including the original DIO and The World.
 Original voices, anime clips and unverified audio are excluded.
+DIO animation and effects from owner-supplied Gemini sheets. Three original
+non-vocal cues from Pixel Rift accompany impact, freeze and resume.
 Music by Kevin MacLeod, converted to Ogg Vorbis (CC BY 4.0).
 Interface sounds by Kenney, Emperor sound by kurt, fire and smoke by
 Reactorcore, and selected PVFX Foundry sheets and metadata by Studio
@@ -65,6 +67,8 @@ and map created with ImageGen. Audex font by GGBotNet. Credits and links below.
 В архиве отсутствуют оригинальные голоса, аниме-вставки
 и аудио без подтверждённых условий распространения.
 
+Анимации DIO и эффекты созданы из листов Gemini владельца. Три звука
+удара, остановки и возврата времени синтезированы для проекта.
 Музыка Kevin MacLeod (incompetech.com) · CC BY 4.0
 https://creativecommons.org/licenses/by/4.0/
 Cherry Blossom · https://remote.incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100382

@@ -6509,18 +6509,19 @@ const RIFT_ASSETS = {
       "localLicense": "UNVERIFIED — local only"
     },
     "sound.dio.impact": {
-      "file": null,
+      "file": "assets/audio/dio-impact.wav",
       "group": "audio",
       "key": "dio-impact",
-      "mime": "audio/ogg",
-      "source": "User supplied DIO audio; impact excerpt",
-      "author": "Unverified",
-      "license": "UNVERIFIED — local only",
+      "mime": "audio/wav",
+      "source": "Original synthesized cue, tools/dio_audio.py",
+      "author": "Pixel Rift",
+      "license": "Project audio",
       "localFile": "assets/private/audio/sound-dio-impact.ogg",
       "localSha256": "8482be2d72ff28efa5782869eb85c3b55809e76f0a90dc3eaaa6e4b27c5b9380",
       "localSource": "User supplied DIO audio; impact excerpt",
       "localAuthor": "Unverified",
-      "localLicense": "UNVERIFIED — local only"
+      "localLicense": "UNVERIFIED — local only",
+      "sha256": "1314d2b0655792775d1ef3580c497d85e204fbf97b54f7c2e7419cd2345de20c"
     },
     "sound.dio.barrage": {
       "file": null,
@@ -6551,18 +6552,19 @@ const RIFT_ASSETS = {
       "localLicense": "UNVERIFIED — local only"
     },
     "sound.dio.freeze": {
-      "file": null,
+      "file": "assets/audio/dio-freeze.wav",
       "group": "audio",
       "key": "dio-freeze",
-      "mime": "audio/ogg",
-      "source": "User supplied DIO audio; time-stop effect excerpt",
-      "author": "Unverified",
-      "license": "UNVERIFIED — local only",
+      "mime": "audio/wav",
+      "source": "Original synthesized cue, tools/dio_audio.py",
+      "author": "Pixel Rift",
+      "license": "Project audio",
       "localFile": "assets/private/audio/sound-dio-freeze.ogg",
       "localSha256": "ce0540b4511c93f6b538b4cd3826987326b1a3780692ce8944e77a2e3e2ed467",
       "localSource": "User supplied DIO audio; time-stop effect excerpt",
       "localAuthor": "Unverified",
-      "localLicense": "UNVERIFIED — local only"
+      "localLicense": "UNVERIFIED — local only",
+      "sha256": "33fa8f3fb61d6ecb6962817105782042beb65dce46ab66d7155e3134237cb83c"
     },
     "sound.dio.clock": {
       "file": null,
@@ -6579,18 +6581,19 @@ const RIFT_ASSETS = {
       "localLicense": "UNVERIFIED — local only"
     },
     "sound.dio.resume": {
-      "file": null,
+      "file": "assets/audio/dio-resume.wav",
       "group": "audio",
       "key": "dio-resume",
-      "mime": "audio/ogg",
-      "source": "User supplied DIO audio; time resumes excerpt",
-      "author": "Unverified",
-      "license": "UNVERIFIED — local only",
+      "mime": "audio/wav",
+      "source": "Original synthesized cue, tools/dio_audio.py",
+      "author": "Pixel Rift",
+      "license": "Project audio",
       "localFile": "assets/private/audio/sound-dio-resume.ogg",
       "localSha256": "16d6247cf9030d6048f0394969ba384dd5b2249c8adfb4a2249d459fc876cb1c",
       "localSource": "User supplied DIO audio; time resumes excerpt",
       "localAuthor": "Unverified",
-      "localLicense": "UNVERIFIED — local only"
+      "localLicense": "UNVERIFIED — local only",
+      "sha256": "e17fd8fecd58510b938dac8b42b21fc526eae856b8fbcd3b00083a12f127b3f2"
     },
     "sound.dio.laugh": {
       "file": null,

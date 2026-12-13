@@ -49,6 +49,11 @@ const RiftCombatArt = (() => {
         line([a*.83,b*.83,a,b],2+i%3,i%2?light:color);
       }
     }
+    if(e.motion&&kind!=='passive'){
+      if(kind==='ultimate')spray(13,86*size,true);
+      if(kind==='hit'&&e.strong)spray(8,38*e.scale);
+      c.restore();return;
+    }
     // Travelling cues use unscaled arena coordinates so their endpoint never drifts.
     if(kind==='hit'||kind==='passive'||kind==='heal'){
       c.scale(e.scale,e.scale);
