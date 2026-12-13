@@ -1,4 +1,4 @@
-"""Package the review edition of Alpha 0.1. Never reads the private registry."""
+"""Package the review edition of Alpha 0.2. Never reads the private registry."""
 import argparse
 from hashlib import sha256
 import json
@@ -10,9 +10,9 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 from assets import ROOT, read_manifest, sha
 from bundle import build
 
-NAME = "Pixel Rift - Golden Requiem - Alpha 0.1.zip"
+NAME = "Pixel Rift - Golden Requiem - Alpha 0.2.zip"
 # Fingerprint of the reviewed path -> SHA-256 list. Re-audit before changing.
-REVIEWED = "8b354e9e37677ac00f646253605ce869a58c8741461014bbdbec83392b7869a9"
+REVIEWED = "0d2d3c0ebbfe0a4cc12b5dea6af501a733c9c4883616d0fc4424343d289d727a"
 SILENCE = "f971a9aaa8626894132d1d3d7139e0f06b01f3beb894f680f5033eccfbbcd969"
 
 
@@ -43,12 +43,14 @@ def git(*args):
 
 
 def credits(commit, approved):
-    return f"""Pixel Rift · Golden Requiem — Alpha 0.1
+    return f"""Pixel Rift · Golden Requiem — Alpha 0.2
 B4167 · developed with Codex · Source revision {commit}
 Test edition for gameplay review. JoJo and its characters belong to their
 respective owners. No affiliation with the original publishers. All 14 fighter sprites are
 project artwork provided by B4167, including the original DIO and The World.
 Original voices, anime clips and unverified audio are excluded.
+DIO animation and effects from owner-supplied Gemini sheets. Three original
+non-vocal cues from Pixel Rift accompany impact, freeze and resume.
 Music by Kevin MacLeod, converted to Ogg Vorbis (CC BY 4.0).
 Interface sounds by Kenney, Emperor sound by kurt, fire and smoke by
 Reactorcore, and selected PVFX Foundry sheets and metadata by Studio
@@ -65,6 +67,8 @@ and map created with ImageGen. Audex font by GGBotNet. Credits and links below.
 В архиве отсутствуют оригинальные голоса, аниме-вставки
 и аудио без подтверждённых условий распространения.
 
+Анимации DIO и эффекты созданы из листов Gemini владельца. Три звука
+удара, остановки и возврата времени синтезированы для проекта.
 Музыка Kevin MacLeod (incompetech.com) · CC BY 4.0
 https://creativecommons.org/licenses/by/4.0/
 Cherry Blossom · https://remote.incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100382
@@ -102,7 +106,7 @@ def package(directory, commit):
     files = {
         "Pixel Rift.html": html.replace("<head>", f'<head>\n<meta name="revision" content="{commit}">', 1),
         "Как начать играть.txt": f"""PIXEL RIFT · GOLDEN REQUIEM
-Alpha 0.1 · Test edition / Тестовая версия
+Alpha 0.2 · Test edition / Тестовая версия
 
 1. Extract the entire ZIP into a permanent folder.
 2. Double-click Pixel Rift.html to open it in Chrome or Edge.
@@ -130,7 +134,8 @@ Source revision {commit}
 Собрано из коммита {commit}
 """,
         "Руководство игрока.html": guide,
-        "История изменений.txt": """Alpha 0.1 · English summary
+        "История изменений.txt": """Alpha 0.2 · English summary
+Combat Experience preview with individual effects for 14 fighters.
 Russian and English on first launch, instant language switching in Interface,
 bilingual searchable field guide and localized battle reports. Includes the
 journey map, training lab, shared settings, save recovery and updated sprite

@@ -359,6 +359,18 @@ body.rift-session.quiet #gameShell { animation: none; }
 #gameShell .koichi-combined .actor-body { height: 99%; }
 #gameShell :is(.dio-combined, .jotaro-combined) .actor-wrap { transition: opacity .23s ease, filter .23s ease; }
 #gameShell .fighter-portrait .combined-portrait { object-fit: contain; }
+#gameShell .dio-live .actor-body img { visibility:hidden; }
+#gameShell [data-dio-motion] {
+  position:absolute; left:var(--foot-x); bottom:-12.5%;
+  height:150%; width:auto; max-width:none;
+  translate:-50% 0; image-rendering:pixelated;
+  filter:drop-shadow(0 3px 1px #111b22ae);
+}
+#gameShell .enemy [data-dio-motion] { scale:-1 1; }
+#gameShell .dio-live.dead .actor-wrap { opacity:.76; filter:saturate(.6); }
+#gameShell .dio-review select { max-width:100%; }
+#gameShell .dio-review .row { flex-wrap:wrap; }
+#gameShell .arena:is([data-dio-time],[data-jotaro-time]) :is(.res-scenery,.scenery,.res-scenery *,.scenery *) { animation-play-state:paused!important; }
 #gameShell .dio-combined.dio-time-owner .actor-body img {
   filter: drop-shadow(0 2px 2px #0e161c) drop-shadow(0 0 6px #e6bd6596);
 }
@@ -371,6 +383,27 @@ body.rift-session.quiet #gameShell { animation: none; }
 }
 #gameShell .arena:is([data-dio-time], [data-jotaro-time]) .fighter:not(.dio-time-owner, .jotaro-time-owner, .time-resisted) :is(.actor-wrap, .actor-wrap *, .combat-number:not(.jotaro-damage)) {
   animation-play-state: paused !important;
+}
+/* For stacked teams, keep the announcement in the arena header. */
+#gameShell .arena:has(.side > .fighter:nth-child(3)) .ultimate-cut {
+  top: 0;
+  padding: 5px 10px;
+  line-height: 18px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background-color: #111f2a;
+}
+#gameShell .arena:has(.side > .fighter:nth-child(3)) .ultimate-cut strong {
+  display: inline;
+  font-size: clamp(12px, 1.15vw, 16px);
+  margin: 0;
+}
+#gameShell .arena:has(.side > .fighter:nth-child(3)) .ultimate-cut small {
+  display: inline;
+  letter-spacing: 1px;
+  margin-right: 10px;
 }
 #gameShell .ultimate-cut.dio-time {
   background: linear-gradient(90deg, #111b22ef, #253338ed 72%, #17202600);

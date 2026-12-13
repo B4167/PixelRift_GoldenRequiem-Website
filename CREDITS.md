@@ -1,4 +1,8 @@
-# Pixel Rift · Golden Requiem — Alpha 0.1
+# Pixel Rift · Golden Requiem
+
+## Alpha 0.2 · DIO
+
+Владелец проекта предоставил 20 листов, подготовленных с Gemini. В игру включён [упакованный атлас](docs/DIO_MOTION.md). Три звука удара, остановки и возврата времени синтезированы скриптом tools/dio_audio.py. Исходные частные записи в публичный пакет не входят.
 
 B4167 supplied and approved the 14 [fighter illustrations](assets/characters/) for inclusion with the game. The 13 owner-generated designs use Gemini. The owner separately confirmed authorship and distribution of the original DIO and The World drawing. Its approved transparent PNG is unchanged (SHA-256 `01b26c9b90a2ff85d1ec6e8c9b1d2993d7a4749855ac015218de69224ce4f5d5`). The legacy Jump Super Stars sheet described below is not used in Alpha.
 

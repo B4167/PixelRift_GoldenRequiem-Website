@@ -6,7 +6,7 @@ RiftI18n.register('guide', {
   historyTitle: ["От городских улиц к одному файлу","From city streets to a single file"],
   historyText: ["В ранней концепции тренер путешествовал по трёхмерному городу. В Godot испытали дуэль на улице Морио. Браузерная ветка выросла из Golden Requiem 1.3. Мы сохранили прямой запуск HTML и отделили расчёт боя от его показа.","In the original concept, a trainer explored a 3D city. We tested a duel on the streets of Morioh in Godot. The browser game grew out of Golden Requiem 1.3. We kept the double-click launch and separated battle calculations from their presentation."],
   todayLabel: ["Сегодня","Today"],
-  todayTitle: ["Alpha 0.1 · декабрь 2026","Alpha 0.1 · December 2026"],
+  todayTitle: ["Alpha 0.2 · декабрь 2026","Alpha 0.2 · December 2026"],
   todayText: ["Сначала появились главное меню, DIO и Джотаро. Затем к ним присоединились бойцы Морио и четвёрка Stardust Crusaders. В этой версии собраны карта JoJo, лаборатория, единые настройки и справочник. Четыре экспериментальных бойца доступны только в лаборатории.","The main menu, DIO and Jotaro came first. The Morioh fighters and four more characters from Stardust Crusaders followed. This edition brings together the JoJo map, the Lab, shared settings and the guide. Four experimental fighters are exclusive to the Lab."],
   worldsLabel: ["Вселенные","Worlds"],
   worldsTitle: ["Маршрут через разломы","A journey through the rifts"],

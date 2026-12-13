@@ -21,7 +21,7 @@ fs.mkdirSync(out,{recursive:true});
  await p.click('[data-lang=ru]');await p.click('#gateContinue');
 
  await p.waitForSelector('#bootStart:enabled');await shot('menu');
- assert.equal(await p.textContent('.alpha-label'),'Alpha 0.1');
+ assert.equal(await p.textContent('.alpha-label'),'Alpha 0.2');
  await click('#bootStart');await act('starter:josuke');
  assert.deepEqual(await p.evaluate(()=>WORLDS.map(w=>w.name)),['JoJo','Naruto','Dragon Ball']);
  const results=await p.evaluate(()=>{

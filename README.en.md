@@ -1,6 +1,6 @@
 <p align="center"><a href="README.md">Русский</a>　·　<b>English</b></p>
 
-![Pixel Rift — Golden Requiem · Alpha 0.1](docs/gallery/cover.svg)
+![Pixel Rift — Golden Requiem · Alpha 0.2](docs/gallery/cover.svg)
 
 <p align="center"><strong>A single-player anime collection RPG with auto-battles</strong><br>Browser　◆　Offline　◆　English & Russian　◆　In development</p>
 
@@ -16,6 +16,20 @@ In **Pixel Rift**, you recruit anime characters, build a squad and pick your bat
 |:---:|:---:|:---:|:---:|:---:|
 | **10** | **14** total | **11** | **4** | **8** |
 
+## Alpha 0.2 · Combat Experience
+
+Watch Kakyoin stretch emerald threads across the arena. Swap in Avdol and follow three fire crosses to their target. In **Training**, pick a fighter, trigger their ultimate manually and try it at ×1–×4. Enable full effects and turn up particle intensity in Graphics to see every detail.
+
+This preview is awaiting visual review. The [technical notes](docs/COMBAT_EXPERIENCE.md) are in Russian.
+
+| DIO · The World | Kakyoin · Hierophant Green |
+|:---:|:---:|
+| ![The World](docs/gallery/en-dio.webp) | ![Hierophant Green](docs/gallery/en-kakyoin.webp) |
+| **Avdol · Magician’s Red** | **Okuyasu · The Hand** |
+| ![Crossfire Hurricane](docs/gallery/en-avdol.webp) | ![The Hand](docs/gallery/en-okuyasu.webp) |
+
+**Try DIO in Training.** Add him to either team and open **DIO · Animations and effects**. Select a clip and press **Preview**. For the full time stop with sound and enemy reactions, use his ultimate in manual combat.
+
 <a id="start"></a>
 ## Download and play
 
@@ -23,7 +37,7 @@ In **Pixel Rift**, you recruit anime characters, build a squad and pick your bat
 
 ### New to GitHub?
 
-1. [Download the game ZIP](https://github.com/B4167/PixelRift_GoldenRequiem-Website/archive/refs/heads/main.zip) or select **Code → Download ZIP** on `main`.
+1. [Download the Alpha 0.2 combat preview](https://github.com/B4167/PixelRift_GoldenRequiem-Website/archive/refs/heads/feature/combat-experience.zip) or [get stable Alpha 0.1](https://github.com/B4167/PixelRift_GoldenRequiem-Website/archive/224c5d98010a60a83e37e5f980e4fed5f5e343ee.zip).
 2. Right-click the ZIP, choose **Extract All** and open the extracted folder containing `assets`, `src` and `styles`.
 3. Double-click **`index.html`**. If it opens in an editor, right-click and choose **Open with → Chrome or Edge**. Keep the surrounding folders in place.
 4. Choose **English** or **Русский**, confirm your choice and select **Play**.
@@ -35,7 +49,7 @@ In **Pixel Rift**, you recruit anime characters, build a squad and pick your bat
 |---|---|
 | A single standalone HTML file | Save it in a permanent folder and double-click it. Everything it needs is embedded. |
 | A test ZIP from the developer | Extract the whole ZIP. Open **Pixel Rift.html**. The second HTML file, **Руководство игрока.html**, is a bilingual field guide. The archive also includes quick-start instructions, changes and credits. |
-| The owner’s personal edition | Open **Pixel Rift - Golden Requiem - Alpha 0.1.html**. This local build includes private originals and must not be shared. |
+| The owner’s personal edition | Open **Pixel Rift - Golden Requiem - Alpha 0.2.html**. This local build includes private originals and must not be shared. |
 
 The GitHub download and the test ZIP include **all 14 fighter sprites**, including DIO and The World. Open Training to see the full roster. Original voice clips remain in the personal edition. [Edition details](docs/DISTRIBUTION.md)
 
@@ -77,7 +91,7 @@ These screenshots come from the offline test edition. Select any image for a clo
 
 | Language selection | Battle and field log |
 |:---:|:---:|
-| ![First launch](docs/gallery/en-gate.webp) | ![Jotaro faces DIO in a three-on-three battle](docs/gallery/en-battle.webp) |
+| ![First launch](docs/gallery/en-gate.webp) | ![Kakyoin casts his barrier in a three-on-three battle](docs/gallery/en-battle.webp) |
 | **Collection** | **Settings** |
 | ![Josuke, Okuyasu, Koichi and Jotaro in the collection](docs/gallery/en-collection.webp) | ![Language and interface scale](docs/gallery/en-settings.webp) |
 
@@ -104,13 +118,13 @@ The game saves automatically in the current browser. **Before moving the file, s
 
 </details>
 
-## Alpha 0.1 at a glance
+## Alpha 0.2 at a glance
 
 | Status | Features |
 |---|---|
 | Playable | Auto-battles, collecting, fusion, stat copying, map, training, two languages and local saves. |
 | Experimental | 6v6, special modes and balance for Vanilla Ice, Stroheim, Kars and young Joseph. These four are available only in training. |
-| Up next | Combat Experience, focusing on battle readability and distinctive abilities. Then we’ll continue the JoJo roster and progression. |
+| In review | Combat Experience · distinct skill and ultimate effects for all 14 fighters. Stats and turn order are unchanged. |
 | Longer term | Multi-phase bosses, iconic battles and challenges. Further work on the early Naruto and Dragon Ball areas follows JoJo. |
 
 [Roadmap](docs/ROADMAP.md) · [Project history](docs/journal/history.md) · [Changelog](CHANGELOG.md) · Detailed project notes are in Russian.
