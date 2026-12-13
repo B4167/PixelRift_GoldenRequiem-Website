@@ -12,7 +12,7 @@ from bundle import build
 
 NAME = "Pixel Rift - Golden Requiem - Alpha 0.2.zip"
 # Fingerprint of the reviewed path -> SHA-256 list. Re-audit before changing.
-REVIEWED = "8b354e9e37677ac00f646253605ce869a58c8741461014bbdbec83392b7869a9"
+REVIEWED = "3f5a69089ad0c2ff55147dc6848ae62c1c102162f19289a47736cc2b8371e3d7"
 SILENCE = "f971a9aaa8626894132d1d3d7139e0f06b01f3beb894f680f5033eccfbbcd969"
 
 
